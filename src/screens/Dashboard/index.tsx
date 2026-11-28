@@ -677,7 +677,7 @@ const showAppModal = (
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Enjoying Consistent?</Text>
+            <Text style={styles.modalTitle}>Enjoying HabitZest?</Text>
             <Text style={styles.modalSubtitle}>
               Tap a star to rate your experience with us!
             </Text>
