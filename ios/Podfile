@@ -59,11 +59,6 @@ target 'HabitlyUI' do
   pod 'Firebase/Core'
   pod 'Firebase/Messaging'
 
-  # ============================================
-  # REACT NATIVE STORE REVIEW
-  # Explicit path with modular headers for static framework compatibility
-  # ============================================
-  pod 'RNStoreReview', :path => '../node_modules/react-native-store-review', :modular_headers => true
 
   # ============================================
   # POST INSTALL HOOKS
