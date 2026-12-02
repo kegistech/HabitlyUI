@@ -53,7 +53,7 @@ interface UserData {
 // App Details & External URLs
 const PRIVACY_POLICY_URL = 'https://kegistech.com/habitly-privacy-policy.html';
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.kegistech.habitly';
-const APP_STORE_URL = 'https://apps.apple.com/in/app/consistent-habit-tracker/id6804195230';
+const APP_STORE_URL = 'https://apps.apple.com/us/app/habitzest-daily-habit-tracker/id6804195230';
 
 // Color Palette Constants
 const COLORS = {
