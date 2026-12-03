@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Añadir un nuevo hábito",
+      "card": {
+          "progressToday": "{{done}} de {{target}} hoy",
+          "doneToday": "Hecho por hoy",
+          "notDone": "Aún no hecho",
+          "doneA11y": "Marcar {{name}} como hecho",
+          "undoA11y": "Marcar {{name}} como no hecho",
+          "openDetails": "Abrir detalles de {{name}}",
+          "incrementA11y": "Sumar uno a {{name}}",
+          "decrementA11y": "Restar uno a {{name}}"
+      },
+      "toast": {
+          "complete": "🎉 ¡Hábito completado! ¡Lo estás bordando!",
+          "perfectDay": "⭐ ¡Día perfecto! ¡Todos los hábitos hechos!"
+      },
+      "suggested": {
+          "title": "Hábitos sugeridos",
+          "add": "Añadir",
+          "addA11y": "Añadir {{name}}",
+          "items": {
+              "water": "Beber agua",
+              "read": "Leer 10 páginas",
+              "meditate": "Meditar 5 minutos",
+              "walk": "Dar un paseo"
+          }
+      },
     "title": "Hoy",
     "sectionTitle": "TAREAS Y HÁBITOS",
     "emptyHabits": "No hay hábitos programados para esta fecha.",

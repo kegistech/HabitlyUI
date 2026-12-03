@@ -66,7 +66,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       {/* Top SafeArea Spacer */}
-      <View style={{ height: insets.top, backgroundColor: '#1D2124' }} />
+      <View style={{ height: insets.top, backgroundColor: '#0F172A' }} />
 
       {/* PERSISTENT HEADER */}
       <View style={styles.header}>
@@ -114,7 +114,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           <View style={[styles.iconWrapper, currentRoute === 'Dashboard' && styles.activeIconWrapper]}>
             <Calendar
               size={22}
-              color={currentRoute === 'Dashboard' ? '#00E676' : 'rgba(255, 255, 255, 0.4)'}
+              color={currentRoute === 'Dashboard' ? '#4ADE80' : '#94A3B8'}
             />
           </View>
           <Text style={[styles.navText, currentRoute === 'Dashboard' && styles.activeNavText]}>
@@ -131,7 +131,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           <View style={[styles.iconWrapper, currentRoute === 'Stats' && styles.activeIconWrapper]}>
             <BarChart3
               size={22}
-              color={currentRoute === 'Stats' ? '#00E676' : 'rgba(255, 255, 255, 0.4)'}
+              color={currentRoute === 'Stats' ? '#4ADE80' : '#94A3B8'}
             />
           </View>
           <Text style={[styles.navText, currentRoute === 'Stats' && styles.activeNavText]}>
@@ -148,7 +148,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           <View style={[styles.iconWrapper, currentRoute === 'Profile' && styles.activeIconWrapper]}>
             <UserIcon
               size={22}
-              color={currentRoute === 'Profile' ? '#00E676' : 'rgba(255, 255, 255, 0.4)'}
+              color={currentRoute === 'Profile' ? '#4ADE80' : '#94A3B8'}
             />
           </View>
           <Text style={[styles.navText, currentRoute === 'Profile' && styles.activeNavText]}>
@@ -163,7 +163,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
 const styles = StyleSheet.create({
   outerContainer: {
     flex: 1,
-    backgroundColor: '#1D2124',
+    backgroundColor: '#0F172A',
   },
 
   // Header Styles
@@ -174,8 +174,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 20,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
-    backgroundColor: '#1D2124',
+    borderBottomColor: 'rgba(148, 163, 184, 0.12)',
+    backgroundColor: '#0F172A',
   },
   headerLeft: {
     flexDirection: 'row',
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   // Content Area
   content: {
     flex: 1,
-    backgroundColor: '#1D2124',
+    backgroundColor: '#0F172A',
   },
 
   // Bottom Navigation
@@ -226,9 +226,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    backgroundColor: '#16191C',
+    backgroundColor: '#0B1222',
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
+    borderTopColor: 'rgba(148, 163, 184, 0.12)',
     elevation: 12,
     shadowColor: '#000000',
     shadowOffset: { width: 0, height: -4 },
@@ -247,16 +247,16 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   activeIconWrapper: {
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    backgroundColor: 'rgba(74, 222, 128, 0.14)',
   },
   navText: {
     fontSize: 11,
     fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.4)',
+    color: '#94A3B8',
     letterSpacing: 0.4,
   },
   activeNavText: {
-    color: '#00E676',
+    color: '#4ADE80',
     fontWeight: '900',
   },
 });

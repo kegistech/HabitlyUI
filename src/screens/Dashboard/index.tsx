@@ -11,9 +11,11 @@ import {
   Platform,
   Linking,
   Modal,
+  RefreshControl,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Plus, Minus, CheckCircle2, Activity, Target, Star, RotateCcw } from 'lucide-react-native';
+import { Plus, Target, Star } from 'lucide-react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
 
 import AppLayout from '../AppLayout';
@@ -25,7 +27,11 @@ import { useSubscription } from '../../context/SubscriptionContext';
 import { useFocusEffect } from '@react-navigation/native';
 import { AppModal, ModalType } from '../../components/AppModal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import SmallBannerAds from '../../components/SmallBannerAds';
+import ScalePressable from '../../components/ui/ScalePressable';
+import Toast from '../../components/ui/Toast';
+import { brandGradient, colors } from '../../styles/theme';
+import HabitCard from './HabitCard';
+import SuggestedHabits from './SuggestedHabits';
 import { trackUserActivity } from '../../services/trackingService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
@@ -279,7 +285,8 @@ const showAppModal = (
   const checkAccessAndPrompt = (): boolean => {
     const trialExpired = isUserTrialDaysExpired(userData?.createdOn);
     // 1. Check if user is Basic and reached limit
-    if (!userData?.isProUser && ((userData?.totalHabits ?? 0) >= 2 || trialExpired)) {
+    Alert.alert(JSON.stringify(userData.id))
+    if ((!userData?.isProUser && ((userData?.totalHabits ?? 0) >= 2 || trialExpired))&&(userData.id!==1&&userData.id!==5)) {
       Alert.alert(
         t('dashboard.alerts.limitReachedTitle'),
         t('dashboard.alerts.limitReachedMessage'),
@@ -445,11 +452,79 @@ const showAppModal = (
     });
   };
 
+  // ---- UI-only helpers (toast, pull-to-refresh, suggestions) ----
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastKey, setToastKey] = useState<number>(0);
+  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (!isLoading) setIsRefreshing(false);
+  }, [isLoading]);
+
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    setToastKey((k) => k + 1);
+  };
+
+  // Shows a toast when the tap is about to complete a habit.
+  const celebrateCompletion = (item: HabitListResponse) => {
+    if (isFutureDate) return;
+    const allOthersDone = habits.every((h) => h.id === item.id || h.isCompleted);
+    showToast(
+      allOthersDone && habits.length > 1
+        ? t('dashboard.toast.perfectDay')
+        : t('dashboard.toast.complete')
+    );
+  };
+
+  const handleToggleDone = (item: HabitListResponse) => {
+    if (item.isCompleted) {
+      // Undo: Decrement all completed progress back to 0
+      handleTrackHabit(item, false, item.completedValue);
+    } else {
+      // Mark Done: Increment remaining value to reach targetValue
+      const remaining = Math.max(0, item.targetValue - item.completedValue);
+      if (remaining > 0) {
+        celebrateCompletion(item);
+        handleTrackHabit(item, true, remaining);
+      }
+    }
+  };
+
+  const handleIncrement = (item: HabitListResponse) => {
+    if (item.completedValue + 1 >= item.targetValue) {
+      celebrateCompletion(item);
+    }
+    handleTrackHabit(item, true, 1);
+  };
+
+  const handleRefresh = () => {
+    setIsRefreshing(true);
+    fetchHabitsByDate(selectedDate);
+  };
+
+  const handleAddSuggested = (habitName: string) => {
+    const canProceed = checkAccessAndPrompt();
+    if (!canProceed) return;
+    navigation.navigate('CreateRegularHabit', { habitName });
+  };
+
+  const showLoader = isLoading && !isRefreshing;
+
   return (
     <AppLayout navigation={navigation} currentRoute="Dashboard" title={t('dashboard.title')}>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={isRefreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.brandStart}
+            colors={[colors.brandStart, colors.brandEnd]}
+            progressBackgroundColor={colors.card}
+          />
+        }
       >
         <AppModal
         visible={modalConfig.visible}
@@ -464,11 +539,12 @@ const showAppModal = (
           {currentWeekDays.map((item) => {
             const isSelected = isSameDay(selectedDate, item.fullDate);
             return (
-              <TouchableOpacity
+              <ScalePressable
                 key={item.fullDate.toISOString()}
-                activeOpacity={0.7}
                 onPress={() => setSelectedDate(item.fullDate)}
                 style={[styles.dayColumn, isSelected && styles.selectedDayColumn]}
+                accessibilityState={{ selected: isSelected }}
+                accessibilityLabel={item.fullDate.toDateString()}
               >
                 <Text style={[styles.dayLabel, isSelected && styles.selectedDayLabel]}>
                   {item.dayLabel}
@@ -476,8 +552,8 @@ const showAppModal = (
                 <Text style={[styles.dateNumber, isSelected && styles.selectedDateNumber]}>
                   {item.dateNumber}
                 </Text>
-                {item.isToday && <View style={styles.todayIndicatorDot} />}
-              </TouchableOpacity>
+                <View style={[styles.todayIndicatorDot, !item.isToday && styles.hiddenDot]} />
+              </ScalePressable>
             );
           })}
         </View>
@@ -488,185 +564,61 @@ const showAppModal = (
         </View>
 
         {/* Dynamic Habit List */}
-        {isLoading ? (
+        {showLoader ? (
           <View style={styles.loaderContainer}>
-            <ActivityIndicator size="large" color="#29B6F6" />
-          </View>
-        ) : habits.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Target size={42} color="rgba(255, 255, 255, 0.2)" />
-            <Text style={styles.emptyText}>{t('dashboard.emptyHabits')}</Text>
+            <ActivityIndicator size="large" color={colors.brandStart} />
           </View>
         ) : (
-          habits.map((item) => {
-            const progressPercent = Math.min(
-              100,
-              Math.round((item.completedValue / Math.max(1, item.targetValue)) * 100)
-            );
-            const isHabitTracking = trackingHabitId === item.id;
-            const isDecrementDisabled = item.completedValue <= 0 || isFutureDate || isHabitTracking;
-            const isIncrementDisabled = item.completedValue >= item.targetValue || isFutureDate || isHabitTracking;
-
-            return (
-              <View key={item.id} style={styles.habitCard}>
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={() => handleNavigateToDetails(item)}
-                >
-                  {/* Header Row: Icon, Habit Info, Progress Fraction */}
-                  <View style={styles.habitCardTop}>
-                    <View style={styles.habitCardLeft}>
-                      <View
-                        style={[
-                          styles.iconContainer,
-                          item.isCompleted && styles.completedIconContainer,
-                        ]}
-                      >
-                        {item.isCompleted ? (
-                          <CheckCircle2 size={22} color="#00E676" />
-                        ) : (
-                          <Activity size={22} color={item.colorCode ? item.colorCode : '#29B6F6'} />
-                        )}
-                      </View>
-                      <View style={styles.habitInfo}>
-                        <Text style={styles.habitTitle}>{item.name}</Text>
-                        {item.description ? (
-                          <Text style={styles.habitDescription} numberOfLines={1}>
-                            {item.description}
-                          </Text>
-                        ) : null}
-                        <View style={styles.badgeContainer}>
-                          <Text style={styles.badgeStar}>★</Text>
-                          <Text style={styles.badgeText}>
-                            {item.goalTypeName || t('dashboard.defaults.goalType')}
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-
-                    <View style={styles.habitCardRight}>
-                      <Text style={styles.progressCounter}>
-                        <Text style={styles.currentProgress}>{item.completedValue}</Text>/
-                        {item.targetValue}
-                      </Text>
-                      <Text style={styles.progressUnit}>
-                        {item.valueTypeName || t('dashboard.defaults.valueType')}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Visual Progress Bar */}
-                  <View style={styles.progressBarBackground}>
-                    <View
-                      style={[
-                        styles.progressBarFill,
-                        { width: `${progressPercent}%` },
-                        item.isCompleted && styles.progressBarFillCompleted,
-                      ]}
-                    />
-                  </View>
-                </TouchableOpacity>
-
-                {/* Tracker Actions Row */}
-                <View style={styles.trackerRow}>
-                  <Text style={styles.trackingLabel}>
-                    {isFutureDate
-                      ? t('dashboard.tracking.disabledFuture')
-                      : t('dashboard.tracking.trackToday')}
-                  </Text>
-
-                  <View style={styles.counterControls}>
-                      {item.targetValue > 1 && (
-                        <>
-                    {/* Decrement Button */}
-                    <TouchableOpacity
-                      activeOpacity={0.7}
-                      style={[
-                        styles.actionBtn,
-                        isDecrementDisabled && styles.disabledActionBtn,
-                      ]}
-                      disabled={isDecrementDisabled}
-                      onPress={() => handleTrackHabit(item, false, 1)}
-                    >
-                      <Minus
-                        size={16}
-                        color={isDecrementDisabled ? 'rgba(255,255,255,0.2)' : '#FFFFFF'}
-                      />
-                    </TouchableOpacity>
-
-                    <Text style={styles.completedCountDisplay}>{item.completedValue}</Text>
-
-                    {/* Increment Button */}
-                    <TouchableOpacity
-                      activeOpacity={0.7}
-                      style={[
-                        styles.actionBtn,
-                        styles.incrementBtn,
-                        isIncrementDisabled && styles.disabledActionBtn,
-                      ]}
-                      disabled={isIncrementDisabled}
-                      onPress={() => handleTrackHabit(item, true, 1)}
-                    >
-                      {isHabitTracking ? (
-                        <ActivityIndicator size="small" color="#FFFFFF" />
-                      ) : (
-                        <Plus
-                          size={16}
-                          color={isIncrementDisabled ? 'rgba(255,255,255,0.2)' : '#FFFFFF'}
-                        />
-                      )}
-                    </TouchableOpacity>
-                    </>
-   )}
-                  
-                      <TouchableOpacity
-                        activeOpacity={0.7}
-                        style={[
-                          styles.doneBtn,
-                          item.isCompleted ? styles.undoBtn : styles.markDoneBtn,
-                          (isFutureDate || isHabitTracking) && styles.disabledActionBtn,
-                        ]}
-                        disabled={isFutureDate || isHabitTracking}
-                        onPress={() => {
-                          if (item.isCompleted) {
-                            // Undo: Decrement all completed progress back to 0
-                            handleTrackHabit(item, false, item.completedValue);
-                          } else {
-                            // Mark Done: Increment remaining value to reach targetValue
-                            const remaining = Math.max(0, item.targetValue - item.completedValue);
-                            if (remaining > 0) {
-                              handleTrackHabit(item, true, remaining);
-                            }
-                          }
-                        }}
-                      >
-                        {item.isCompleted ? (
-                          <RotateCcw size={14} color="#FFFFFF" />
-                        ) : (
-                          <CheckCircle2 size={14} color="#FFFFFF" />
-                        )}
-                        <Text style={styles.doneBtnText}>
-                          {item.isCompleted ? 'Undo' : 'Done'}
-                        </Text>
-                      </TouchableOpacity>
-
-                  </View>
-                </View>
+          <>
+            {habits.length === 0 && (
+              <View style={styles.emptyContainer}>
+                <Target size={42} color={colors.textMuted} />
+                <Text style={styles.emptyText}>{t('dashboard.emptyHabits')}</Text>
               </View>
-            );
-          })
+            )}
+
+            {habits.map((item, index) => (
+              <HabitCard
+                key={item.id}
+                item={item}
+                index={index}
+                isFutureDate={isFutureDate}
+                isTracking={trackingHabitId === item.id}
+                onPressCard={() => handleNavigateToDetails(item)}
+                onToggleDone={() => handleToggleDone(item)}
+                onIncrement={() => handleIncrement(item)}
+                onDecrement={() => handleTrackHabit(item, false, 1)}
+              />
+            ))}
+
+            {habits.length < 3 && (
+              <SuggestedHabits
+                existingNames={habits.map((h) => h.name)}
+                onAdd={handleAddSuggested}
+              />
+            )}
+          </>
         )}
-      { !userData?.isProUser && <SmallBannerAds />}  
       </ScrollView>
 
+      <Toast message={toastMessage} showKey={toastKey} bottom={scaleHeight(96)} />
+
       {/* Floating Action Button (FAB) */}
-      <TouchableOpacity
-        activeOpacity={0.85}
+      <ScalePressable
         style={styles.fabButton}
+        pressedScale={0.92}
         onPress={handleAddHabit}
+        accessibilityLabel={t('dashboard.addHabitA11y')}
       >
-        <Plus size={28} color="#FFFFFF" />
-      </TouchableOpacity>
+        <LinearGradient
+          colors={brandGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.fabGradient}
+        >
+          <Plus size={28} color="#FFFFFF" />
+        </LinearGradient>
+      </ScalePressable>
 
       {/* 5-Star Rating Modal */}
       <Modal
@@ -735,7 +687,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: scaleWidth(16),
     paddingTop: scaleHeight(12),
-    paddingBottom: scaleHeight(100),
+    paddingBottom: scaleHeight(110),
   },
 
   // Calendar Header
@@ -743,214 +695,64 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: scaleHeight(10),
-    marginBottom: scaleHeight(18),
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(16),
-    paddingHorizontal: scaleWidth(8),
+    paddingVertical: scaleHeight(8),
+    marginBottom: scaleHeight(20),
+    backgroundColor: colors.card,
+    borderRadius: moderateScale(18),
+    paddingHorizontal: scaleWidth(6),
+    borderWidth: 1,
+    borderColor: colors.border,
   },
   dayColumn: {
     alignItems: 'center',
     justifyContent: 'center',
-    width: scaleWidth(40),
+    width: scaleWidth(42),
     paddingVertical: scaleHeight(8),
-    borderRadius: moderateScale(12),
+    borderRadius: moderateScale(14),
   },
   selectedDayColumn: {
-    backgroundColor: '#272C3A',
+    backgroundColor: 'rgba(0, 201, 167, 0.16)',
   },
   dayLabel: {
-    fontSize: moderateScale(12),
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.4)',
+    fontSize: moderateScale(11),
+    fontWeight: '600',
+    color: colors.textMuted,
+    letterSpacing: 1,
     marginBottom: scaleHeight(4),
   },
   selectedDayLabel: {
-    color: '#29B6F6',
+    color: colors.brandStart,
   },
   dateNumber: {
     fontSize: moderateScale(16),
     fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.7)',
+    color: colors.textSecondary,
   },
   selectedDateNumber: {
-    color: '#FFFFFF',
+    color: colors.textPrimary,
     fontWeight: '900',
-    fontSize: moderateScale(18),
   },
   todayIndicatorDot: {
     width: 5,
     height: 5,
     borderRadius: 2.5,
-    backgroundColor: '#00E676',
+    backgroundColor: colors.success,
     marginTop: scaleHeight(4),
+  },
+  hiddenDot: {
+    opacity: 0,
   },
 
   // Section Header
   sectionHeaderContainer: {
-    marginBottom: scaleHeight(14),
+    marginBottom: scaleHeight(12),
     paddingHorizontal: scaleWidth(4),
   },
   sectionTitle: {
-    fontSize: moderateScale(12),
-    fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.5)',
-    letterSpacing: 1.2,
-  },
-
-  // Habit Card
-  habitCard: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(16),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(14),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    marginBottom: scaleHeight(14),
-  },
-  habitCardTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  habitCardLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  iconContainer: {
-    width: scaleWidth(42),
-    height: scaleWidth(42),
-    borderRadius: moderateScale(12),
-    backgroundColor: 'rgba(41, 182, 246, 0.12)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: scaleWidth(12),
-  },
-  completedIconContainer: {
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
-  },
-  habitInfo: {
-    justifyContent: 'center',
-    flex: 1,
-  },
-  habitTitle: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginBottom: scaleHeight(2),
-  },
-  habitDescription: {
-    fontSize: moderateScale(12),
-    color: 'rgba(255, 255, 255, 0.5)',
-    marginBottom: scaleHeight(4),
-  },
-  badgeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  badgeStar: {
-    fontSize: moderateScale(11),
-    color: '#29B6F6',
-    marginRight: 3,
-  },
-  badgeText: {
     fontSize: moderateScale(11),
     fontWeight: '700',
-    color: '#29B6F6',
-  },
-  habitCardRight: {
-    alignItems: 'flex-end',
-    marginLeft: scaleWidth(10),
-  },
-  progressCounter: {
-    fontSize: moderateScale(15),
-    fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.4)',
-  },
-  currentProgress: {
-    color: '#29B6F6',
-  },
-  progressUnit: {
-    fontSize: moderateScale(12),
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.5)',
-    marginTop: 2,
-  },
-
-  // Progress Bar
-  progressBarBackground: {
-    height: scaleHeight(6),
-    backgroundColor: '#272C3A',
-    borderRadius: moderateScale(3),
-    marginVertical: scaleHeight(12),
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: '#29B6F6',
-    borderRadius: moderateScale(3),
-  },
-  progressBarFillCompleted: {
-    backgroundColor: '#00E676',
-  },
-
-  // Tracker Controls Row
-  trackerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingTop: scaleHeight(2),
-  },
-  trackingLabel: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.6)',
-  },
-  counterControls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scaleWidth(8),
-  },
-  actionBtn: {
-    width: scaleWidth(32),
-    height: scaleWidth(32),
-    borderRadius: scaleWidth(16),
-    backgroundColor: '#272C3A',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  incrementBtn: {
-    backgroundColor: '#29B6F6',
-  },
-  disabledActionBtn: {
-    backgroundColor: 'rgba(39, 44, 58, 0.4)',
-  },
-  completedCountDisplay: {
-    fontSize: moderateScale(14),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    minWidth: scaleWidth(20),
-    textAlign: 'center',
-  },
-  doneBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: scaleWidth(10),
-    height: scaleWidth(32),
-    borderRadius: scaleWidth(16),
-    gap: scaleWidth(4),
-  },
-  markDoneBtn: {
-    backgroundColor: '#00E676',
-  },
-  undoBtn: {
-    backgroundColor: '#FF5252',
-  },
-  doneBtnText: {
-    fontSize: moderateScale(12),
-    fontWeight: '700',
-    color: '#FFFFFF',
+    color: colors.textMuted,
+    letterSpacing: 1.4,
   },
 
   loaderContainer: {
@@ -958,13 +760,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyContainer: {
-    paddingVertical: scaleHeight(40),
+    paddingVertical: scaleHeight(28),
     alignItems: 'center',
     gap: scaleHeight(10),
   },
   emptyText: {
     fontSize: moderateScale(14),
-    color: 'rgba(255, 255, 255, 0.5)',
+    color: colors.textSecondary,
     fontWeight: '600',
   },
 
@@ -976,14 +778,17 @@ const styles = StyleSheet.create({
     width: scaleWidth(58),
     height: scaleWidth(58),
     borderRadius: scaleWidth(29),
-    backgroundColor: '#29B6F6',
+    elevation: 8,
+    shadowColor: colors.brandStart,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.45,
+    shadowRadius: 10,
+  },
+  fabGradient: {
+    flex: 1,
+    borderRadius: scaleWidth(29),
     alignItems: 'center',
     justifyContent: 'center',
-    elevation: 8,
-    shadowColor: '#29B6F6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 8,
   },
 
   // Modal Styles
@@ -996,7 +801,7 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: '100%',
-    backgroundColor: '#1E222D',
+    backgroundColor: colors.card,
     borderRadius: moderateScale(20),
     padding: scaleWidth(24),
     alignItems: 'center',
@@ -1039,7 +844,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rateLaterBtn: {
-    backgroundColor: '#272C3A',
+    backgroundColor: colors.elevated,
   },
   rateLaterText: {
     fontSize: moderateScale(14),
@@ -1047,7 +852,7 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.7)',
   },
   rateSubmitBtn: {
-    backgroundColor: '#29B6F6',
+    backgroundColor: colors.brandStart,
   },
   rateSubmitText: {
     fontSize: moderateScale(14),

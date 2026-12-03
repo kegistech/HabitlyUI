@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Thêm thói quen mới",
+      "card": {
+          "progressToday": "Hôm nay {{done}}/{{target}}",
+          "doneToday": "Đã xong hôm nay",
+          "notDone": "Chưa hoàn thành",
+          "doneA11y": "Đánh dấu {{name}} đã xong",
+          "undoA11y": "Đánh dấu {{name}} chưa xong",
+          "openDetails": "Mở chi tiết {{name}}",
+          "incrementA11y": "Thêm một cho {{name}}",
+          "decrementA11y": "Bớt một của {{name}}"
+      },
+      "toast": {
+          "complete": "🎉 Hoàn thành thói quen! Bạn thật tuyệt!",
+          "perfectDay": "⭐ Một ngày hoàn hảo! Đã xong mọi thói quen!"
+      },
+      "suggested": {
+          "title": "Thói quen gợi ý",
+          "add": "Thêm",
+          "addA11y": "Thêm {{name}}",
+          "items": {
+              "water": "Uống nước",
+              "read": "Đọc 10 trang",
+              "meditate": "Thiền 5 phút",
+              "walk": "Đi dạo"
+          }
+      },
     "title": "Hôm nay",
     "sectionTitle": "Nhiệm vụ & Thói quen",
     "emptyHabits": "Không có thói quen nào được lên lịch cho hôm nay.",

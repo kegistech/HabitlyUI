@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Yeni alışkanlık ekle",
+      "card": {
+          "progressToday": "Bugün {{target}} içinde {{done}}",
+          "doneToday": "Bugünlük tamam",
+          "notDone": "Henüz yapılmadı",
+          "doneA11y": "{{name}} tamamlandı olarak işaretle",
+          "undoA11y": "{{name}} tamamlanmadı olarak işaretle",
+          "openDetails": "{{name}} ayrıntılarını aç",
+          "incrementA11y": "{{name}} için bir ekle",
+          "decrementA11y": "{{name}} için bir azalt"
+      },
+      "toast": {
+          "complete": "🎉 Alışkanlık tamamlandı! Harikasın!",
+          "perfectDay": "⭐ Mükemmel gün! Tüm alışkanlıklar tamam!"
+      },
+      "suggested": {
+          "title": "Önerilen alışkanlıklar",
+          "add": "Ekle",
+          "addA11y": "{{name}} ekle",
+          "items": {
+              "water": "Su iç",
+              "read": "10 sayfa oku",
+              "meditate": "5 dakika meditasyon yap",
+              "walk": "Yürüyüşe çık"
+          }
+      },
     "title": "Bugün",
     "sectionTitle": "Görevler ve Alışkanlıklar",
     "emptyHabits": "Bugün için planlanmış alışkanlık yok.",

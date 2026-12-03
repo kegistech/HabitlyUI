@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Lägg till en ny vana",
+      "card": {
+          "progressToday": "{{done}} av {{target}} i dag",
+          "doneToday": "Klart för idag",
+          "notDone": "Inte gjort än",
+          "doneA11y": "Markera {{name}} som klar",
+          "undoA11y": "Markera {{name}} som ej klar",
+          "openDetails": "Öppna detaljer för {{name}}",
+          "incrementA11y": "Lägg till en till {{name}}",
+          "decrementA11y": "Ta bort en från {{name}}"
+      },
+      "toast": {
+          "complete": "🎉 Vana klar! Du är grym!",
+          "perfectDay": "⭐ Perfekt dag! Alla vanor klara!"
+      },
+      "suggested": {
+          "title": "Föreslagna vanor",
+          "add": "Lägg till",
+          "addA11y": "Lägg till {{name}}",
+          "items": {
+              "water": "Drick vatten",
+              "read": "Läs 10 sidor",
+              "meditate": "Meditera 5 minuter",
+              "walk": "Ta en promenad"
+          }
+      },
     "title": "I dag",
     "sectionTitle": "Uppgifter och vanor",
     "emptyHabits": "Inga vanor schemalagda för den här dagen.",

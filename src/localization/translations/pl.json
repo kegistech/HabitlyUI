@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Dodaj nowy nawyk",
+      "card": {
+          "progressToday": "{{done}} z {{target}} dzisiaj",
+          "doneToday": "Zrobione na dziś",
+          "notDone": "Jeszcze nie zrobione",
+          "doneA11y": "Oznacz {{name}} jako zrobione",
+          "undoA11y": "Oznacz {{name}} jako niezrobione",
+          "openDetails": "Otwórz szczegóły: {{name}}",
+          "incrementA11y": "Dodaj jeden do {{name}}",
+          "decrementA11y": "Odejmij jeden od {{name}}"
+      },
+      "toast": {
+          "complete": "🎉 Nawyk wykonany! Świetnie ci idzie!",
+          "perfectDay": "⭐ Idealny dzień! Wszystkie nawyki wykonane!"
+      },
+      "suggested": {
+          "title": "Sugerowane nawyki",
+          "add": "Dodaj",
+          "addA11y": "Dodaj {{name}}",
+          "items": {
+              "water": "Pij wodę",
+              "read": "Przeczytaj 10 stron",
+              "meditate": "Medytuj 5 minut",
+              "walk": "Idź na spacer"
+          }
+      },
     "title": "Dzisiaj",
     "sectionTitle": "Zadania i nawyki",
     "emptyHabits": "Brak zaplanowanych nawyków na ten dzień.",

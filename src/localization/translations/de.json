@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Neue Gewohnheit hinzufügen",
+      "card": {
+          "progressToday": "{{done}} von {{target}} heute",
+          "doneToday": "Für heute erledigt",
+          "notDone": "Noch nicht erledigt",
+          "doneA11y": "{{name}} als erledigt markieren",
+          "undoA11y": "{{name}} als nicht erledigt markieren",
+          "openDetails": "Details zu {{name}} öffnen",
+          "incrementA11y": "Eins zu {{name}} hinzufügen",
+          "decrementA11y": "Eins von {{name}} abziehen"
+      },
+      "toast": {
+          "complete": "🎉 Gewohnheit erledigt! Du rockst das!",
+          "perfectDay": "⭐ Perfekter Tag! Alle Gewohnheiten erledigt!"
+      },
+      "suggested": {
+          "title": "Vorgeschlagene Gewohnheiten",
+          "add": "Hinzufügen",
+          "addA11y": "{{name}} hinzufügen",
+          "items": {
+              "water": "Wasser trinken",
+              "read": "10 Seiten lesen",
+              "meditate": "5 Minuten meditieren",
+              "walk": "Spazieren gehen"
+          }
+      },
     "title": "Heute",
     "sectionTitle": "AUFGABEN & GEWOHNHEITEN",
     "emptyHabits": "Für dieses Datum sind keine Gewohnheiten geplant.",

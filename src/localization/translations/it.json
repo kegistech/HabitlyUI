@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Aggiungi una nuova abitudine",
+      "card": {
+          "progressToday": "{{done}} di {{target}} oggi",
+          "doneToday": "Fatto per oggi",
+          "notDone": "Non ancora fatto",
+          "doneA11y": "Segna {{name}} come fatto",
+          "undoA11y": "Segna {{name}} come non fatto",
+          "openDetails": "Apri i dettagli di {{name}}",
+          "incrementA11y": "Aggiungi uno a {{name}}",
+          "decrementA11y": "Togli uno da {{name}}"
+      },
+      "toast": {
+          "complete": "🎉 Abitudine completata! Stai andando alla grande!",
+          "perfectDay": "⭐ Giornata perfetta! Tutte le abitudini fatte!"
+      },
+      "suggested": {
+          "title": "Abitudini suggerite",
+          "add": "Aggiungi",
+          "addA11y": "Aggiungi {{name}}",
+          "items": {
+              "water": "Bere acqua",
+              "read": "Leggere 10 pagine",
+              "meditate": "Meditare 5 minuti",
+              "walk": "Fare una passeggiata"
+          }
+      },
     "title": "Oggi",
     "sectionTitle": "ATTIVITÀ E ABITUDINI",
     "emptyHabits": "Nessuna abitudine programmata per questa data.",

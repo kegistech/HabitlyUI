@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "新しい習慣を追加",
+      "card": {
+          "progressToday": "今日 {{done}} / {{target}}",
+          "doneToday": "今日は完了",
+          "notDone": "まだ未完了",
+          "doneA11y": "{{name}} を完了にする",
+          "undoA11y": "{{name}} を未完了にする",
+          "openDetails": "{{name}} の詳細を開く",
+          "incrementA11y": "{{name}} に1つ追加",
+          "decrementA11y": "{{name}} から1つ減らす"
+      },
+      "toast": {
+          "complete": "🎉 習慣を達成！その調子！",
+          "perfectDay": "⭐ パーフェクトな一日！すべての習慣を達成！"
+      },
+      "suggested": {
+          "title": "おすすめの習慣",
+          "add": "追加",
+          "addA11y": "{{name}} を追加",
+          "items": {
+              "water": "水を飲む",
+              "read": "10ページ読む",
+              "meditate": "5分間瞑想する",
+              "walk": "散歩する"
+          }
+      },
     "title": "今日",
     "sectionTitle": "タスクと習慣",
     "emptyHabits": "この日付にスケジュールされた習慣はありません。",

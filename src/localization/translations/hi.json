@@ -149,6 +149,32 @@
 }
 },
 "dashboard": {
+    "addHabitA11y": "नई आदत जोड़ें",
+    "card": {
+        "progressToday": "आज {{target}} में से {{done}}",
+        "doneToday": "आज के लिए पूरा",
+        "notDone": "अभी बाकी है",
+        "doneA11y": "{{name}} को पूरा चिह्नित करें",
+        "undoA11y": "{{name}} को अधूरा चिह्नित करें",
+        "openDetails": "{{name}} का विवरण खोलें",
+        "incrementA11y": "{{name}} में एक जोड़ें",
+        "decrementA11y": "{{name}} से एक घटाएँ"
+    },
+    "toast": {
+        "complete": "🎉 आदत पूरी हुई! आप कमाल कर रहे हैं!",
+        "perfectDay": "⭐ परफेक्ट दिन! सभी आदतें पूरी!"
+    },
+    "suggested": {
+        "title": "सुझाई गई आदतें",
+        "add": "जोड़ें",
+        "addA11y": "{{name}} जोड़ें",
+        "items": {
+            "water": "पानी पिएँ",
+            "read": "10 पन्ने पढ़ें",
+            "meditate": "5 मिनट ध्यान करें",
+            "walk": "टहलने जाएँ"
+        }
+    },
 "title": "आज",
 "sectionTitle": "कार्य और आदतें",
 "emptyHabits": "इस तिथि के लिए कोई आदत निर्धारित नहीं है।",

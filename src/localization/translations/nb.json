@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Legg til en ny vane",
+      "card": {
+          "progressToday": "{{done}} av {{target}} i dag",
+          "doneToday": "Ferdig for i dag",
+          "notDone": "Ikke gjort ennå",
+          "doneA11y": "Merk {{name}} som fullført",
+          "undoA11y": "Merk {{name}} som ikke fullført",
+          "openDetails": "Åpne detaljer for {{name}}",
+          "incrementA11y": "Legg én til {{name}}",
+          "decrementA11y": "Trekk én fra {{name}}"
+      },
+      "toast": {
+          "complete": "🎉 Vane fullført! Du er rå!",
+          "perfectDay": "⭐ Perfekt dag! Alle vaner fullført!"
+      },
+      "suggested": {
+          "title": "Foreslåtte vaner",
+          "add": "Legg til",
+          "addA11y": "Legg til {{name}}",
+          "items": {
+              "water": "Drikk vann",
+              "read": "Les 10 sider",
+              "meditate": "Mediter i 5 minutter",
+              "walk": "Gå en tur"
+          }
+      },
     "title": "I dag",
     "sectionTitle": "Oppgaver og vaner",
     "emptyHabits": "Ingen vaner er planlagt for denne datoen.",

@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "새 습관 추가",
+      "card": {
+          "progressToday": "오늘 {{target}}개 중 {{done}}개",
+          "doneToday": "오늘 완료",
+          "notDone": "아직 안 함",
+          "doneA11y": "{{name}} 완료로 표시",
+          "undoA11y": "{{name}} 미완료로 표시",
+          "openDetails": "{{name}} 상세 보기",
+          "incrementA11y": "{{name}}에 하나 추가",
+          "decrementA11y": "{{name}}에서 하나 빼기"
+      },
+      "toast": {
+          "complete": "🎉 습관 완료! 정말 잘하고 있어요!",
+          "perfectDay": "⭐ 완벽한 하루! 모든 습관 완료!"
+      },
+      "suggested": {
+          "title": "추천 습관",
+          "add": "추가",
+          "addA11y": "{{name}} 추가",
+          "items": {
+              "water": "물 마시기",
+              "read": "10페이지 읽기",
+              "meditate": "5분 명상하기",
+              "walk": "산책하기"
+          }
+      },
     "title": "오늘",
     "sectionTitle": "할 일 및 습관",
     "emptyHabits": "이 날짜에 예정된 습관이 없습니다.",

@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Tambah kebiasaan baru",
+      "card": {
+          "progressToday": "{{done}} dari {{target}} hari ini",
+          "doneToday": "Selesai untuk hari ini",
+          "notDone": "Belum selesai",
+          "doneA11y": "Tandai {{name}} selesai",
+          "undoA11y": "Tandai {{name}} belum selesai",
+          "openDetails": "Buka detail {{name}}",
+          "incrementA11y": "Tambah satu ke {{name}}",
+          "decrementA11y": "Kurangi satu dari {{name}}"
+      },
+      "toast": {
+          "complete": "🎉 Kebiasaan selesai! Kamu hebat!",
+          "perfectDay": "⭐ Hari sempurna! Semua kebiasaan selesai!"
+      },
+      "suggested": {
+          "title": "Kebiasaan yang disarankan",
+          "add": "Tambah",
+          "addA11y": "Tambah {{name}}",
+          "items": {
+              "water": "Minum air",
+              "read": "Baca 10 halaman",
+              "meditate": "Meditasi 5 menit",
+              "walk": "Jalan-jalan"
+          }
+      },
     "title": "Hari Ini",
     "sectionTitle": "TUGAS & KEBIASAAN",
     "emptyHabits": "Tidak ada kebiasaan yang dijadwalkan untuk tanggal ini.",

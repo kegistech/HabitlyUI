@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "新增習慣",
+      "card": {
+          "progressToday": "今天 {{done}} / {{target}}",
+          "doneToday": "今天已完成",
+          "notDone": "尚未完成",
+          "doneA11y": "將 {{name}} 標記為完成",
+          "undoA11y": "將 {{name}} 標記為未完成",
+          "openDetails": "開啟 {{name}} 的詳情",
+          "incrementA11y": "為 {{name}} 加一",
+          "decrementA11y": "為 {{name}} 減一"
+      },
+      "toast": {
+          "complete": "🎉 習慣完成！你太棒了！",
+          "perfectDay": "⭐ 完美的一天！所有習慣都完成了！"
+      },
+      "suggested": {
+          "title": "推薦習慣",
+          "add": "新增",
+          "addA11y": "新增 {{name}}",
+          "items": {
+              "water": "喝水",
+              "read": "閱讀 10 頁",
+              "meditate": "冥想 5 分鐘",
+              "walk": "散步"
+          }
+      },
     "title": "今天",
     "sectionTitle": "任務與習慣",
     "emptyHabits": "今天沒有排定的習慣。",

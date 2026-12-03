@@ -149,6 +149,32 @@
     }
   },
   "dashboard": {
+      "addHabitA11y": "Add a new habit",
+      "card": {
+          "progressToday": "{{done}} of {{target}} today",
+          "doneToday": "Done for today",
+          "notDone": "Not done yet",
+          "doneA11y": "Mark {{name}} as done",
+          "undoA11y": "Mark {{name}} as not done",
+          "openDetails": "Open details for {{name}}",
+          "incrementA11y": "Add one to {{name}}",
+          "decrementA11y": "Remove one from {{name}}"
+      },
+      "toast": {
+          "complete": "🎉 Habit complete! You're crushing it!",
+          "perfectDay": "⭐ Perfect day! All habits done!"
+      },
+      "suggested": {
+          "title": "Suggested habits",
+          "add": "Add",
+          "addA11y": "Add {{name}}",
+          "items": {
+              "water": "Drink water",
+              "read": "Read 10 pages",
+              "meditate": "Meditate 5 minutes",
+              "walk": "Take a walk"
+          }
+      },
     "title": "Today",
     "sectionTitle": "TASKS & HABITS",
     "emptyHabits": "No habits scheduled for this date.",
