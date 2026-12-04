@@ -306,7 +306,10 @@
     "error": "Kesalahan",
     "success": "Berhasil",
     "cancel": "Batal",
-    "goBack": "Kembali"
+    "goBack": "Kembali",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "remove": "Hapus"
   },
   "habitDetails": {
     "currentStreak": "Runtunan Saat Ini",

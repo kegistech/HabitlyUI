@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
   StatusBar,
   ActivityIndicator,
@@ -18,6 +17,8 @@ import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { changeAppLanguage } from '../../localization/languageService';
+import { AppButton, Card, Chip, ScalePressable, ScreenHeader } from '../../components/common';
+import { palette, radius, shadows, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SelectLanguage'>;
@@ -191,12 +192,10 @@ const SelectLanguageScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
       {/* Header Bar */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>{t('languageSelector.screenTitle')}</Text>
-      </View>
+      <ScreenHeader title={t('languageSelector.screenTitle')} />
 
         <View style={styles.mainContent}>
           <ScrollView
@@ -212,45 +211,51 @@ const SelectLanguageScreen: React.FC<Props> = ({ navigation }) => {
                 const isPending = updatingCode === item.code;
 
                 return (
-                  <TouchableOpacity
+                  <ScalePressable
                     key={item.code}
-                    activeOpacity={0.8}
-                    style={[styles.card, isSelected && styles.selectedCard]}
                     onPress={() => handleSelectLanguage(item)}
                     disabled={updatingCode !== null}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected: isSelected, disabled: updatingCode !== null, busy: isPending }}
+                    accessibilityLabel={`${t(item.titleKey)}, ${t(item.nativeTitleKey)}`}
                   >
-                    <View style={styles.cardHeaderRow}>
-                      <View style={styles.titleRow}>
-                        <Globe
-                          size={moderateScale(18)}
-                          color={isSelected ? '#29B6F6' : '#8E93A6'}
-                        />
+                    <Card tone={isSelected ? 'success' : 'default'}>
+                      <View style={styles.cardHeaderRow}>
+                        <View
+                          style={[
+                            styles.globeCircle,
+                            { backgroundColor: isSelected ? palette.successSoft : withAlpha(palette.textSecondary, 0.12) },
+                          ]}
+                        >
+                          <Globe
+                            size={moderateScale(18)}
+                            color={isSelected ? palette.success : palette.textSecondary}
+                          />
+                        </View>
                         <Text style={styles.cardTitle}>{t(item.titleKey)}</Text>
+
+                        {isPending ? (
+                          <ActivityIndicator size="small" color={palette.brandStart} />
+                        ) : isSelected ? (
+                          <View style={styles.checkBadge}>
+                            <Check size={moderateScale(14)} color={palette.bg} strokeWidth={3} />
+                          </View>
+                        ) : null}
                       </View>
 
-                      {isPending ? (
-                        <ActivityIndicator size="small" color="#29B6F6" />
-                      ) : isSelected ? (
-                        <View style={styles.checkBadge}>
-                          <Check size={moderateScale(14)} color="#FFFFFF" />
-                        </View>
-                      ) : null}
-                    </View>
+                      <Text style={styles.cardDescription}>{t(item.descriptionKey)}</Text>
 
-                    <Text style={styles.cardDescription}>{t(item.descriptionKey)}</Text>
-
-                    {isSelected && (
-                      <View style={styles.activeContainer}>
-                        <View style={styles.divider} />
-                        <View style={styles.activeBadgeRow}>
-                          <Text style={styles.activeBadgeText}>
-                            {t('languageSelector.activeLanguage')}
-                          </Text>
-                          <Text style={styles.nativeText}>{t(item.nativeTitleKey)}</Text>
+                      {isSelected && (
+                        <View style={styles.activeContainer}>
+                          <View style={styles.divider} />
+                          <View style={styles.activeBadgeRow}>
+                            <Chip label={t('languageSelector.activeLanguage')} status="success" />
+                            <Text style={styles.nativeText}>{t(item.nativeTitleKey)}</Text>
+                          </View>
                         </View>
-                      </View>
-                    )}
-                  </TouchableOpacity>
+                      )}
+                    </Card>
+                  </ScalePressable>
                 );
               })}
             </View>
@@ -260,22 +265,17 @@ const SelectLanguageScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Bottom Action Footer */}
           <View style={styles.bottomFooter}>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              style={[
-                styles.continueButton,
-                updatingCode !== null && styles.disabledContinueButton,
-              ]}
-              onPress={handleContinue}
-              disabled={updatingCode !== null}
-            >
-              <Text style={styles.continueButtonText}>
-                {t('common.continue', { defaultValue: 'Continue' })}
-              </Text>
-            </TouchableOpacity>
+            <View style={[styles.continueGlow, updatingCode !== null && styles.noGlow]}>
+              <AppButton
+                title={t('common.continue', { defaultValue: 'Continue' })}
+                onPress={handleContinue}
+                disabled={updatingCode !== null}
+                style={styles.continueButton}
+              />
+            </View>
           </View>
         </View>
-  
+
     </SafeAreaView>
   );
 };
@@ -283,148 +283,99 @@ const SelectLanguageScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
-  },
-  header: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(16),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    textAlign: 'center',
-  },
-  loaderContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: palette.bg,
   },
   mainContent: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
-    paddingTop: scaleHeight(16),
-    paddingBottom: scaleHeight(24),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.sm),
+    paddingBottom: scaleHeight(spacing.xxl),
   },
   topNoticeText: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: '#8E93A6',
-    marginBottom: scaleHeight(16),
-    paddingHorizontal: scaleWidth(4),
+    ...text(typography.secondary, palette.textSecondary),
+    lineHeight: moderateScale(17),
+    marginBottom: scaleHeight(spacing.lg),
+    paddingHorizontal: scaleWidth(spacing.xxs),
   },
   bottomNoticeText: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: '#8E93A6',
-    marginTop: scaleHeight(20),
-    paddingHorizontal: scaleWidth(4),
-    lineHeight: moderateScale(18),
+    ...text(typography.secondary, palette.textMuted),
+    marginTop: scaleHeight(spacing.xl),
+    paddingHorizontal: scaleWidth(spacing.xxs),
+    lineHeight: moderateScale(17),
   },
   cardsContainer: {
-    gap: scaleHeight(14),
-  },
-  card: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(20),
-    padding: moderateScale(16),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  selectedCard: {
-    borderColor: '#29B6F6',
-    backgroundColor: '#1E2436',
+    gap: scaleHeight(spacing.md),
   },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: scaleHeight(6),
+    marginBottom: scaleHeight(spacing.sm),
   },
-  titleRow: {
-    flexDirection: 'row',
+  globeCircle: {
+    width: moderateScale(34),
+    height: moderateScale(34),
+    borderRadius: moderateScale(17),
     alignItems: 'center',
-    gap: scaleWidth(10),
-    flex: 1,
+    justifyContent: 'center',
+    marginRight: scaleWidth(spacing.md),
   },
   cardTitle: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginRight: scaleWidth(10),
+    ...text(typography.cardTitle),
+    flex: 1,
+    marginRight: scaleWidth(spacing.md),
   },
   cardDescription: {
-    fontSize: moderateScale(13),
+    ...text(typography.body, palette.textSecondary),
     fontWeight: '500',
-    color: 'rgba(255, 255, 255, 0.7)',
-    lineHeight: moderateScale(18),
+    lineHeight: moderateScale(19),
   },
   checkBadge: {
-    width: moderateScale(22),
-    height: moderateScale(22),
-    borderRadius: moderateScale(11),
-    backgroundColor: '#29B6F6',
+    width: moderateScale(24),
+    height: moderateScale(24),
+    borderRadius: moderateScale(12),
+    backgroundColor: palette.success,
     alignItems: 'center',
     justifyContent: 'center',
   },
   activeContainer: {
-    marginTop: scaleHeight(12),
+    marginTop: scaleHeight(spacing.md),
   },
   divider: {
     height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    marginBottom: scaleHeight(12),
+    backgroundColor: palette.border,
+    marginBottom: scaleHeight(spacing.md),
   },
   activeBadgeRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  activeBadgeText: {
-    fontSize: moderateScale(11),
-    fontWeight: '800',
-    color: '#29B6F6',
-    letterSpacing: 0.8,
+    gap: scaleWidth(spacing.md),
   },
   nativeText: {
-    fontSize: moderateScale(13),
-    fontWeight: '700',
-    color: '#FFFFFF',
+    ...text(typography.bodyStrong),
+    flexShrink: 1,
+    textAlign: 'right',
   },
   bottomFooter: {
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-    backgroundColor: '#161820',
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingVertical: scaleHeight(spacing.md),
+    backgroundColor: palette.bg,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.05)',
+    borderTopColor: palette.border,
   },
-  continueButton: {
-    height: scaleHeight(52),
-    backgroundColor: '#29B6F6',
-    borderRadius: moderateScale(16),
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 4,
-    shadowColor: '#29B6F6',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 6,
+  continueGlow: {
+    borderRadius: moderateScale(radius.lg),
+    ...shadows.glow,
   },
-  disabledContinueButton: {
-    backgroundColor: 'rgba(41, 182, 246, 0.5)',
+  noGlow: {
     shadowOpacity: 0,
     elevation: 0,
   },
-  continueButtonText: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
+  continueButton: {
+    height: moderateScale(52),
+    borderRadius: moderateScale(radius.lg),
   },
 });
 

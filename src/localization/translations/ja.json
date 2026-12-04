@@ -306,7 +306,10 @@
     "error": "エラー",
     "success": "成功",
     "cancel": "キャンセル",
-    "goBack": "戻る"
+    "goBack": "戻る",
+    "previousMonth": "前の月",
+    "nextMonth": "次の月",
+    "remove": "削除"
   },
   "habitDetails": {
     "currentStreak": "現在の連続達成",

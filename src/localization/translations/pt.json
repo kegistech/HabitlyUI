@@ -305,7 +305,10 @@
     "error": "Erro",
     "success": "Sucesso",
     "cancel": "Cancelar",
-    "goBack": "Voltar"
+    "goBack": "Voltar",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Próximo mês",
+    "remove": "Remover"
   },
   "habitDetails": {
     "currentStreak": "Sequência Atual",

@@ -34,10 +34,12 @@ export const SubscriptionProvider = ({ children }: any) => {
                 }
                 setLoading(false);
             }, (err: any) => {
-                console.error("Profile Fetch Error:", err);
+                if (__DEV__) {
+                  console.error("Profile Fetch Error:", err);
+                }
                 setLoading(false);
             });
-        } catch (e) {
+        } catch {
             setLoading(false);
         }
     };

@@ -305,7 +305,10 @@
     "error": "ข้อผิดพลาด",
     "success": "สำเร็จ",
     "cancel": "ยกเลิก",
-    "goBack": "ย้อนกลับ"
+    "goBack": "ย้อนกลับ",
+    "previousMonth": "เดือนก่อนหน้า",
+    "nextMonth": "เดือนถัดไป",
+    "remove": "ลบ"
   },
   "habitDetails": {
     "currentStreak": "ทำต่อเนื่องปัจจุบัน",

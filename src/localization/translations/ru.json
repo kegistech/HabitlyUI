@@ -307,7 +307,10 @@
     "error": "Ошибка",
     "success": "Успешно",
     "cancel": "Отмена",
-    "goBack": "Назад"
+    "goBack": "Назад",
+    "previousMonth": "Предыдущий месяц",
+    "nextMonth": "Следующий месяц",
+    "remove": "Удалить"
   },
   "habitDetails": {
     "currentStreak": "Текущая серия",

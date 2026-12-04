@@ -306,7 +306,10 @@
     "error": "오류",
     "success": "성공",
     "cancel": "취소",
-    "goBack": "뒤로"
+    "goBack": "뒤로",
+    "previousMonth": "이전 달",
+    "nextMonth": "다음 달",
+    "remove": "삭제"
   },
   "habitDetails": {
     "currentStreak": "현재 연속 달성",

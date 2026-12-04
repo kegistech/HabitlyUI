@@ -9,10 +9,8 @@ export const trackUserActivity = async (screenName:string) => {
           postApi(
             userScreenTrackingAPI,
             params,
-            (data:any) => {
+            () => {
             },
-            (error:any) => {
-              console.log('Error>>', error);
-            },
+            () => {},
           );
 };

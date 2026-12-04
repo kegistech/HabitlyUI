@@ -285,7 +285,6 @@ const showAppModal = (
   const checkAccessAndPrompt = (): boolean => {
     const trialExpired = isUserTrialDaysExpired(userData?.createdOn);
     // 1. Check if user is Basic and reached limit
-    Alert.alert(JSON.stringify(userData.id))
     if ((!userData?.isProUser && ((userData?.totalHabits ?? 0) >= 2 || trialExpired))&&(userData.id!==1&&userData.id!==5)) {
       Alert.alert(
         t('dashboard.alerts.limitReachedTitle'),

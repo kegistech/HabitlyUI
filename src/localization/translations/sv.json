@@ -305,7 +305,10 @@
     "error": "Fel",
     "success": "Klart",
     "cancel": "Avbryt",
-    "goBack": "Gå tillbaka"
+    "goBack": "Gå tillbaka",
+    "previousMonth": "Föregående månad",
+    "nextMonth": "Nästa månad",
+    "remove": "Ta bort"
   },
   "habitDetails": {
     "currentStreak": "Nuvarande svit",

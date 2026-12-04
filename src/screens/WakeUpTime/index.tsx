@@ -11,7 +11,6 @@ import {
   FlatList,
   NativeSyntheticEvent,
   NativeScrollEvent,
-  ActivityIndicator,
 } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -22,6 +21,11 @@ import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale, isTablet } from '../../styles/responsive';
 import { putApi } from '../../services/commonAPIs';
 import { updateWakeUpTimeAPI } from '../../services/apiendpoints';
+import { Sun } from 'lucide-react-native';
+import { AppButton } from '../../components/common';
+import { AuthErrorBanner } from '../../components/auth';
+import { authBaseStyles, authGradient } from '../../styles/authTheme';
+import { cardGradient, palette, radius, spacing, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'WakeUpTime'>;
 
@@ -128,7 +132,7 @@ const WakeUpTimeScreen: React.FC<Props> = ({ navigation }) => {
     data: string[],
     selectedValue: string,
     onSelect: (val: string) => void,
-    listRef: React.RefObject<FlatList>
+    listRef: React.RefObject<FlatList | null>
   ) => {
     const initialIndex = data.indexOf(selectedValue);
 
@@ -177,13 +181,13 @@ const WakeUpTimeScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <LinearGradient
-      colors={['#0F172A', '#1E1B4B', '#312E81']}
-      locations={[0, 0.5, 1]}
+      colors={authGradient.colors}
+      locations={authGradient.locations}
       style={styles.container}
     >
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      {/* Dynamic ambient glow behind the title */}
+      {/* Ambient background glow */}
       <View style={styles.ambientGlow} pointerEvents="none" />
 
       <SafeAreaView style={styles.safeArea}>
@@ -198,11 +202,15 @@ const WakeUpTimeScreen: React.FC<Props> = ({ navigation }) => {
         >
           {/* Main Question Title & Badge */}
           <View style={styles.headerContainer}>
-            <View style={styles.tagBadge}>
+            <View style={styles.heroIconCircle} importantForAccessibility="no-hide-descendants">
+              <Sun size={moderateScale(30)} color={palette.warning} />
+            </View>
+
+            <View style={[styles.tagBadge, styles.tagBadgeCentered]}>
               <Text style={styles.tagBadgeText}>{t('wakeUpTime.badge')}</Text>
             </View>
 
-            <Text style={styles.questionText}>
+            <Text style={styles.questionText} accessibilityRole="header">
               {t('wakeUpTime.title')}
             </Text>
             <Text style={styles.subText}>
@@ -212,14 +220,15 @@ const WakeUpTimeScreen: React.FC<Props> = ({ navigation }) => {
 
           {/* Time Picker Wheel Section */}
           <View style={styles.pickerSectionContainer}>
-            {errorMessage ? (
-              <View style={styles.errorBanner}>
-                <Text style={styles.errorText}>{errorMessage}</Text>
-              </View>
-            ) : null}
+            {errorMessage ? <AuthErrorBanner message={errorMessage} style={styles.errorBanner} /> : null}
 
-            <View style={styles.pickerWrapper}>
-              {/* Active Selection Glow Box */}
+            <LinearGradient
+              colors={cardGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.pickerWrapper}
+            >
+              {/* Active Selection Box */}
               <View style={styles.selectionHighlight} pointerEvents="none" />
 
               <View style={styles.pickerColumnsContainer}>
@@ -234,30 +243,20 @@ const WakeUpTimeScreen: React.FC<Props> = ({ navigation }) => {
                 {/* AM / PM Wheel */}
                 {renderPickerColumn(PERIODS, selectedPeriod, setSelectedPeriod, periodsListRef)}
               </View>
-            </View>
+            </LinearGradient>
           </View>
 
           {/* Action Button */}
           <View style={styles.bottomContainer}>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              style={styles.continueButton}
-              onPress={handleContinue}
-              disabled={isLoading}
-            >
-              <LinearGradient
-                colors={['#10B981', '#059669']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.buttonGradient}
-              >
-                {isLoading ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
-                ) : (
-                  <Text style={styles.continueButtonText}>{t('wakeUpTime.buttons.continue')}</Text>
-                )}
-              </LinearGradient>
-            </TouchableOpacity>
+            <View style={styles.primaryGlow}>
+              <AppButton
+                title={t('wakeUpTime.buttons.continue')}
+                onPress={handleContinue}
+                loading={isLoading}
+                disabled={isLoading}
+                style={styles.primaryButton}
+              />
+            </View>
           </View>
         </Animated.View>
       </SafeAreaView>
@@ -266,68 +265,54 @@ const WakeUpTimeScreen: React.FC<Props> = ({ navigation }) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
+  ...authBaseStyles,
   ambientGlow: {
-    position: 'absolute',
+    ...authBaseStyles.ambientGlow,
     top: '18%',
-    alignSelf: 'center',
-    width: scaleWidth(280),
-    height: scaleWidth(280),
-    borderRadius: 1000,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 70,
-    elevation: 20,
   },
   contentContainer: {
     flex: 1,
-    paddingHorizontal: scaleWidth(24),
+    paddingHorizontal: scaleWidth(spacing.xxl),
     justifyContent: 'space-between',
-    paddingTop: scaleHeight(20),
-    paddingBottom: scaleHeight(20),
+    paddingTop: scaleHeight(spacing.xl),
+    paddingBottom: scaleHeight(spacing.xl),
   },
 
   // Header Section
   headerContainer: {
     alignItems: 'center',
-    marginTop: scaleHeight(20),
+    marginTop: scaleHeight(spacing.md),
   },
-  tagBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: scaleWidth(14),
-    paddingVertical: scaleHeight(6),
-    borderRadius: moderateScale(20),
+  heroIconCircle: {
+    width: moderateScale(64),
+    height: moderateScale(64),
+    borderRadius: moderateScale(32),
+    backgroundColor: withAlpha(palette.warning, 0.16),
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.35)',
-    marginBottom: scaleHeight(16),
+    borderColor: withAlpha(palette.warning, 0.35),
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: scaleHeight(spacing.lg),
   },
-  tagBadgeText: {
-    color: '#34D399',
-    fontSize: moderateScale(11),
-    fontWeight: '900',
-    letterSpacing: 1.5,
+  tagBadgeCentered: {
+    alignSelf: 'center',
   },
   questionText: {
     fontSize: moderateScale(isTablet ? 36 : 28),
     fontWeight: '900',
-    color: '#FFFFFF',
+    letterSpacing: -0.5,
+    color: palette.textPrimary,
     textAlign: 'center',
     lineHeight: moderateScale(isTablet ? 44 : 36),
-    marginBottom: scaleHeight(12),
+    marginBottom: scaleHeight(spacing.md),
   },
   subText: {
     fontSize: moderateScale(isTablet ? 16 : 14),
-    color: 'rgba(226, 232, 240, 0.75)',
+    fontWeight: '500',
+    color: palette.textSecondary,
     textAlign: 'center',
     lineHeight: moderateScale(20),
-    paddingHorizontal: scaleWidth(12),
+    paddingHorizontal: scaleWidth(spacing.md),
   },
 
   // Picker Section Wrapper
@@ -336,20 +321,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   errorBanner: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    borderRadius: moderateScale(12),
-    borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
-    padding: scaleHeight(12),
-    paddingHorizontal: scaleWidth(16),
-    marginBottom: scaleHeight(16),
     width: '100%',
-  },
-  errorText: {
-    color: '#F87171',
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    textAlign: 'center',
+    marginBottom: scaleHeight(spacing.lg),
   },
 
   // Time Picker Section
@@ -360,20 +333,19 @@ const styles = StyleSheet.create({
     position: 'relative',
     marginVertical: scaleHeight(10),
     width: '100%',
-    backgroundColor: 'rgba(15, 23, 42, 0.4)',
-    borderRadius: moderateScale(24),
+    borderRadius: radius.xxl,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderColor: palette.border,
     overflow: 'hidden',
   },
   selectionHighlight: {
     position: 'absolute',
     height: ITEM_HEIGHT,
     width: '90%',
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderRadius: moderateScale(14),
+    backgroundColor: palette.brandSoft,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: '#34D399',
+    borderColor: palette.brandBorder,
   },
   pickerColumnsContainer: {
     flexDirection: 'row',
@@ -391,49 +363,26 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pickerItemText: {
-    color: 'rgba(226, 232, 240, 0.35)',
+    color: palette.textMuted,
     fontSize: moderateScale(22),
     fontWeight: '600',
   },
   selectedPickerItemText: {
-    color: '#34D399',
+    color: palette.brandStart,
     fontSize: moderateScale(28),
     fontWeight: '900',
   },
   timeSeparator: {
-    color: '#34D399',
+    color: palette.brandStart,
     fontSize: moderateScale(26),
     fontWeight: '900',
-    marginHorizontal: scaleWidth(4),
+    marginHorizontal: scaleWidth(spacing.xxs),
   },
 
   // Button Section
   bottomContainer: {
     marginBottom: scaleHeight(10),
     width: '100%',
-  },
-  continueButton: {
-    width: '100%',
-    height: scaleHeight(54),
-    borderRadius: moderateScale(16),
-    overflow: 'hidden',
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  buttonGradient: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  continueButtonText: {
-    color: '#FFFFFF',
-    fontSize: moderateScale(15),
-    fontWeight: '900',
-    letterSpacing: 1.2,
   },
 });
 

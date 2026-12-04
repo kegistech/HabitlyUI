@@ -6,8 +6,8 @@ import { name as appName } from './app.json';
 
 const messagingInstance = getMessaging();
 
-setBackgroundMessageHandler(messagingInstance, async (remoteMessage) => {
-  console.log('Background FCM Message Received:', remoteMessage.messageId);
+setBackgroundMessageHandler(messagingInstance, async () => {
+  // Handler must stay registered so background messages are delivered.
 });
 
 AppRegistry.registerComponent(appName, () => App);

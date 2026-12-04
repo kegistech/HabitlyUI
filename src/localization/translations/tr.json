@@ -305,7 +305,10 @@
     "error": "Hata",
     "success": "Başarılı",
     "cancel": "İptal",
-    "goBack": "Geri Dön"
+    "goBack": "Geri Dön",
+    "previousMonth": "Önceki ay",
+    "nextMonth": "Sonraki ay",
+    "remove": "Kaldır"
   },
   "habitDetails": {
     "currentStreak": "Mevcut Seri",

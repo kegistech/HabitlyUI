@@ -15,7 +15,9 @@ const languageDetector = {
         return callback(savedLanguage);
       }
     } catch (e) {
-      console.error('Error loading language from storage:', e);
+      if (__DEV__) {
+        console.error('Error loading language from storage:', e);
+      }
     }
     callback('en'); 
   },
@@ -24,7 +26,9 @@ const languageDetector = {
     try {
       await AsyncStorage.setItem(LANGUAGE_KEY, lng);
     } catch (e) {
-      console.error('Error saving language to storage:', e);
+      if (__DEV__) {
+        console.error('Error saving language to storage:', e);
+      }
     }
   },
 };

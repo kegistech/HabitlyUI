@@ -4,9 +4,7 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
-  ActivityIndicator,
   Alert,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -15,12 +13,8 @@ import {
   ArrowLeft,
   Pencil,
   Trash2,
-  ChevronLeft,
-  ChevronRight,
-  Trophy,
   Check,
   TrendingUp,
-  Star,
   GlassWater, // Replace with dynamic icon as needed
 } from 'lucide-react-native';
 
@@ -29,7 +23,10 @@ import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { getApi, putApi } from '../../services/commonAPIs';
 import { habitStatsAPI, archiveHabitAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { Card, Loader, ScalePressable, ThemedAppModal } from '../../components/common';
+import { MonthSwitcher, StatTile, StreakBanner } from '../../components/stats';
+import { accentOf, accents, palette, sizes, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'HabitDetails'>;
 
@@ -226,9 +223,11 @@ t('common.success'),
     return days;
   };
 
+  const accent = accentOf(habitData?.colorCode);
+
   return (
     <AppLayout navigation={navigation} currentRoute="Stats">
-    <AppModal
+      <ThemedAppModal
         visible={modalConfig.visible}
         type={modalConfig.type}
         title={modalConfig.title}
@@ -238,116 +237,103 @@ t('common.success'),
       />
       {/* 1. Screen Header */}
       <View style={styles.headerRow}>
-        <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.goBack()}>
-          <ArrowLeft size={moderateScale(24)} color="#FFFFFF" />
-        </TouchableOpacity>
+        <ScalePressable
+          style={styles.iconButton}
+          onPress={() => navigation.goBack()}
+          hitSlop={6}
+          accessibilityLabel={t('common.goBack')}
+        >
+          <ArrowLeft size={moderateScale(22)} color={palette.textPrimary} />
+        </ScalePressable>
 
         <View style={styles.headerActions}>
-          <TouchableOpacity activeOpacity={0.7} onPress={handleEdit} style={styles.actionBtn}>
-            <Pencil size={moderateScale(20)} color="#FFFFFF" />
-          </TouchableOpacity>
-          <TouchableOpacity activeOpacity={0.7} onPress={handleArchive} style={styles.actionBtn}>
-            <Trash2 size={moderateScale(20)} color="#FFFFFF" />
-          </TouchableOpacity>
+          <ScalePressable
+            style={styles.iconButton}
+            onPress={handleEdit}
+            hitSlop={6}
+            accessibilityLabel={t('habitDetails.actions.edit')}
+          >
+            <Pencil size={moderateScale(19)} color={palette.textPrimary} />
+          </ScalePressable>
+          <ScalePressable
+            style={[styles.iconButton, styles.dangerButton]}
+            onPress={handleArchive}
+            hitSlop={6}
+            accessibilityLabel={t('habitDetails.actions.archive')}
+          >
+            <Trash2 size={moderateScale(19)} color={palette.danger} />
+          </ScalePressable>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* 2. Top Habit Summary Section */}
-        <View style={styles.habitSummaryContainer}>
+        <Card style={styles.card}>
           <View style={styles.habitTitleRow}>
-            <View style={styles.iconBadge}>
-              <GlassWater size={moderateScale(22)} color="#29B6F6" />
+            <View style={[styles.iconBadge, { backgroundColor: withAlpha(accent, 0.2) }]}>
+              <GlassWater size={moderateScale(22)} color={accent} />
             </View>
-            <Text style={styles.habitTitle}>{habitData?.name}</Text>
+            <View style={styles.habitTexts}>
+              <Text style={styles.habitTitle}>{habitData?.name}</Text>
+              <Text style={styles.progressText}>
+                <Text style={[styles.completedCount, { color: accent }]}>{habitData?.completedValue}</Text>
+                <Text style={styles.targetCount}>
+                  /{habitData?.targetValue} {habitData?.valueTypeName}
+                </Text>
+              </Text>
+            </View>
           </View>
-
-          <Text style={styles.progressText}>
-            <Text style={styles.completedCount}>{habitData?.completedValue}</Text>
-            <Text style={styles.targetCount}>
-              /{habitData?.targetValue} {habitData?.valueTypeName}
-            </Text>
-          </Text>
-        </View>
+        </Card>
 
         {/* 3. Monthly Calendar Grid */}
-        <View style={styles.card}>
-          <View style={styles.monthHeader}>
-            <TouchableOpacity activeOpacity={0.7} onPress={handlePrevMonth}>
-              <ChevronLeft size={moderateScale(22)} color="#FFFFFF" />
-            </TouchableOpacity>
-
-            <Text style={styles.monthTitle}>
-              {`${monthNames[selectedMonth - 1]} ${selectedYear}`}
-            </Text>
-
-            <TouchableOpacity activeOpacity={0.7} onPress={handleNextMonth}>
-              <ChevronRight size={moderateScale(22)} color="#FFFFFF" />
-            </TouchableOpacity>
-          </View>
+        <Card style={styles.card}>
+          <MonthSwitcher
+            title={`${monthNames[selectedMonth - 1]} ${selectedYear}`}
+            onPrev={handlePrevMonth}
+            onNext={handleNextMonth}
+          />
 
           <View style={styles.weekHeader}>
             {Array.isArray(daysOfWeek) &&
               daysOfWeek.map((day, idx) => (
-                <Text key={idx} style={styles.weekDayText}>
+                <Text key={idx} style={styles.weekDayText} numberOfLines={1}>
                   {day}
                 </Text>
               ))}
           </View>
 
           {isLoading ? (
-            <View style={styles.loaderContainer}>
-              <ActivityIndicator size="small" color="#29B6F6" />
-            </View>
+            <Loader size="small" style={styles.loaderContainer} />
           ) : (
             <View style={styles.calendarGrid}>{renderCalendarDays()}</View>
           )}
-        </View>
+        </Card>
 
         {/* 4. Streak Banner Card */}
-        <View style={styles.streakCard}>
-          <View style={styles.streakTextContainer}>
-            <Text style={styles.streakValue}>
-              {t('habitDetails.dayCount', { count: statsData?.currentStreak ?? 0 })}
-            </Text>
-            <Text style={styles.streakLabel}>{t('habitDetails.currentStreak')}</Text>
-
-            <View style={styles.longestStreakRow}>
-              <Trophy size={moderateScale(16)} color="#FFC107" style={{ marginRight: scaleWidth(6) }} />
-              <Text style={styles.longestStreakValue}>
-                {t('habitDetails.dayCount', { count: statsData?.longestStreak ?? 0 })}
-              </Text>
-            </View>
-            <Text style={styles.longestStreakLabel}>{t('habitDetails.longestStreak')}</Text>
-          </View>
-
-          <View style={styles.streakGraphicContainer}>
-            <View style={styles.greenBushBackground} />
-            <View style={styles.medalCircle}>
-              <Star size={moderateScale(36)} color="#FFFFFF" fill="#FFFFFF" />
-            </View>
-          </View>
-        </View>
+        <StreakBanner
+          currentValue={t('habitDetails.dayCount', { count: statsData?.currentStreak ?? 0 })}
+          currentLabel={t('habitDetails.currentStreak')}
+          longestValue={t('habitDetails.dayCount', { count: statsData?.longestStreak ?? 0 })}
+          longestLabel={t('habitDetails.longestStreak')}
+        />
 
         {/* 5. 2-Column Metrics Grid */}
         <View style={styles.gridRow}>
           {/* Completion Rate */}
-          <View style={[styles.card, styles.gridCard]}>
-            <TrendingUp size={moderateScale(22)} color="#FF7043" />
-            <Text style={styles.gridStatValue}>
-              {statsData ? `${statsData.habitCompletionRate}%` : '0%'}
-            </Text>
-            <Text style={styles.gridStatLabel}>{t('habitDetails.completionRate')}</Text>
-          </View>
+          <StatTile
+            icon={TrendingUp}
+            color={accents.productivity}
+            value={statsData ? `${statsData.habitCompletionRate}%` : '0%'}
+            label={t('habitDetails.completionRate')}
+          />
 
           {/* Total Times Completed */}
-          <View style={[styles.card, styles.gridCard]}>
-            <Check size={moderateScale(22)} color="#00E676" />
-            <Text style={styles.gridStatValue}>
-              {statsData ? statsData.totalTimesCompleted : 0}
-            </Text>
-            <Text style={styles.gridStatLabel}>{t('habitDetails.totalTimesCompleted')}</Text>
-          </View>
+          <StatTile
+            icon={Check}
+            color={palette.success}
+            value={statsData ? statsData.totalTimesCompleted : 0}
+            label={t('habitDetails.totalTimesCompleted')}
+          />
         </View>
       </ScrollView>
     </AppLayout>
@@ -359,80 +345,75 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingVertical: scaleHeight(spacing.sm),
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: scaleWidth(16),
+    gap: scaleWidth(spacing.sm),
   },
-  actionBtn: {
-    padding: scaleWidth(4),
+  iconButton: {
+    width: moderateScale(sizes.touch),
+    height: moderateScale(sizes.touch),
+    borderRadius: moderateScale(sizes.touch / 2),
+    backgroundColor: palette.card,
+    borderWidth: 1,
+    borderColor: palette.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dangerButton: {
+    backgroundColor: palette.dangerSoft,
+    borderColor: palette.dangerBorder,
   },
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.xs),
     paddingBottom: scaleHeight(40),
   },
-  habitSummaryContainer: {
-    marginBottom: scaleHeight(20),
-    marginTop: scaleHeight(8),
+  card: {
+    marginBottom: scaleHeight(spacing.md),
   },
   habitTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: scaleHeight(6),
   },
   iconBadge: {
-    width: scaleWidth(36),
-    height: scaleWidth(36),
-    borderRadius: scaleWidth(10),
-    backgroundColor: 'rgba(41, 182, 246, 0.15)',
+    width: moderateScale(sizes.iconCircle),
+    height: moderateScale(sizes.iconCircle),
+    borderRadius: moderateScale(sizes.iconCircle / 2),
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: scaleWidth(10),
+    marginRight: scaleWidth(spacing.md),
+  },
+  habitTexts: {
+    flex: 1,
   },
   habitTitle: {
-    fontSize: moderateScale(24),
+    fontSize: moderateScale(20),
     fontWeight: '800',
-    color: '#FFFFFF',
+    letterSpacing: -0.3,
+    color: palette.textPrimary,
   },
   progressText: {
-    fontSize: moderateScale(16),
+    fontSize: moderateScale(15),
     fontWeight: '700',
+    marginTop: scaleHeight(spacing.xxs),
   },
   completedCount: {
-    color: '#29B6F6',
+    fontWeight: '800',
   },
   targetCount: {
-    color: '#8E93A6',
-  },
-  card: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(18),
-    padding: moderateScale(16),
-    marginBottom: scaleHeight(12),
-  },
-  monthHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: scaleHeight(16),
-  },
-  monthTitle: {
-    fontSize: moderateScale(15),
-    fontWeight: '800',
-    color: '#FFFFFF',
+    color: palette.textSecondary,
   },
   weekHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: scaleHeight(12),
+    marginBottom: scaleHeight(spacing.sm),
   },
   weekDayText: {
-    fontSize: moderateScale(12),
-    fontWeight: '700',
-    color: '#8E93A6',
+    ...text(typography.label, palette.textMuted),
+    letterSpacing: 0.4,
     width: `${100 / 7}%`,
     textAlign: 'center',
   },
@@ -442,118 +423,35 @@ const styles = StyleSheet.create({
   },
   calendarDayCell: {
     width: `${100 / 7}%`,
-    height: scaleWidth(36),
+    height: scaleWidth(40),
     alignItems: 'center',
     justifyContent: 'center',
   },
   dayCircle: {
-    width: scaleWidth(28),
-    height: scaleWidth(28),
-    borderRadius: scaleWidth(14),
+    width: scaleWidth(32),
+    height: scaleWidth(32),
+    borderRadius: scaleWidth(16),
     alignItems: 'center',
     justifyContent: 'center',
   },
   completeCircle: {
-    backgroundColor: '#00E676',
+    backgroundColor: palette.success,
   },
   calendarDayText: {
     fontSize: moderateScale(13),
     fontWeight: '600',
-    color: '#E1E4ED',
+    color: palette.textPrimary,
   },
   completeDayText: {
-    color: '#000000',
+    color: palette.bg,
     fontWeight: '800',
   },
   loaderContainer: {
     paddingVertical: scaleHeight(30),
-    alignItems: 'center',
-  },
-  streakCard: {
-    backgroundColor: '#2558D8',
-    borderRadius: moderateScale(20),
-    padding: moderateScale(18),
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: scaleHeight(12),
-    overflow: 'hidden',
-  },
-  streakTextContainer: {
-    flex: 1,
-    zIndex: 2,
-  },
-  streakValue: {
-    fontSize: moderateScale(32),
-    fontWeight: '900',
-    color: '#FFFFFF',
-  },
-  streakLabel: {
-    fontSize: moderateScale(12),
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginBottom: scaleHeight(14),
-  },
-  longestStreakRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  longestStreakValue: {
-    fontSize: moderateScale(15),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  longestStreakLabel: {
-    fontSize: moderateScale(11),
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.8)',
-  },
-  streakGraphicContainer: {
-    width: scaleWidth(100),
-    height: scaleWidth(100),
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  greenBushBackground: {
-    position: 'absolute',
-    width: scaleWidth(80),
-    height: scaleWidth(80),
-    borderRadius: scaleWidth(40),
-    backgroundColor: '#00C853',
-    bottom: -10,
-    right: -10,
-  },
-  medalCircle: {
-    width: scaleWidth(68),
-    height: scaleWidth(68),
-    borderRadius: scaleWidth(34),
-    backgroundColor: '#FFB300',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 3,
-    borderColor: '#FFD54F',
-    zIndex: 3,
   },
   gridRow: {
     flexDirection: 'row',
-    gap: scaleWidth(12),
-  },
-  gridCard: {
-    flex: 1,
-    marginBottom: 0,
-    minHeight: scaleHeight(110),
-    justifyContent: 'space-between',
-  },
-  gridStatValue: {
-    fontSize: moderateScale(22),
-    fontWeight: '900',
-    color: '#FFFFFF',
-    marginTop: scaleHeight(6),
-  },
-  gridStatLabel: {
-    fontSize: moderateScale(12),
-    fontWeight: '600',
-    color: '#8E93A6',
+    gap: scaleWidth(spacing.md),
   },
 });
 

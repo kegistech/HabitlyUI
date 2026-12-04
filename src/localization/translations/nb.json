@@ -306,7 +306,10 @@
     "error": "Feil",
     "success": "Vellykket",
     "cancel": "Avbryt",
-    "goBack": "Gå tilbake"
+    "goBack": "Gå tilbake",
+    "previousMonth": "Forrige måned",
+    "nextMonth": "Neste måned",
+    "remove": "Fjern"
   },
   "habitDetails": {
     "currentStreak": "Nåværende rekke",

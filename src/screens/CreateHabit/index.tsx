@@ -4,13 +4,9 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
   StatusBar,
-  Platform,
-  ActivityIndicator,
   RefreshControl,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -23,7 +19,6 @@ import {
   HeartIcon,
   Flame,
   ChevronRight,
-  X,
   Sparkles,
 } from 'lucide-react-native';
 
@@ -31,7 +26,9 @@ import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { getApi } from '../../services/commonAPIs';
 import { habitCategoriesAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { Card, Loader, ScalePressable, ScreenHeader, ThemedAppModal } from '../../components/common';
+import { accents, palette, sizes, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CreateHabit'>;
 
@@ -211,30 +208,18 @@ const showAppModal = (
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-       <AppModal
-              visible={modalConfig.visible}
-              type={modalConfig.type}
-              title={modalConfig.title}
-              message={modalConfig.message}
-              onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
-              onConfirm={modalConfig.onConfirm}
-            />
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <ThemedAppModal
+        visible={modalConfig.visible}
+        type={modalConfig.type}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
+        onConfirm={modalConfig.onConfirm}
+      />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
-      {/* Header Card with Shadow & Close Button */}
-      <View style={styles.headerShadowContainer}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={handleClose}
-          style={styles.headerIconButton}
-        >
-          <X size={moderateScale(22)} color="#FFFFFF" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>{t('createHabitMenu.headerTitle')}</Text>
-
-        <View style={styles.headerRightSpacer} />
-      </View>
+      {/* Header with Close Button */}
+      <ScreenHeader title={t('createHabitMenu.headerTitle')} onBack={handleClose} backIcon="close" />
 
       <ScrollView
         style={styles.scrollContainer}
@@ -244,69 +229,71 @@ const showAppModal = (
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={() => fetchCategories(true)}
-            tintColor="#29B6F6"
+            tintColor={palette.brandStart}
+            colors={[palette.brandStart]}
+            progressBackgroundColor={palette.card}
           />
         }
       >
         {/* Top Type Selectors */}
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.typeCard}
-          onPress={handleSelectRegularHabit}
-        >
-          <View style={[styles.typeIconBox, { backgroundColor: 'rgba(41, 182, 246, 0.15)' }]}>
-            <CalendarDays size={moderateScale(24)} color="#29B6F6" />
-          </View>
-          <Text style={styles.typeTitle}>{t('createHabitMenu.regularHabit')}</Text>
-        </TouchableOpacity>
+        <ScalePressable style={styles.typeCardWrap} onPress={handleSelectRegularHabit} accessibilityLabel={t('createHabitMenu.regularHabit')}>
+          <Card style={styles.typeCard}>
+            <View style={styles.typeRow}>
+              <View style={[styles.typeIconBox, { backgroundColor: withAlpha(palette.defaultAccent, 0.16) }]}>
+                <CalendarDays size={moderateScale(22)} color={palette.defaultAccent} />
+              </View>
+              <Text style={[text(typography.cardTitle), styles.typeTitle]}>{t('createHabitMenu.regularHabit')}</Text>
+              <ChevronRight size={moderateScale(18)} color={palette.textSecondary} />
+            </View>
+          </Card>
+        </ScalePressable>
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.typeCard}
-          onPress={handleSelectOneTimeTask}
-        >
-          <View style={[styles.typeIconBox, { backgroundColor: 'rgba(255, 112, 67, 0.15)' }]}>
-            <CheckSquare size={moderateScale(24)} color="#FF7043" />
-          </View>
-          <Text style={styles.typeTitle}>{t('createHabitMenu.oneTimeTask')}</Text>
-        </TouchableOpacity>
+        <ScalePressable style={styles.typeCardWrap} onPress={handleSelectOneTimeTask} accessibilityLabel={t('createHabitMenu.oneTimeTask')}>
+          <Card style={styles.typeCard}>
+            <View style={styles.typeRow}>
+              <View style={[styles.typeIconBox, { backgroundColor: withAlpha(accents.productivity, 0.16) }]}>
+                <CheckSquare size={moderateScale(22)} color={accents.productivity} />
+              </View>
+              <Text style={[text(typography.cardTitle), styles.typeTitle]}>{t('createHabitMenu.oneTimeTask')}</Text>
+              <ChevronRight size={moderateScale(18)} color={palette.textSecondary} />
+            </View>
+          </Card>
+        </ScalePressable>
 
         {/* Section Divider Header */}
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>{t('createHabitMenu.sectionHeader')}</Text>
+          <Text style={text(typography.label, palette.textMuted)}>{t('createHabitMenu.sectionHeader')}</Text>
         </View>
 
         {/* Category Discovery List */}
         {isLoading ? (
-          <View style={styles.loaderContainer}>
-            <ActivityIndicator size="large" color="#29B6F6" />
-          </View>
+          <Loader style={styles.loaderContainer} />
         ) : (
           categories.map((cat) => {
             const IconComponent = cat.icon;
             return (
-              <TouchableOpacity
+              <ScalePressable
                 key={cat.id}
-                activeOpacity={0.82}
-                style={styles.categoryCard}
+                style={styles.typeCardWrap}
                 onPress={() => handleSelectCategory(cat.id, cat.title)}
+                accessibilityLabel={`${cat.title}, ${cat.subtitle}`}
               >
-                <View style={styles.categoryLeftText}>
-                  <Text style={styles.catTitle}>{cat.title}</Text>
-                  <Text style={styles.catSubtitle}>{cat.subtitle}</Text>
-                </View>
+                <Card style={styles.categoryCard}>
+                  <View style={styles.typeRow}>
+                    <View style={styles.categoryLeftText}>
+                      <Text style={[text(typography.cardTitle), styles.catTitle]}>{cat.title}</Text>
+                      <Text style={styles.catSubtitle}>{cat.subtitle}</Text>
+                    </View>
 
-                <View style={styles.categoryRightGraphic}>
-                  <View style={[styles.graphicCircleBg, { backgroundColor: cat.badgeBg }]}>
-                    <IconComponent size={moderateScale(30)} color={cat.accentColor} />
+                    <View style={styles.categoryRightGraphic}>
+                      <View style={[styles.graphicCircleBg, { backgroundColor: cat.badgeBg }]}>
+                        <IconComponent size={moderateScale(26)} color={cat.accentColor} />
+                      </View>
+                      <ChevronRight size={moderateScale(18)} color={palette.textSecondary} style={styles.chevron} />
+                    </View>
                   </View>
-                  <ChevronRight
-                    size={moderateScale(18)}
-                    color="rgba(255, 255, 255, 0.3)"
-                    style={styles.chevron}
-                  />
-                </View>
-              </TouchableOpacity>
+                </Card>
+              </ScalePressable>
             );
           })
         )}
@@ -318,161 +305,80 @@ const showAppModal = (
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
+    backgroundColor: palette.bg,
   },
-
-  /* Header */
-  headerShadowContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#1E222D',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(14),
-    marginHorizontal: scaleWidth(12),
-    marginTop: scaleHeight(8),
-    marginBottom: scaleHeight(8),
-    borderRadius: moderateScale(14),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
-  },
-  headerIconButton: {
-    padding: scaleWidth(2),
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  headerRightSpacer: {
-    width: scaleWidth(24),
-  },
-
   scrollContainer: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: scaleWidth(12),
-    paddingTop: scaleHeight(4),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.sm),
     paddingBottom: scaleHeight(40),
   },
 
   // Primary Option Cards
+  typeCardWrap: {
+    marginBottom: scaleHeight(spacing.md),
+  },
   typeCard: {
+    paddingVertical: scaleHeight(spacing.lg),
+  },
+  typeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(16),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(16),
-    marginBottom: scaleHeight(12),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 5,
-      },
-      android: {
-        elevation: 5,
-      },
-    }),
   },
   typeIconBox: {
-    width: scaleWidth(44),
-    height: scaleWidth(44),
-    borderRadius: moderateScale(12),
+    width: moderateScale(sizes.iconCircle),
+    height: moderateScale(sizes.iconCircle),
+    borderRadius: moderateScale(sizes.iconCircle / 2),
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: scaleWidth(16),
+    marginRight: scaleWidth(spacing.card),
   },
   typeTitle: {
-    fontSize: moderateScale(17),
-    fontWeight: '800',
-    color: '#FFFFFF',
+    flex: 1,
+    marginRight: scaleWidth(spacing.sm),
   },
 
   // Section Header
   sectionHeader: {
-    marginTop: scaleHeight(14),
-    marginBottom: scaleHeight(12),
-    paddingHorizontal: scaleWidth(4),
-  },
-  sectionTitle: {
-    fontSize: moderateScale(11),
-    fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.5)',
-    letterSpacing: 1.1,
+    marginTop: scaleHeight(spacing.md),
+    marginBottom: scaleHeight(spacing.md),
+    paddingHorizontal: scaleWidth(spacing.xxs),
   },
 
   loaderContainer: {
     paddingVertical: scaleHeight(30),
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 
   // Category Cards
   categoryCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(18),
-    paddingLeft: scaleWidth(18),
-    paddingRight: scaleWidth(12),
-    paddingVertical: scaleHeight(18),
-    marginBottom: scaleHeight(12),
-    overflow: 'hidden',
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 5,
-      },
-      android: {
-        elevation: 5,
-      },
-    }),
+    paddingVertical: scaleHeight(spacing.lg),
   },
   categoryLeftText: {
     flex: 1,
-    paddingRight: scaleWidth(12),
+    paddingRight: scaleWidth(spacing.md),
   },
   catTitle: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginBottom: scaleHeight(4),
+    marginBottom: scaleHeight(spacing.xxs),
   },
   catSubtitle: {
-    fontSize: moderateScale(12),
-    fontWeight: '500',
-    color: 'rgba(255, 255, 255, 0.5)',
-    lineHeight: moderateScale(16),
+    ...text(typography.secondary, palette.textSecondary),
+    lineHeight: moderateScale(17),
   },
   categoryRightGraphic: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   graphicCircleBg: {
-    width: scaleWidth(58),
-    height: scaleWidth(58),
-    borderRadius: scaleWidth(29),
+    width: moderateScale(52),
+    height: moderateScale(52),
+    borderRadius: moderateScale(26),
     alignItems: 'center',
     justifyContent: 'center',
   },
   chevron: {
-    marginLeft: scaleWidth(6),
+    marginLeft: scaleWidth(spacing.xs),
   },
 });
 

@@ -306,7 +306,10 @@
     "error": "Error",
     "success": "Éxito",
     "cancel": "Cancelar",
-    "goBack": "Volver"
+    "goBack": "Volver",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "remove": "Eliminar"
   },
   "habitDetails": {
     "currentStreak": "Tu racha actual",

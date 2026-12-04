@@ -42,7 +42,9 @@ const App = (): React.JSX.Element => {
         await syncFCMTokenWithBackend();
       }
     } catch (error) {
-      console.error('Failed to sync user session and token:', error);
+      if (__DEV__) {
+        console.error('Failed to sync user session and token:', error);
+      }
     }
   };
 
@@ -98,7 +100,9 @@ const App = (): React.JSX.Element => {
 
         setIsReady(true);
       } catch (error) {
-        console.error('Initialization error:', error);
+        if (__DEV__) {
+          console.error('Initialization error:', error);
+        }
         setIsReady(true);
       }
     };

@@ -306,7 +306,10 @@
     "error": "Fejl",
     "success": "Succes",
     "cancel": "Annuller",
-    "goBack": "Gå tilbage"
+    "goBack": "Gå tilbage",
+    "previousMonth": "Forrige måned",
+    "nextMonth": "Næste måned",
+    "remove": "Fjern"
   },
   "habitDetails": {
     "currentStreak": "Din nuværende stime",

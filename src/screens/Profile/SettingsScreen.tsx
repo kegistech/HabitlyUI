@@ -3,13 +3,8 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
   Text,
-  View,
-  TouchableOpacity,
   ScrollView,
-  Switch,
   StatusBar,
-  ActivityIndicator,
-  Alert,
   Linking,
   Platform,
 } from 'react-native';
@@ -18,7 +13,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowLeft,
   Volume2,
   Umbrella,
   HelpCircle,
@@ -29,10 +23,12 @@ import {
 } from 'lucide-react-native';
 
 import { RootStackParamList } from '../../navigation/navigation';
-import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
+import { scaleWidth, scaleHeight } from '../../styles/responsive';
 import { putApi } from '../../services/commonAPIs';
 import { settingUserAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { Card, Loader, MenuRow, ScreenHeader, Toggle } from '../../components/common';
+import { accents, palette, spacing, text, typography } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
 
@@ -55,24 +51,15 @@ const PRIVACY_POLICY_URL = 'https://kegistech.com/habitly-privacy-policy.html';
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.kegistech.habitly';
 const APP_STORE_URL = 'https://apps.apple.com/us/app/habitzest-daily-habit-tracker/id6804195230';
 
-// Color Palette Constants
-const COLORS = {
-  background: '#161820',
-  cardBackground: '#1E222D',
-  primary: '#2558D8',
-  white: '#FFFFFF',
-  subtext: '#8E93A6',
-  trackFalse: '#2C303E',
-  border: 'rgba(255, 255, 255, 0.05)',
-  icons: {
-    sound: '#29B6F6',
-    vacation: '#FFC107',
-    password: '#4CAF50',
-    help: '#AB47BC',
-    privacy: '#FFB300',
-    rate: '#FF7043',
-    share: '#26A69A',
-  },
+// Row icon colours, taken from the Today palette
+const ICON_COLORS = {
+  sound: palette.defaultAccent,
+  vacation: palette.warning,
+  password: palette.success,
+  help: accents.mindfulness,
+  privacy: accents.productivity,
+  rate: accents.social,
+  share: accents.health,
 };
 
 const SettingsScreen: React.FC<Props> = ({ navigation }) => {
@@ -131,7 +118,9 @@ const showAppModal = (
           }
         }
       } catch (error) {
-        console.error('[SettingsScreen] Failed to load local settings:', error);
+        if (__DEV__) {
+          console.error('[SettingsScreen] Failed to load local settings:', error);
+        }
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -168,7 +157,9 @@ const showAppModal = (
         await AsyncStorage.setItem('userData', JSON.stringify(updatedData));
       }
     } catch (error) {
-      console.error('[SettingsScreen] Failed to update local settings cache:', error);
+      if (__DEV__) {
+        console.error('[SettingsScreen] Failed to update local settings cache:', error);
+      }
     }
   };
 
@@ -209,7 +200,7 @@ const showAppModal = (
 );
         }
       );
-    } catch (error) {
+    } catch {
       setUpdatingField(null);
       if (field === 'sound') setSoundEnabled(!newValue);
       if (field === 'vacation') setVacationMode(!newValue);
@@ -234,7 +225,7 @@ t('common.error'),
 errorMessage
 );
       }
-    } catch (error) {
+    } catch {
 
        showAppModal(
   'error',
@@ -269,7 +260,7 @@ t('settings.errors.genericLink')
       } else {
         await Linking.openURL(webWhatsappUrl);
       }
-    } catch (error) {
+    } catch {
        showAppModal(
   'error',
 t('common.error'),
@@ -280,142 +271,99 @@ t('common.error'),
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor={COLORS.background} />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
-      {/* Header Bar */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.goBack')}
-        >
-          <ArrowLeft size={moderateScale(22)} color={COLORS.white} />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>{t('settings.headerTitle')}</Text>
-
-        <View style={styles.headerRightPlaceholder} />
-      </View>
+      <ScreenHeader title={t('settings.headerTitle')} onBack={() => navigation.goBack()} />
 
       {isLoading ? (
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color={COLORS.primary} />
-        </View>
+        <Loader variant="fullscreen" />
       ) : (
         <ScrollView
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
           {/* GENERAL SECTION */}
-          <Text style={styles.sectionTitle}>{t('settings.generalTitle')}</Text>
-          <View style={styles.sectionContainer}>
-            
+          <Text style={[text(typography.label, palette.textMuted), styles.sectionTitle]}>
+            {t('settings.generalTitle')}
+          </Text>
+          <Card padding={0}>
             {/* Sound Toggle */}
-            <View style={styles.settingRow}>
-              <View style={styles.leftRow}>
-                <Volume2 size={moderateScale(22)} color={COLORS.icons.sound} />
-                <Text style={styles.settingTitle}>{t('settings.sound')}</Text>
-              </View>
-              {updatingField === 'sound' ? (
-                <ActivityIndicator size="small" color={COLORS.primary} />
-              ) : (
-                <Switch
-                  trackColor={{ false: COLORS.trackFalse, true: COLORS.primary }}
-                  thumbColor={soundEnabled ? COLORS.white : COLORS.subtext}
-                  ios_backgroundColor={COLORS.trackFalse}
-                  onValueChange={(val) => handleToggleSetting('sound', val)}
+            <MenuRow
+              icon={Volume2}
+              iconColor={ICON_COLORS.sound}
+              title={t('settings.sound')}
+              divider
+              right={
+                <Toggle
                   value={soundEnabled}
+                  onValueChange={(val) => handleToggleSetting('sound', val)}
+                  loading={updatingField === 'sound'}
+                  accessibilityLabel={t('settings.sound')}
                 />
-              )}
-            </View>
+              }
+            />
 
             {/* Vacation Mode Toggle */}
-            <View style={styles.settingRow}>
-              <View style={styles.leftRow}>
-                <Umbrella size={moderateScale(22)} color={COLORS.icons.vacation} />
-                <View style={styles.flexShrink}>
-                  <Text style={styles.settingTitle}>{t('settings.vacationMode')}</Text>
-                  <Text style={styles.settingSubtitle}>
-                    {t('settings.vacationSubtitle')}
-                  </Text>
-                </View>
-              </View>
-              {updatingField === 'vacation' ? (
-                <ActivityIndicator size="small" color={COLORS.primary} />
-              ) : (
-                <Switch
-                  trackColor={{ false: COLORS.trackFalse, true: COLORS.primary }}
-                  thumbColor={vacationMode ? COLORS.white : COLORS.subtext}
-                  ios_backgroundColor={COLORS.trackFalse}
-                  onValueChange={(val) => handleToggleSetting('vacation', val)}
+            <MenuRow
+              icon={Umbrella}
+              iconColor={ICON_COLORS.vacation}
+              title={t('settings.vacationMode')}
+              subtitle={t('settings.vacationSubtitle')}
+              divider
+              right={
+                <Toggle
                   value={vacationMode}
+                  onValueChange={(val) => handleToggleSetting('vacation', val)}
+                  loading={updatingField === 'vacation'}
+                  accessibilityLabel={t('settings.vacationMode')}
                 />
-              )}
-            </View>
+              }
+            />
 
             {/* Change Password */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.settingRow}
+            <MenuRow
+              icon={Lock}
+              iconColor={ICON_COLORS.password}
+              title={t('settings.changePassword')}
               onPress={() => navigation.navigate('ChangePassword')}
-            >
-              <View style={styles.leftRow}>
-                <Lock size={moderateScale(22)} color={COLORS.icons.password} />
-                <Text style={styles.settingTitle}>{t('settings.changePassword')}</Text>
-              </View>
-            </TouchableOpacity>
+              divider
+            />
 
             {/* Help */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.settingRow}
+            <MenuRow
+              icon={HelpCircle}
+              iconColor={ICON_COLORS.help}
+              title={t('settings.help')}
               onPress={() => navigation.navigate('Help')}
-            >
-              <View style={styles.leftRow}>
-                <HelpCircle size={moderateScale(22)} color={COLORS.icons.help} />
-                <Text style={styles.settingTitle}>{t('settings.help')}</Text>
-              </View>
-            </TouchableOpacity>
+              divider
+            />
 
             {/* Privacy Policy */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.settingRow}
+            <MenuRow
+              icon={Info}
+              iconColor={ICON_COLORS.privacy}
+              title={t('settings.privacyPolicy')}
               onPress={handleOpenPrivacyPolicy}
-            >
-              <View style={styles.leftRow}>
-                <Info size={moderateScale(22)} color={COLORS.icons.privacy} />
-                <Text style={styles.settingTitle}>{t('settings.privacyPolicy')}</Text>
-              </View>
-            </TouchableOpacity>
+              divider
+            />
 
             {/* Rate Us */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={styles.settingRow}
+            <MenuRow
+              icon={ThumbsUp}
+              iconColor={ICON_COLORS.rate}
+              title={t('settings.rateUs')}
               onPress={handleRateUs}
-            >
-              <View style={styles.leftRow}>
-                <ThumbsUp size={moderateScale(22)} color={COLORS.icons.rate} />
-                <Text style={styles.settingTitle}>{t('settings.rateUs')}</Text>
-              </View>
-            </TouchableOpacity>
+              divider
+            />
 
             {/* Share App via WhatsApp */}
-            <TouchableOpacity
-              activeOpacity={0.7}
-              style={[styles.settingRow, styles.noBorder]}
+            <MenuRow
+              icon={Share2}
+              iconColor={ICON_COLORS.share}
+              title={t('settings.shareApp')}
               onPress={handleShareAppWhatsApp}
-            >
-              <View style={styles.leftRow}>
-                <Share2 size={moderateScale(22)} color={COLORS.icons.share} />
-                <Text style={styles.settingTitle}>{t('settings.shareApp')}</Text>
-              </View>
-            </TouchableOpacity>
-
-          </View>
+            />
+          </Card>
         </ScrollView>
       )}
     </SafeAreaView>
@@ -425,91 +373,16 @@ t('common.error'),
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: COLORS.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  backButton: {
-    width: scaleWidth(40),
-    height: scaleWidth(40),
-    borderRadius: scaleWidth(20),
-    backgroundColor: COLORS.cardBackground,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: COLORS.white,
-  },
-  headerRightPlaceholder: {
-    width: scaleWidth(40),
-  },
-  loaderContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: palette.bg,
   },
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
-    paddingTop: scaleHeight(16),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.lg),
     paddingBottom: scaleHeight(40),
   },
   sectionTitle: {
-    fontSize: moderateScale(12),
-    fontWeight: '800',
-    color: COLORS.subtext,
-    letterSpacing: 0.8,
-    marginTop: scaleHeight(12),
-    marginBottom: scaleHeight(10),
-    paddingLeft: scaleWidth(4),
-  },
-  sectionContainer: {
-    backgroundColor: COLORS.cardBackground,
-    borderRadius: moderateScale(20),
-    paddingHorizontal: scaleWidth(16),
-    marginBottom: scaleHeight(12),
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: scaleHeight(16),
-    borderBottomWidth: 1,
-    borderBottomColor: COLORS.border,
-  },
-  noBorder: {
-    borderBottomWidth: 0,
-  },
-  leftRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scaleWidth(16),
-    flex: 1,
-    paddingRight: scaleWidth(10),
-  },
-  flexShrink: {
-    flex: 1,
-  },
-  settingTitle: {
-    fontSize: moderateScale(15),
-    fontWeight: '700',
-    color: COLORS.white,
-  },
-  settingSubtitle: {
-    fontSize: moderateScale(12),
-    fontWeight: '600',
-    color: COLORS.subtext,
-    marginTop: scaleHeight(2),
+    marginBottom: scaleHeight(spacing.md),
+    paddingHorizontal: scaleWidth(spacing.xxs),
   },
 });
 

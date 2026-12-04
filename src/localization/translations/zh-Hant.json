@@ -305,7 +305,10 @@
     "error": "錯誤",
     "success": "成功",
     "cancel": "取消",
-    "goBack": "返回"
+    "goBack": "返回",
+    "previousMonth": "上個月",
+    "nextMonth": "下個月",
+    "remove": "移除"
   },
   "habitDetails": {
     "currentStreak": "目前連續",

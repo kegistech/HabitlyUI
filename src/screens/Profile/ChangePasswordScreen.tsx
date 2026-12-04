@@ -4,25 +4,23 @@ import {
   StyleSheet,
   Text,
   View,
-  TextInput,
-  TouchableOpacity,
   ScrollView,
   StatusBar,
-  ActivityIndicator,
-  Alert,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Eye, EyeOff, Lock } from 'lucide-react-native';
+import { Eye, EyeOff, Lock } from 'lucide-react-native';
 
 import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { postApi } from '../../services/commonAPIs';
 import { changePasswordAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { AppButton, Card, ScalePressable, ScreenHeader, TextField, ThemedAppModal } from '../../components/common';
+import { palette, sizes, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'ChangePassword'>;
 
@@ -171,7 +169,7 @@ const showAppModal = (
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-<AppModal
+      <ThemedAppModal
         visible={modalConfig.visible}
         type={modalConfig.type}
         title={modalConfig.title}
@@ -179,23 +177,9 @@ const showAppModal = (
         onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
         onConfirm={modalConfig.onConfirm}
       />
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
-
-      {/* Header Bar */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <ArrowLeft size={moderateScale(22)} color="#FFFFFF" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>{t('changePassword.screenTitle')}</Text>
-
-        <View style={styles.headerRightPlaceholder} />
-      </View>
+      <ScreenHeader title={t('changePassword.screenTitle')} onBack={() => navigation.goBack()} />
 
       <KeyboardAvoidingView
         style={styles.flexOne}
@@ -207,117 +191,98 @@ const showAppModal = (
           keyboardShouldPersistTaps="handled"
         >
           {/* Top Info Header */}
-          <View style={styles.infoCard}>
-            <View style={styles.lockIconCircle}>
-              <Lock size={moderateScale(24)} color="#29B6F6" />
+          <Card style={styles.infoCard}>
+            <View style={styles.infoRow}>
+              <View style={styles.infoIconCircle}>
+                <Lock size={moderateScale(24)} color={palette.defaultAccent} />
+              </View>
+              <View style={styles.infoTextContainer}>
+                <Text style={text(typography.cardTitle)}>{t('changePassword.infoCard.title')}</Text>
+                <Text style={[text(typography.secondary, palette.textSecondary), styles.infoSubtitle]}>
+                  {t('changePassword.infoCard.subtitle')}
+                </Text>
+              </View>
             </View>
-            <View style={styles.infoTextContainer}>
-              <Text style={styles.infoTitle}>{t('changePassword.infoCard.title')}</Text>
-              <Text style={styles.infoSubtitle}>
-                {t('changePassword.infoCard.subtitle')}
-              </Text>
-            </View>
-          </View>
+          </Card>
 
           {/* Form Fields */}
-          <View style={styles.formContainer}>
-            {/* Current Password */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>{t('changePassword.labels.currentPassword')}</Text>
-              <View style={styles.inputWrapper}>
-                <TextInput
-                  style={styles.input}
-                  placeholder={t('changePassword.placeholders.currentPassword')}
-                  placeholderTextColor="#8E93A6"
-                  secureTextEntry={!showCurrentPassword}
-                  value={currentPassword}
-                  onChangeText={setCurrentPassword}
-                  autoCapitalize="none"
-                />
-                <TouchableOpacity
-                  activeOpacity={0.6}
-                  style={styles.eyeIconButton}
-                  onPress={() => setShowCurrentPassword((prev) => !prev)}
-                >
-                  {showCurrentPassword ? (
-                    <EyeOff size={moderateScale(20)} color="#8E93A6" />
-                  ) : (
-                    <Eye size={moderateScale(20)} color="#8E93A6" />
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
+          <TextField
+            label={t('changePassword.labels.currentPassword')}
+            placeholder={t('changePassword.placeholders.currentPassword')}
+            secureTextEntry={!showCurrentPassword}
+            value={currentPassword}
+            onChangeText={setCurrentPassword}
+            autoCapitalize="none"
+            right={
+              <ScalePressable
+                style={styles.eyeIconButton}
+                hitSlop={8}
+                onPress={() => setShowCurrentPassword((prev) => !prev)}
+                accessibilityLabel={showCurrentPassword ? t('login.hide') : t('login.show')}
+              >
+                {showCurrentPassword ? (
+                  <EyeOff size={moderateScale(20)} color={palette.textSecondary} />
+                ) : (
+                  <Eye size={moderateScale(20)} color={palette.textSecondary} />
+                )}
+              </ScalePressable>
+            }
+          />
 
-            {/* New Password */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>{t('changePassword.labels.newPassword')}</Text>
-              <View style={styles.inputWrapper}>
-                <TextInput
-                  style={styles.input}
-                  placeholder={t('changePassword.placeholders.newPassword')}
-                  placeholderTextColor="#8E93A6"
-                  secureTextEntry={!showNewPassword}
-                  value={newPassword}
-                  onChangeText={setNewPassword}
-                  autoCapitalize="none"
-                />
-                <TouchableOpacity
-                  activeOpacity={0.6}
-                  style={styles.eyeIconButton}
-                  onPress={() => setShowNewPassword((prev) => !prev)}
-                >
-                  {showNewPassword ? (
-                    <EyeOff size={moderateScale(20)} color="#8E93A6" />
-                  ) : (
-                    <Eye size={moderateScale(20)} color="#8E93A6" />
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
+          <TextField
+            label={t('changePassword.labels.newPassword')}
+            placeholder={t('changePassword.placeholders.newPassword')}
+            secureTextEntry={!showNewPassword}
+            value={newPassword}
+            onChangeText={setNewPassword}
+            autoCapitalize="none"
+            right={
+              <ScalePressable
+                style={styles.eyeIconButton}
+                hitSlop={8}
+                onPress={() => setShowNewPassword((prev) => !prev)}
+                accessibilityLabel={showNewPassword ? t('login.hide') : t('login.show')}
+              >
+                {showNewPassword ? (
+                  <EyeOff size={moderateScale(20)} color={palette.textSecondary} />
+                ) : (
+                  <Eye size={moderateScale(20)} color={palette.textSecondary} />
+                )}
+              </ScalePressable>
+            }
+          />
 
-            {/* Confirm New Password */}
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>{t('changePassword.labels.confirmPassword')}</Text>
-              <View style={styles.inputWrapper}>
-                <TextInput
-                  style={styles.input}
-                  placeholder={t('changePassword.placeholders.confirmPassword')}
-                  placeholderTextColor="#8E93A6"
-                  secureTextEntry={!showConfirmPassword}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  autoCapitalize="none"
-                />
-                <TouchableOpacity
-                  activeOpacity={0.6}
-                  style={styles.eyeIconButton}
-                  onPress={() => setShowConfirmPassword((prev) => !prev)}
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff size={moderateScale(20)} color="#8E93A6" />
-                  ) : (
-                    <Eye size={moderateScale(20)} color="#8E93A6" />
-                  )}
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
+          <TextField
+            label={t('changePassword.labels.confirmPassword')}
+            placeholder={t('changePassword.placeholders.confirmPassword')}
+            secureTextEntry={!showConfirmPassword}
+            value={confirmPassword}
+            onChangeText={setConfirmPassword}
+            autoCapitalize="none"
+            right={
+              <ScalePressable
+                style={styles.eyeIconButton}
+                hitSlop={8}
+                onPress={() => setShowConfirmPassword((prev) => !prev)}
+                accessibilityLabel={showConfirmPassword ? t('login.hide') : t('login.show')}
+              >
+                {showConfirmPassword ? (
+                  <EyeOff size={moderateScale(20)} color={palette.textSecondary} />
+                ) : (
+                  <Eye size={moderateScale(20)} color={palette.textSecondary} />
+                )}
+              </ScalePressable>
+            }
+          />
 
           {/* Submit Button */}
-          <TouchableOpacity
-            activeOpacity={0.8}
-            style={[styles.submitButton, isLoading && styles.disabledButton]}
-            disabled={isLoading}
+          <AppButton
+            title={t('changePassword.buttons.updatePassword')}
             onPress={handleChangePassword}
-          >
-            {isLoading ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <Text style={styles.submitButtonText}>
-                {t('changePassword.buttons.updatePassword')}
-              </Text>
-            )}
-          </TouchableOpacity>
+            loading={isLoading}
+            disabled={isLoading}
+            style={styles.submitButton}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -327,127 +292,49 @@ const showAppModal = (
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
+    backgroundColor: palette.bg,
   },
   flexOne: {
     flex: 1,
   },
-
-  /* Header Bar */
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-  },
-  backButton: {
-    width: scaleWidth(40),
-    height: scaleWidth(40),
-    borderRadius: scaleWidth(20),
-    backgroundColor: '#1E222D',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  headerRightPlaceholder: {
-    width: scaleWidth(40),
-  },
-
-  /* Content */
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
-    paddingTop: scaleHeight(16),
+    flexGrow: 1,
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.lg),
     paddingBottom: scaleHeight(40),
   },
-
-  /* Info Header Card */
   infoCard: {
+    marginBottom: scaleHeight(spacing.xxl),
+  },
+  infoRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(16),
-    padding: moderateScale(16),
-    marginBottom: scaleHeight(24),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
-  lockIconCircle: {
-    width: scaleWidth(46),
-    height: scaleWidth(46),
-    borderRadius: scaleWidth(23),
-    backgroundColor: 'rgba(41, 182, 246, 0.12)',
+  infoIconCircle: {
+    width: moderateScale(sizes.iconCircle + 4),
+    height: moderateScale(sizes.iconCircle + 4),
+    borderRadius: moderateScale((sizes.iconCircle + 4) / 2),
+    backgroundColor: withAlpha(palette.defaultAccent, 0.16),
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: scaleWidth(14),
+    marginRight: scaleWidth(spacing.card),
   },
   infoTextContainer: {
     flex: 1,
   },
-  infoTitle: {
-    fontSize: moderateScale(15),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginBottom: scaleHeight(2),
-  },
   infoSubtitle: {
-    fontSize: moderateScale(12),
-    color: '#8E93A6',
-    lineHeight: moderateScale(16),
-  },
-
-  /* Form Container */
-  formContainer: {
-    gap: scaleHeight(20),
-    marginBottom: scaleHeight(32),
-  },
-  inputGroup: {},
-  label: {
-    fontSize: moderateScale(11),
-    fontWeight: '800',
-    color: '#8E93A6',
-    letterSpacing: 0.6,
-    marginBottom: scaleHeight(8),
-  },
-  inputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(14),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.08)',
-    paddingHorizontal: scaleWidth(14),
-  },
-  input: {
-    flex: 1,
-    height: scaleHeight(50),
-    fontSize: moderateScale(15),
-    color: '#FFFFFF',
-    fontWeight: '600',
+    marginTop: scaleHeight(spacing.xxs),
+    lineHeight: moderateScale(17),
   },
   eyeIconButton: {
-    padding: scaleWidth(8),
-  },
-
-  /* Submit Button */
-  submitButton: {
-    backgroundColor: '#29B6F6',
-    height: scaleHeight(52),
-    borderRadius: moderateScale(14),
+    width: moderateScale(36),
+    height: moderateScale(36),
     alignItems: 'center',
     justifyContent: 'center',
+    marginRight: -scaleWidth(spacing.xs),
   },
-  disabledButton: {
-    opacity: 0.6,
-  },
-  submitButtonText: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
+  submitButton: {
+    marginTop: scaleHeight(spacing.sm),
   },
 });
 

@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   StatusBar,
   Animated,
   Easing,
@@ -17,6 +16,9 @@ import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale, isTablet } from '../../styles/responsive';
 import { trackUserActivity } from '../../services/trackingService';
+import { AppButton } from '../../components/common';
+import { authBaseStyles, authGradient } from '../../styles/authTheme';
+import { palette, radius, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Auth'>;
 
@@ -121,15 +123,15 @@ const AuthScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <LinearGradient
-      colors={['#0F172A', '#1E1B4B', '#312E81']}
-      locations={[0, 0.5, 1]}
+      colors={authGradient.colors}
+      locations={authGradient.locations}
       style={styles.container}
     >
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
       {/* ================= LAYER 1 & 2: MULTI-LAYER ANIMATED BACKGROUND ================= */}
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        {/* Animated Glow Orb 1 (Emerald Accent Glow) */}
+        {/* Animated Glow Orb 1 (Brand Teal Glow) */}
         <Animated.View
           style={[
             styles.glowOrb,
@@ -141,7 +143,7 @@ const AuthScreen: React.FC<Props> = ({ navigation }) => {
           ]}
         />
 
-        {/* Animated Glow Orb 2 (Violet / Slate Accent Glow) */}
+        {/* Animated Glow Orb 2 (Sky Accent Glow) */}
         <Animated.View
           style={[
             styles.glowOrb,
@@ -199,7 +201,7 @@ const AuthScreen: React.FC<Props> = ({ navigation }) => {
               </Text>
             </View>
 
-            <Text style={styles.title}>
+            <Text style={styles.title} accessibilityRole="header">
               {t('auth.title', 'Small habits.\nRemarkable wins.')}
             </Text>
             <Text style={styles.subtitle}>
@@ -224,33 +226,21 @@ const AuthScreen: React.FC<Props> = ({ navigation }) => {
             ]}
           >
             {/* Primary Action Button (Sign Up) */}
-            <TouchableOpacity
-              activeOpacity={0.85}
-              style={styles.primaryButton}
-              onPress={handleSignUp}
-            >
-              <LinearGradient
-                colors={['#10B981', '#059669']}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 0 }}
-                style={styles.buttonGradient}
-              >
-                <Text style={styles.primaryButtonText}>
-                  {t('auth.getStartedFree', 'GET STARTED FREE')}
-                </Text>
-              </LinearGradient>
-            </TouchableOpacity>
+            <View style={styles.primaryGlow}>
+              <AppButton
+                title={t('auth.getStartedFree', 'GET STARTED FREE')}
+                onPress={handleSignUp}
+                style={styles.heroButton}
+              />
+            </View>
 
             {/* Secondary Action Button (Sign In) */}
-            <TouchableOpacity
-              activeOpacity={0.8}
-              style={styles.secondaryButton}
+            <AppButton
+              title={t('auth.signIn', 'Sign In')}
               onPress={handleSignIn}
-            >
-              <Text style={styles.secondaryButtonText}>
-                {t('auth.signIn', 'Sign In')}
-              </Text>
-            </TouchableOpacity>
+              variant="outline"
+              style={[styles.heroButton, styles.secondaryButton]}
+            />
           </Animated.View>
         </View>
       </SafeAreaView>
@@ -267,7 +257,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    paddingHorizontal: scaleWidth(24),
+    paddingHorizontal: scaleWidth(spacing.xxl),
     justifyContent: 'space-between',
   },
 
@@ -279,10 +269,10 @@ const styles = StyleSheet.create({
   glowOrbPrimary: {
     width: scaleWidth(260),
     height: scaleWidth(260),
-    backgroundColor: 'rgba(16, 185, 129, 0.16)', // Emerald Accent Glow
+    backgroundColor: withAlpha(palette.brandStart, 0.16),
     top: '22%',
     alignSelf: 'center',
-    shadowColor: '#10B981',
+    shadowColor: palette.brandStart,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 50,
@@ -291,7 +281,7 @@ const styles = StyleSheet.create({
   glowOrbSecondary: {
     width: scaleWidth(180),
     height: scaleWidth(180),
-    backgroundColor: 'rgba(99, 102, 241, 0.18)', // Indigo/Violet Glow
+    backgroundColor: withAlpha(palette.defaultAccent, 0.14),
     top: '30%',
     left: '10%',
   },
@@ -311,21 +301,21 @@ const styles = StyleSheet.create({
   ringOuter: {
     width: scaleWidth(220),
     height: scaleWidth(220),
-    borderColor: 'rgba(52, 211, 153, 0.3)',
+    borderColor: withAlpha(palette.brandStart, 0.35),
     borderStyle: 'dashed',
   },
   ringMiddle: {
     width: scaleWidth(150),
     height: scaleWidth(150),
-    borderColor: 'rgba(129, 140, 248, 0.35)',
+    borderColor: withAlpha(palette.defaultAccent, 0.35),
   },
   ringCenterBadge: {
     width: scaleWidth(60),
     height: scaleWidth(60),
     borderRadius: scaleWidth(30),
-    backgroundColor: 'rgba(16, 185, 129, 0.18)',
+    backgroundColor: withAlpha(palette.brandStart, 0.18),
     borderWidth: 1.5,
-    borderColor: '#34D399',
+    borderColor: palette.brandStart,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -333,7 +323,7 @@ const styles = StyleSheet.create({
     width: scaleWidth(14),
     height: scaleWidth(14),
     borderRadius: scaleWidth(7),
-    backgroundColor: '#34D399',
+    backgroundColor: palette.brandEnd,
   },
 
   // --- Foreground Content Styles ---
@@ -342,32 +332,32 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   tagBadge: {
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    paddingHorizontal: scaleWidth(14),
-    paddingVertical: scaleHeight(6),
-    borderRadius: moderateScale(20),
+    backgroundColor: palette.brandSoft,
+    paddingHorizontal: scaleWidth(spacing.card),
+    paddingVertical: scaleHeight(spacing.xs),
+    borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.35)',
-    marginBottom: scaleHeight(16),
+    borderColor: palette.brandBorder,
+    marginBottom: scaleHeight(spacing.lg),
   },
   tagBadgeText: {
-    color: '#34D399',
-    fontSize: moderateScale(11),
+    ...text(typography.label, palette.brandStart),
     fontWeight: '900',
     letterSpacing: 1.5,
   },
   title: {
     fontSize: moderateScale(isTablet ? 42 : 32),
     fontWeight: '900',
-    color: '#FFFFFF',
+    letterSpacing: -0.5,
+    color: palette.textPrimary,
     textAlign: 'center',
     lineHeight: moderateScale(isTablet ? 50 : 38),
-    marginBottom: scaleHeight(12),
+    marginBottom: scaleHeight(spacing.md),
   },
   subtitle: {
     fontSize: moderateScale(isTablet ? 19 : 15),
-    fontWeight: '400',
-    color: 'rgba(226, 232, 240, 0.75)',
+    fontWeight: '500',
+    color: palette.textSecondary,
     textAlign: 'center',
     lineHeight: moderateScale(isTablet ? 26 : 22),
     paddingHorizontal: scaleWidth(10),
@@ -376,48 +366,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   bottomContainer: {
-    marginBottom: scaleHeight(24),
-    alignItems: 'center',
-    gap: scaleHeight(12),
+    marginBottom: scaleHeight(spacing.xxl),
+    alignItems: 'stretch',
+    gap: scaleHeight(spacing.md),
   },
-  primaryButton: {
-    width: '100%',
-    height: scaleHeight(52),
-    borderRadius: moderateScale(16),
-    overflow: 'hidden',
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  buttonGradient: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  primaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: moderateScale(15),
-    fontWeight: '800',
-    letterSpacing: 1.2,
+  primaryGlow: authBaseStyles.primaryGlow,
+  heroButton: {
+    height: moderateScale(52),
+    borderRadius: moderateScale(radius.lg),
   },
   secondaryButton: {
-    width: '100%',
-    height: scaleHeight(52),
-    borderRadius: moderateScale(16),
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.15)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  secondaryButtonText: {
-    color: '#FFFFFF',
-    fontSize: moderateScale(15),
-    fontWeight: '700',
-    letterSpacing: 0.5,
+    backgroundColor: withAlpha(palette.brandStart, 0.08),
   },
 });
 

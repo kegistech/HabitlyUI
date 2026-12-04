@@ -6,8 +6,8 @@ import {
   registerDeviceForRemoteMessages,
   isDeviceRegisteredForRemoteMessages,
 } from '@react-native-firebase/messaging';
-import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
-import { Alert, Platform } from 'react-native';
+import notifee, { AndroidImportance } from '@notifee/react-native';
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   check,
@@ -60,7 +60,9 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
       return true;
     }
   } catch (error) {
-    console.error('Failed to request notification permission:', error);
+    if (__DEV__) {
+      console.error('Failed to request notification permission:', error);
+    }
     return false;
   }
 };
@@ -141,13 +143,17 @@ export const syncFCMTokenWithBackend = async (fcmToken?: string): Promise<void> 
             error?.response?.data?.message ||
             error?.message ||
             'Network error occurred while syncing token.';
-          console.error('FCM Token Sync Error:', serverMsg);
+          if (__DEV__) {
+            console.error('FCM Token Sync Error:', serverMsg);
+          }
           reject(error);
         }
       );
     });
   } catch (error) {
-    console.error('Failed to sync FCM Token:', error);
+    if (__DEV__) {
+      console.error('Failed to sync FCM Token:', error);
+    }
   }
 };
 
@@ -184,10 +190,8 @@ export const setupNotificationListeners = () => {
   });
 
   // Handle Push Interactions (User clicks on notification banner)
-  const unsubscribePress = notifee.onForegroundEvent(({ type, detail }) => {
-    if (type === EventType.PRESS) {
-      console.log('User interacted with notification:', detail.notification);
-    }
+  const unsubscribePress = notifee.onForegroundEvent(() => {
+    // No extra handling needed when a notification is pressed in the foreground.
   });
 
   return () => {

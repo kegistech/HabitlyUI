@@ -305,7 +305,10 @@
     "error": "Lỗi",
     "success": "Thành công",
     "cancel": "Hủy",
-    "goBack": "Quay lại"
+    "goBack": "Quay lại",
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "remove": "Xóa"
   },
   "habitDetails": {
     "currentStreak": "Chuỗi hiện tại",

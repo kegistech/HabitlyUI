@@ -4,17 +4,15 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   TextInput,
   ScrollView,
-  Switch,
   StatusBar,
   Platform,
-  ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { X, Check, Plus, Trash2, Clock } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 
@@ -22,7 +20,10 @@ import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { getApi, postApi, putApi } from '../../services/commonAPIs';
 import { colorCodesAPI, habitAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { Card, Loader, ScalePressable, ScreenHeader, ThemedAppModal, Toggle } from '../../components/common';
+import { AddReminderButton, ChoiceChip, ColorSwatch, ReminderRow, SavePill } from '../../components/habitForm';
+import { palette, radius, spacing, text, typography } from '../../styles/designTokens';
 
 export enum ValueTypeEnum {
   NumberOfTimes = 1,
@@ -405,53 +406,57 @@ const CreateRegularHabit: React.FC<Props> = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
       {/* Header */}
-      <View style={styles.headerShadowContainer}>
-        <TouchableOpacity activeOpacity={0.7} onPress={() => navigation.goBack()} style={styles.headerIconButton}>
-          <X size={moderateScale(22)} color="#FFFFFF" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>
-          {initialHabitData
+      <ScreenHeader
+        title={
+          initialHabitData
             ? t('createRegularHabit.headerTitleEdit')
-            : t('createRegularHabit.headerTitleNew')}
-        </Text>
+            : t('createRegularHabit.headerTitleNew')
+        }
+        onBack={() => navigation.goBack()}
+        backIcon="close"
+        right={
+          <SavePill
+            label={t('createRegularHabit.save')}
+            accent={selectedColorHex}
+            loading={isSubmitting}
+            onPress={handleSave}
+          />
+        }
+      />
 
-        <TouchableOpacity activeOpacity={0.7} onPress={handleSave} disabled={isSubmitting}>
-          {isSubmitting ? (
-            <ActivityIndicator size="small" color={selectedColorHex} />
-          ) : (
-            <Text style={[styles.saveText, { color: selectedColorHex }]}>
-              {t('createRegularHabit.save')}
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView
-        style={styles.scrollContainer}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={styles.flexOne}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.cardContentContainer}>
-          {/* Habit Name Input */}
-          <View style={[styles.inputContainer, { borderBottomColor: selectedColorHex }]}>
-            <TextInput
-              style={styles.textInput}
-              placeholder={t('createRegularHabit.placeholderName')}
-              placeholderTextColor="#8E93A6"
-              value={habitName}
-              onChangeText={setHabitName}
-            />
-          </View>
+        <ScrollView
+          style={styles.scrollContainer}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Name and Color */}
+          <Card style={styles.sectionCard}>
+            {/* Habit Name Input */}
+            <View style={[styles.inputContainer, { borderBottomColor: selectedColorHex }]}>
+              <TextInput
+                style={styles.textInput}
+                placeholder={t('createRegularHabit.placeholderName')}
+                placeholderTextColor={palette.textMuted}
+                value={habitName}
+                onChangeText={setHabitName}
+                accessibilityLabel={t('createRegularHabit.placeholderName')}
+              />
+            </View>
 
-          {/* Color Selection */}
-          <View style={styles.colorSectionContainer}>
-            <Text style={styles.sectionTitleLabel}>{t('createRegularHabit.selectColor')}</Text>
+            {/* Color Selection */}
+            <Text style={[text(typography.label, palette.textMuted), styles.sectionTitleLabel]}>
+              {t('createRegularHabit.selectColor')}
+            </Text>
             {isColorsLoading ? (
-              <ActivityIndicator size="small" color="#1E88E5" style={{ alignSelf: 'flex-start' }} />
+              <Loader size="small" style={styles.inlineLoader} />
             ) : (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.colorsScroll}>
                 {colors.map((colorItem) => {
@@ -459,55 +464,41 @@ const CreateRegularHabit: React.FC<Props> = ({ navigation, route }) => {
                   const isSelected = selectedColorId === Number(colorItem.id);
 
                   return (
-                    <TouchableOpacity
+                    <ColorSwatch
                       key={colorItem.id}
-                      activeOpacity={0.8}
+                      hex={hexCode}
+                      selected={isSelected}
+                      accessibilityLabel={colorItem.name}
                       onPress={() => {
                         setSelectedColorId(Number(colorItem.id));
                         setSelectedColorHex(hexCode);
                       }}
-                      style={[
-                        styles.colorSwatch,
-                        { backgroundColor: hexCode },
-                        isSelected && styles.colorSwatchSelected,
-                      ]}
-                    >
-                      {isSelected && <Check size={moderateScale(16)} color="#FFFFFF" strokeWidth={3} />}
-                    </TouchableOpacity>
+                    />
                   );
                 })}
               </ScrollView>
             )}
-          </View>
-
-          <View style={styles.divider} />
+          </Card>
 
           {/* Goal Section */}
-          <View style={styles.goalContainer}>
+          <Card style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>{t('createRegularHabit.goalForHabit')}</Text>
 
-            <View style={styles.enumToggleContainer}>
-              <TouchableOpacity
-                activeOpacity={0.8}
-                style={[
-                  styles.enumChip,
-                  valueType === ValueTypeEnum.NumberOfTimes && { backgroundColor: selectedColorHex },
-                ]}
+            <View style={styles.chipRow}>
+              <ChoiceChip
+                label={t('createRegularHabit.numberOfTimes')}
+                selected={valueType === ValueTypeEnum.NumberOfTimes}
+                accent={selectedColorHex}
+                stretch
                 onPress={() => setValueType(ValueTypeEnum.NumberOfTimes)}
-              >
-                <Text style={styles.enumChipText}>{t('createRegularHabit.numberOfTimes')}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                style={[
-                  styles.enumChip,
-                  valueType === ValueTypeEnum.TimeInMinutes && { backgroundColor: selectedColorHex },
-                ]}
+              />
+              <ChoiceChip
+                label={t('createRegularHabit.time')}
+                selected={valueType === ValueTypeEnum.TimeInMinutes}
+                accent={selectedColorHex}
+                stretch
                 onPress={() => setValueType(ValueTypeEnum.TimeInMinutes)}
-              >
-                <Text style={styles.enumChipText}>{t('createRegularHabit.time')}</Text>
-              </TouchableOpacity>
+              />
             </View>
 
             <View style={styles.goalInputWrapper}>
@@ -517,7 +508,8 @@ const CreateRegularHabit: React.FC<Props> = ({ navigation, route }) => {
                 value={goalValue}
                 onChangeText={setGoalValue}
                 placeholder="1"
-                placeholderTextColor="#8E93A6"
+                placeholderTextColor={palette.textMuted}
+                accessibilityLabel={t('createRegularHabit.goalForHabit')}
               />
               <Text style={styles.goalInputSuffix}>
                 {valueType === ValueTypeEnum.NumberOfTimes
@@ -525,190 +517,168 @@ const CreateRegularHabit: React.FC<Props> = ({ navigation, route }) => {
                   : t('createRegularHabit.minutesSuffix')}
               </Text>
             </View>
-          </View>
-
-          <View style={styles.divider} />
+          </Card>
 
           {/* Frequency Options */}
-          <View style={styles.frequencyRow}>
-            {frequencies.map((item) => (
-              <TouchableOpacity
-                key={item.value}
-                activeOpacity={0.8}
-                style={[
-                  styles.frequencyChip,
-                  goalTypeId === item.value && { backgroundColor: selectedColorHex },
-                ]}
-                onPress={() => handleFrequencyChange(item.value)}
-              >
-                <Text style={styles.frequencyText}>{item.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+          <Card style={styles.sectionCard}>
+            <View style={styles.chipRow}>
+              {frequencies.map((item) => (
+                <ChoiceChip
+                  key={item.value}
+                  label={item.label}
+                  selected={goalTypeId === item.value}
+                  accent={selectedColorHex}
+                  stretch
+                  onPress={() => handleFrequencyChange(item.value)}
+                />
+              ))}
+            </View>
 
-          {goalTypeId === GoalTypeEnum.Daily && (
-            <>
-              <View style={styles.rowBetween}>
-                <Text style={styles.sectionTitle}>{t('createRegularHabit.repeatEveryDay')}</Text>
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={handleRepeatEveryDayToggle}
-                  style={[
-                    styles.checkbox,
-                    repeatEveryDay && { backgroundColor: selectedColorHex, borderColor: selectedColorHex },
-                  ]}
-                >
-                  {repeatEveryDay && <Check size={moderateScale(14)} color="#FFFFFF" strokeWidth={3} />}
-                </TouchableOpacity>
-              </View>
+            {goalTypeId === GoalTypeEnum.Daily && (
+              <>
+                <View style={[styles.rowBetween, styles.repeatRow]}>
+                  <Text style={[styles.sectionTitle, styles.rowTitle]}>{t('createRegularHabit.repeatEveryDay')}</Text>
+                  <ScalePressable
+                    onPress={handleRepeatEveryDayToggle}
+                    hitSlop={10}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: repeatEveryDay }}
+                    accessibilityLabel={t('createRegularHabit.repeatEveryDay')}
+                    style={[
+                      styles.checkbox,
+                      repeatEveryDay && { backgroundColor: selectedColorHex, borderColor: selectedColorHex },
+                    ]}
+                  >
+                    {repeatEveryDay && <Check size={moderateScale(15)} color={palette.white} strokeWidth={3} />}
+                  </ScalePressable>
+                </View>
 
+                <View style={styles.optionsRow}>
+                  {dailyDays.map((day, index) => {
+                    const isSelected = selectedDays.includes(index);
+                    return (
+                      <ChoiceChip
+                        key={index}
+                        label={day}
+                        shape="circle"
+                        role="checkbox"
+                        selected={isSelected}
+                        accent={selectedColorHex}
+                        style={styles.dayChip}
+                        onPress={() => toggleDay(index)}
+                      />
+                    );
+                  })}
+                </View>
+              </>
+            )}
+
+            {goalTypeId === GoalTypeEnum.Weekly && (
               <View style={styles.optionsRow}>
-                {dailyDays.map((day, index) => {
-                  const isSelected = selectedDays.includes(index);
+                {WEEKLY_OPTIONS.map((val) => {
+                  const isSelected = goalRepeatAmount === Number(val);
                   return (
-                    <TouchableOpacity
-                      key={index}
-                      activeOpacity={0.8}
-                      style={[
-                        styles.circleOption,
-                        isSelected && { backgroundColor: selectedColorHex },
-                      ]}
-                      onPress={() => toggleDay(index)}
-                    >
-                      <Text style={styles.optionText}>{day}</Text>
-                    </TouchableOpacity>
+                    <ChoiceChip
+                      key={val}
+                      label={val}
+                      shape="circle"
+                      selected={isSelected}
+                      accent={selectedColorHex}
+                      style={styles.dayChip}
+                      onPress={() => setGoalRepeatAmount(Number(val))}
+                    />
                   );
                 })}
               </View>
-            </>
-          )}
+            )}
 
-          {goalTypeId === GoalTypeEnum.Weekly && (
-            <View style={styles.optionsRow}>
-              {WEEKLY_OPTIONS.map((val) => {
-                const isSelected = goalRepeatAmount === Number(val);
-                return (
-                  <TouchableOpacity
-                    key={val}
-                    activeOpacity={0.8}
-                    style={[
-                      styles.circleOption,
-                      isSelected && { backgroundColor: selectedColorHex },
-                    ]}
-                    onPress={() => setGoalRepeatAmount(Number(val))}
-                  >
-                    <Text style={styles.optionText}>{val}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          )}
-
-          {goalTypeId === GoalTypeEnum.Monthly && (
-            <View style={styles.optionsRow}>
-              {MONTHLY_OPTIONS.map((val) => {
-                const isSelected = goalRepeatAmount === Number(val);
-                return (
-                  <TouchableOpacity
-                    key={val}
-                    activeOpacity={0.8}
-                    style={[
-                      styles.circleOption,
-                      isSelected && { backgroundColor: selectedColorHex },
-                    ]}
-                    onPress={() => setGoalRepeatAmount(Number(val))}
-                  >
-                    <Text style={styles.optionText}>{val}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-          )}
-
-          <View style={styles.divider} />
+            {goalTypeId === GoalTypeEnum.Monthly && (
+              <View style={[styles.optionsRow, styles.optionsRowStart]}>
+                {MONTHLY_OPTIONS.map((val) => {
+                  const isSelected = goalRepeatAmount === Number(val);
+                  return (
+                    <ChoiceChip
+                      key={val}
+                      label={val}
+                      shape="circle"
+                      selected={isSelected}
+                      accent={selectedColorHex}
+                      style={styles.dayChip}
+                      onPress={() => setGoalRepeatAmount(Number(val))}
+                    />
+                  );
+                })}
+              </View>
+            )}
+          </Card>
 
           {/* Repeat Daily In */}
-          <View style={styles.rowBetween}>
+          <Card style={styles.sectionCard}>
             <Text style={styles.sectionTitle}>{t('createRegularHabit.repeatDailyIn')}</Text>
-          </View>
 
-          <View style={styles.timeOfDayRow}>
-            {timeOfDayList.map((time) => {
-              const isSelected = selectedTimesOfDay.includes(time.key);
-              return (
-                <TouchableOpacity
-                  key={time.key}
-                  activeOpacity={0.8}
-                  style={[
-                    styles.timeChip,
-                    isSelected && { backgroundColor: selectedColorHex },
-                  ]}
-                  onPress={() => toggleTimeOfDay(time.key)}
-                >
-                  <Text style={styles.timeChipText}>{time.label}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <View style={styles.divider} />
-
-          {/* Reminders Toggle */}
-          <View style={styles.rowBetween}>
-            <Text style={styles.sectionTitle}>{t('createRegularHabit.getReminders')}</Text>
-            <Switch
-              trackColor={{ false: '#2C303E', true: selectedColorHex }}
-              thumbColor={remindersEnabled ? '#FFFFFF' : '#8E93A6'}
-              onValueChange={setRemindersEnabled}
-              value={remindersEnabled}
-            />
-          </View>
-
-          {remindersEnabled && (
-            <View style={styles.remindersWrapper}>
-              {reminders.map((reminderTime, idx) => (
-                <View key={idx} style={styles.reminderItemRow}>
-                  <View style={styles.reminderItemLeft}>
-                    <Clock size={moderateScale(18)} color={selectedColorHex} />
-                    <Text style={styles.reminderTimeText}>{formatTime(reminderTime)}</Text>
-                  </View>
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => handleRemoveReminder(idx)}
-                    style={styles.deleteReminderBtn}
-                  >
-                    <Trash2 size={moderateScale(18)} color="#FF5252" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={styles.addReminderBtn}
-                onPress={handleAddReminderPress}
-              >
-                <Plus size={moderateScale(18)} color={selectedColorHex} strokeWidth={2.5} />
-                <Text style={[styles.addReminderText, { color: selectedColorHex }]}>
-                  {t('createRegularHabit.addReminderTime')}
-                </Text>
-              </TouchableOpacity>
+            <View style={styles.timeOfDayRow}>
+              {timeOfDayList.map((time) => {
+                const isSelected = selectedTimesOfDay.includes(time.key);
+                return (
+                  <ChoiceChip
+                    key={time.key}
+                    label={time.label}
+                    role="checkbox"
+                    selected={isSelected}
+                    accent={selectedColorHex}
+                    onPress={() => toggleTimeOfDay(time.key)}
+                  />
+                );
+              })}
             </View>
-          )}
+          </Card>
 
-          {showPicker && (
-            <DateTimePicker
-              value={pickerTime}
-              mode="time"
-              is24Hour={false}
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              onChange={handleTimeChange}
-            />
-          )}
-        </View>
-      </ScrollView>
+          {/* Reminders */}
+          <Card style={styles.sectionCard}>
+            <View style={styles.rowBetween}>
+              <Text style={[styles.sectionTitle, styles.rowTitle]}>{t('createRegularHabit.getReminders')}</Text>
+              <Toggle
+                value={remindersEnabled}
+                onValueChange={setRemindersEnabled}
+                activeColor={selectedColorHex}
+                accessibilityLabel={t('createRegularHabit.getReminders')}
+              />
+            </View>
+
+            {remindersEnabled && (
+              <View style={styles.remindersWrapper}>
+                {reminders.map((reminderTime, idx) => (
+                  <ReminderRow
+                    key={idx}
+                    label={formatTime(reminderTime)}
+                    accent={selectedColorHex}
+                    onRemove={() => handleRemoveReminder(idx)}
+                  />
+                ))}
+
+                <AddReminderButton
+                  label={t('createRegularHabit.addReminderTime')}
+                  accent={selectedColorHex}
+                  onPress={handleAddReminderPress}
+                />
+              </View>
+            )}
+
+            {showPicker && (
+              <DateTimePicker
+                value={pickerTime}
+                mode="time"
+                is24Hour={false}
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={handleTimeChange}
+              />
+            )}
+          </Card>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Reusable Dynamic Modal Integration */}
-      <AppModal
+      <ThemedAppModal
         visible={modalConfig.visible}
         type={modalConfig.type}
         title={modalConfig.title}
@@ -723,257 +693,122 @@ const CreateRegularHabit: React.FC<Props> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
+    backgroundColor: palette.bg,
   },
-  headerShadowContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#1E222D',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(14),
-    marginHorizontal: scaleWidth(12),
-    marginTop: scaleHeight(8),
-    marginBottom: scaleHeight(8),
-    borderRadius: moderateScale(14),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
-  },
-  headerIconButton: {
-    padding: scaleWidth(2),
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  saveText: {
-    fontSize: moderateScale(15),
-    fontWeight: '800',
-    letterSpacing: 0.8,
+  flexOne: {
+    flex: 1,
   },
   scrollContainer: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: scaleWidth(12),
-    paddingTop: scaleHeight(4),
-    paddingBottom: scaleHeight(24),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.sm),
+    paddingBottom: scaleHeight(40),
   },
-  cardContentContainer: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(18),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(18),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.4,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
+  sectionCard: {
+    marginBottom: scaleHeight(spacing.md),
   },
   inputContainer: {
-    backgroundColor: '#272C3A',
-    borderRadius: moderateScale(12),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(14),
+    backgroundColor: palette.elevated,
+    borderRadius: radius.sm,
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingVertical: scaleHeight(spacing.card),
     borderBottomWidth: 2,
-    marginBottom: scaleHeight(16),
+    marginBottom: scaleHeight(spacing.lg),
   },
   textInput: {
     fontSize: moderateScale(17),
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: palette.textPrimary,
     padding: 0,
   },
-  colorSectionContainer: {
-    marginVertical: scaleHeight(4),
-  },
   sectionTitleLabel: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: '#8E93A6',
-    marginBottom: scaleHeight(10),
+    marginBottom: scaleHeight(spacing.md),
+  },
+  inlineLoader: {
+    alignSelf: 'flex-start',
+    paddingVertical: scaleHeight(spacing.sm),
   },
   colorsScroll: {
-    gap: scaleWidth(12),
+    gap: scaleWidth(spacing.md),
     alignItems: 'center',
+    paddingVertical: scaleHeight(spacing.xxs),
   },
-  colorSwatch: {
-    width: scaleWidth(38),
-    height: scaleWidth(38),
-    borderRadius: scaleWidth(19),
-    alignItems: 'center',
-    justifyContent: 'center',
+  sectionTitle: {
+    fontSize: moderateScale(16),
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    color: palette.textPrimary,
+    marginBottom: scaleHeight(spacing.md),
   },
-  colorSwatchSelected: {
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    marginVertical: scaleHeight(18),
-  },
-  goalContainer: {
-    gap: scaleHeight(12),
-  },
-  enumToggleContainer: {
-    flexDirection: 'row',
-    gap: scaleWidth(10),
-  },
-  enumChip: {
+  rowTitle: {
     flex: 1,
-    paddingVertical: scaleHeight(10),
-    backgroundColor: '#272C3A',
-    borderRadius: moderateScale(20),
-    alignItems: 'center',
+    marginBottom: 0,
+    marginRight: scaleWidth(spacing.md),
   },
-  enumChipText: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: '#FFFFFF',
+  chipRow: {
+    flexDirection: 'row',
+    gap: scaleWidth(spacing.sm),
   },
   goalInputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#272C3A',
-    borderRadius: moderateScale(12),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(10),
+    backgroundColor: palette.elevated,
+    borderRadius: radius.sm,
+    paddingHorizontal: scaleWidth(spacing.lg),
+    minHeight: moderateScale(48),
+    marginTop: scaleHeight(spacing.md),
   },
   goalInput: {
     fontSize: moderateScale(16),
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: palette.textPrimary,
     flex: 1,
-    padding: 0,
+    paddingVertical: scaleHeight(spacing.sm),
   },
   goalInputSuffix: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: '#8E93A6',
-    marginLeft: scaleWidth(8),
+    ...text(typography.body, palette.textSecondary),
+    marginLeft: scaleWidth(spacing.sm),
   },
   rowBetween: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  sectionTitle: {
-    fontSize: moderateScale(16),
-    fontWeight: '700',
-    color: '#FFFFFF',
+  repeatRow: {
+    marginTop: scaleHeight(spacing.lg),
   },
   checkbox: {
-    width: scaleWidth(22),
-    height: scaleWidth(22),
-    borderRadius: moderateScale(4),
+    width: moderateScale(26),
+    height: moderateScale(26),
+    borderRadius: moderateScale(8),
     borderWidth: 2,
-    borderColor: '#42485A',
+    borderColor: palette.textMuted,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  frequencyRow: {
-    flexDirection: 'row',
-    gap: scaleWidth(10),
-    marginBottom: scaleHeight(18),
-  },
-  frequencyChip: {
-    flex: 1,
-    paddingVertical: scaleHeight(12),
-    backgroundColor: '#272C3A',
-    borderRadius: moderateScale(24),
-    alignItems: 'center',
-  },
-  frequencyText: {
-    fontSize: moderateScale(15),
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
   optionsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: scaleHeight(16),
+    marginTop: scaleHeight(spacing.lg),
   },
-  circleOption: {
-    width: scaleWidth(42),
-    height: scaleWidth(42),
-    borderRadius: scaleWidth(21),
-    backgroundColor: '#272C3A',
-    alignItems: 'center',
-    justifyContent: 'center',
+  optionsRowStart: {
+    justifyContent: 'flex-start',
+    gap: scaleWidth(spacing.md),
   },
-  optionText: {
-    fontSize: moderateScale(15),
-    fontWeight: '700',
-    color: '#FFFFFF',
+  dayChip: {
+    width: scaleWidth(38),
+    height: scaleWidth(38),
+    borderRadius: scaleWidth(19),
   },
   timeOfDayRow: {
     flexDirection: 'row',
-    gap: scaleWidth(10),
-    marginTop: scaleHeight(14),
-  },
-  timeChip: {
-    paddingVertical: scaleHeight(10),
-    paddingHorizontal: scaleWidth(18),
-    backgroundColor: '#272C3A',
-    borderRadius: moderateScale(24),
-  },
-  timeChipText: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: '#FFFFFF',
+    flexWrap: 'wrap',
+    gap: scaleWidth(spacing.sm),
   },
   remindersWrapper: {
-    marginTop: scaleHeight(12),
-  },
-  reminderItemRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#272C3A',
-    paddingHorizontal: scaleWidth(14),
-    paddingVertical: scaleHeight(10),
-    borderRadius: moderateScale(10),
-    marginBottom: scaleHeight(8),
-  },
-  reminderItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scaleWidth(10),
-  },
-  reminderTimeText: {
-    fontSize: moderateScale(15),
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  deleteReminderBtn: {
-    padding: scaleWidth(4),
-  },
-  addReminderBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: scaleHeight(6),
-    gap: scaleWidth(8),
-  },
-  addReminderText: {
-    fontSize: moderateScale(15),
-    fontWeight: '700',
+    marginTop: scaleHeight(spacing.md),
   },
 });
 

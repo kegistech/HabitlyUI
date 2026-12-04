@@ -306,7 +306,10 @@
     "error": "Error",
     "success": "Success",
     "cancel": "Cancel",
-    "goBack": "Go back"
+    "goBack": "Go back",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "remove": "Remove"
   },
   "habitDetails": {
     "currentStreak": "Your current streak",

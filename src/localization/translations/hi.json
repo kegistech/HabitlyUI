@@ -306,7 +306,10 @@
 "error": "त्रुटि",
 "success": "सफलता",
 "cancel": "रद्द करें",
-"goBack": "वापस जाएं"
+"goBack": "वापस जाएं",
+"previousMonth": "पिछला महीना",
+"nextMonth": "अगला महीना",
+"remove": "हटाएँ"
 },
 "habitDetails": {
 "currentStreak": "आपकी वर्तमान निरंतरता",

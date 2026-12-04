@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
   StatusBar,
   ActivityIndicator,
@@ -15,7 +14,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { X, Check } from 'lucide-react-native';
+import LinearGradient from 'react-native-linear-gradient';
+import { X, Check, Crown, RotateCcw, Settings2, ShieldCheck, Sparkles } from 'lucide-react-native';
 import Purchases, { PurchasesPackage, PURCHASES_ERROR_CODE } from 'react-native-purchases';
 import { useTranslation } from 'react-i18next';
 
@@ -24,7 +24,9 @@ import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive'
 import { manageSubscriptionAPI } from '../../services/apiendpoints';
 import { postApi } from '../../services/commonAPIs';
 import { useSubscription } from '../../context/SubscriptionContext';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { AppButton, ScalePressable, ThemedAppModal } from '../../components/common';
+import { cardGradient, palette, radius, shadows, sizes, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Subscription'>;
 type PlanType = 'YEARLY' | 'MONTHLY';
@@ -86,7 +88,9 @@ const showAppModal = (
         });
       }
     } catch (error) {
-      console.error('Error fetching offerings:', error);
+      if (__DEV__) {
+        console.error('Error fetching offerings:', error);
+      }
       showAppModal(
   'error',
         t('subscription.alerts.storeErrorTitle'),
@@ -110,7 +114,7 @@ const showAppModal = (
           t('subscription.alerts.cannotOpenLink', { url })
 );
       }
-    } catch (error) {
+    } catch {
        showAppModal(
   'error',
          t('subscription.alerts.errorTitle'),
@@ -152,11 +156,11 @@ const showAppModal = (
     postApi(
       manageSubscriptionAPI,
       payload,
-      (response: any) => {
-        console.log(`Backend sync (${eventType}):`, response.succeeded ? 'Success' : 'Failed');
-      },
+      () => {},
       (error: any) => {
-        console.error('Backend sync network error:', error);
+        if (__DEV__) {
+          console.error('Backend sync network error:', error);
+        }
       }
     );
   };
@@ -264,7 +268,7 @@ const showAppModal = (
                   'CANCELLATION'
                 );
               }
-            } catch (err) {
+            } catch {
                  showAppModal(
         'error',
         t('subscription.alerts.errorTitle'),
@@ -289,14 +293,14 @@ const showAppModal = (
   if (loading) {
     return (
       <View style={[styles.container, styles.center]}>
-        <ActivityIndicator size="large" color="#3B82F6" />
+        <ActivityIndicator size="large" color={palette.brandStart} />
       </View>
     );
   }
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-    <AppModal
+      <ThemedAppModal
         visible={modalConfig.visible}
         type={modalConfig.type}
         title={modalConfig.title}
@@ -304,123 +308,174 @@ const showAppModal = (
         onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
         onConfirm={modalConfig.onConfirm}
       />
-      <StatusBar barStyle="light-content" backgroundColor="#0B0C10" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
+
+      {/* Ambient gold glow behind the hero */}
+      <View style={styles.ambientGlow} pointerEvents="none" />
 
       {/* Header with Close & Restore Buttons */}
       <View style={styles.header}>
-        <TouchableOpacity
-          activeOpacity={0.7}
+        <ScalePressable
           style={styles.closeButton}
           onPress={() => navigation.goBack()}
           disabled={processing}
+          accessibilityLabel={t('common.goBack')}
+          hitSlop={8}
         >
-          <X size={moderateScale(24)} color="#FFFFFF" />
-        </TouchableOpacity>
+          <X size={moderateScale(20)} color={palette.textPrimary} />
+        </ScalePressable>
 
-        <TouchableOpacity onPress={handleRestore} disabled={processing}>
+        <ScalePressable
+          style={styles.restoreButton}
+          onPress={handleRestore}
+          disabled={processing}
+          accessibilityLabel={t('subscription.restore')}
+        >
+          <RotateCcw size={moderateScale(13)} color={palette.textSecondary} />
           <Text style={styles.restoreText}>{t('subscription.restore')}</Text>
-        </TouchableOpacity>
+        </ScalePressable>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {/* App Logo */}
         <View style={styles.logoContainer}>
-          <Image
-            source={require('../../../assets/images/logo.png')}
-            style={styles.logoImage}
-            resizeMode="contain"
-          />
+          <View style={styles.logoRing}>
+            <Image
+              source={require('../../../assets/images/logo.png')}
+              style={styles.logoImage}
+              resizeMode="contain"
+            />
+          </View>
+          <View style={styles.crownBadge} importantForAccessibility="no-hide-descendants">
+            <Crown size={moderateScale(14)} color={palette.gold} />
+          </View>
         </View>
 
         {/* Hero Title */}
-        <Text style={styles.heroTitle}>{t('subscription.heroTitle')}</Text>
+        <Text style={styles.heroTitle} accessibilityRole="header">
+          {t('subscription.heroTitle')}
+        </Text>
 
         {/* Mandatory Apple Requirement: Feature Breakdown */}
-        <View style={styles.featuresContainer}>
+        <LinearGradient
+          colors={cardGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={styles.featuresCard}
+        >
           {features.map((feature, index) => (
             <View key={index} style={styles.featureItem}>
-              <Check size={moderateScale(18)} color="#3B82F6" style={styles.featureIcon} />
+              <View style={styles.featureIconCircle}>
+                <Check size={moderateScale(14)} color={palette.success} strokeWidth={3} />
+              </View>
               <Text style={styles.featureText}>{feature}</Text>
             </View>
           ))}
-        </View>
+        </LinearGradient>
 
         {/* Pricing Options */}
-        <View style={styles.plansContainer}>
+        <View style={styles.plansContainer} accessibilityRole="radiogroup">
           {/* YEARLY PLAN */}
-          <TouchableOpacity
-            activeOpacity={0.9}
-            style={[
-              styles.planCard,
-              selectedPlan === 'YEARLY' && styles.selectedPlanCard,
-              styles.yearlyCardWrapper,
-            ]}
+          <ScalePressable
             onPress={() => setSelectedPlan('YEARLY')}
             disabled={processing}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: selectedPlan === 'YEARLY', disabled: processing }}
           >
-            <View style={styles.bestOfferBadge}>
-              <Text style={styles.bestOfferText}>{t('subscription.yearly.bestOffer')}</Text>
-            </View>
-
-            <View style={styles.planCardContent}>
-              <View style={styles.planTitleGroup}>
-                <Text style={styles.planTitle}>{t('subscription.yearly.title')}</Text>
-                <Text style={styles.planPriceMain}>
-                  {packages.yearly ? `${packages.yearly.product.priceString}` : t('subscription.loading')}
-                </Text>
+            <LinearGradient
+              colors={cardGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.planCard, selectedPlan === 'YEARLY' && styles.selectedPlanCard]}
+            >
+              <View style={styles.bestOfferRow}>
+                <View style={styles.bestOfferBadge}>
+                  <Sparkles size={moderateScale(11)} color={palette.gold} />
+                  <Text style={styles.bestOfferText}>{t('subscription.yearly.bestOffer')}</Text>
+                </View>
               </View>
 
-              <Text style={styles.planSubtitle}>
-                {t('subscription.yearly.subtitle', { price: getYearlyMonthlyEquivalent() })}
-              </Text>
-            </View>
-          </TouchableOpacity>
+              <View style={styles.planCardContent}>
+                <View style={[styles.radio, selectedPlan === 'YEARLY' && styles.radioSelected]}>
+                  {selectedPlan === 'YEARLY' && (
+                    <Check size={moderateScale(12)} color={palette.bg} strokeWidth={3} />
+                  )}
+                </View>
+
+                <View style={styles.planTextGroup}>
+                  <View style={styles.planTitleGroup}>
+                    <Text style={styles.planTitle}>{t('subscription.yearly.title')}</Text>
+                    <Text style={styles.planPriceMain}>
+                      {packages.yearly ? `${packages.yearly.product.priceString}` : t('subscription.loading')}
+                    </Text>
+                  </View>
+
+                  <Text style={styles.planSubtitle}>
+                    {t('subscription.yearly.subtitle', { price: getYearlyMonthlyEquivalent() })}
+                  </Text>
+                </View>
+              </View>
+            </LinearGradient>
+          </ScalePressable>
 
           {/* MONTHLY PLAN */}
-          <TouchableOpacity
-            activeOpacity={0.9}
-            style={[styles.planCard, selectedPlan === 'MONTHLY' && styles.selectedPlanCard]}
+          <ScalePressable
             onPress={() => setSelectedPlan('MONTHLY')}
             disabled={processing}
+            accessibilityRole="radio"
+            accessibilityState={{ selected: selectedPlan === 'MONTHLY', disabled: processing }}
           >
-            <View style={styles.planCardContent}>
-              <View style={styles.planTitleGroup}>
-                <Text style={styles.planTitle}>{t('subscription.monthly.title')}</Text>
-                <Text style={styles.planPriceMain}>
-                  {packages.monthly
-                    ? t('subscription.monthly.priceFormat', { price: packages.monthly.product.priceString })
-                    : t('subscription.loading')}
-                </Text>
+            <LinearGradient
+              colors={cardGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={[styles.planCard, selectedPlan === 'MONTHLY' && styles.selectedPlanCard]}
+            >
+              <View style={styles.planCardContent}>
+                <View style={[styles.radio, selectedPlan === 'MONTHLY' && styles.radioSelected]}>
+                  {selectedPlan === 'MONTHLY' && (
+                    <Check size={moderateScale(12)} color={palette.bg} strokeWidth={3} />
+                  )}
+                </View>
+
+                <View style={styles.planTextGroup}>
+                  <View style={styles.planTitleGroup}>
+                    <Text style={styles.planTitle}>{t('subscription.monthly.title')}</Text>
+                    <Text style={styles.planPriceMain}>
+                      {packages.monthly
+                        ? t('subscription.monthly.priceFormat', { price: packages.monthly.product.priceString })
+                        : t('subscription.loading')}
+                    </Text>
+                  </View>
+                </View>
               </View>
-            </View>
-          </TouchableOpacity>
+            </LinearGradient>
+          </ScalePressable>
         </View>
 
         {userData?.isProUser && (
-          <TouchableOpacity
-            style={{ marginTop: moderateScale(12), alignItems: 'center' }}
+          <ScalePressable
+            style={styles.manageButton}
             onPress={handleCancelSubscription}
             disabled={processing}
           >
+            <Settings2 size={moderateScale(14)} color={palette.textSecondary} />
             <Text style={styles.manageSubscriptionText}>{t('subscription.cancelOrManage')}</Text>
-          </TouchableOpacity>
+          </ScalePressable>
         )}
       </ScrollView>
 
       {/* Bottom Sticky Section with Auto-Renewal & Legal Info */}
       <View style={styles.bottomBar}>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          style={[styles.continueButton, { opacity: processing ? 0.7 : 1 }]}
-          onPress={handlePurchase}
-          disabled={processing}
-        >
-          {processing ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.continueButtonText}>{t('subscription.continue')}</Text>
-          )}
-        </TouchableOpacity>
+        <View style={[styles.continueGlow, processing && styles.noGlow]}>
+          <AppButton
+            title={t('subscription.continue')}
+            onPress={handlePurchase}
+            loading={processing}
+            disabled={processing}
+            style={styles.continueButton}
+          />
+        </View>
 
         {/* Dynamic Billing Subtext */}
         <Text style={styles.priceSummaryText}>
@@ -433,11 +488,14 @@ const showAppModal = (
             : t('subscription.plans.monthlyPlan')}
         </Text>
 
-        <Text style={styles.disclaimerText}>
-          {Platform.OS === 'ios'
-            ? t('subscription.securePayment.ios')
-            : t('subscription.securePayment.android')}
-        </Text>
+        <View style={styles.secureRow}>
+          <ShieldCheck size={moderateScale(12)} color={palette.textSecondary} />
+          <Text style={styles.disclaimerText}>
+            {Platform.OS === 'ios'
+              ? t('subscription.securePayment.ios')
+              : t('subscription.securePayment.android')}
+          </Text>
+        </View>
 
         {/* Mandatory Apple Disclosures & Links */}
         <Text style={styles.autoRenewText}>
@@ -445,13 +503,13 @@ const showAppModal = (
         </Text>
 
         <View style={styles.legalLinksContainer}>
-          <TouchableOpacity onPress={() => openWebLink(EULA_URL)}>
+          <ScalePressable onPress={() => openWebLink(EULA_URL)} accessibilityRole="link" hitSlop={8}>
             <Text style={styles.legalLinkText}>{t('subscription.legal.termsOfUse')}</Text>
-          </TouchableOpacity>
+          </ScalePressable>
           <Text style={styles.legalDivider}>•</Text>
-          <TouchableOpacity onPress={() => openWebLink(PRIVACY_POLICY_URL)}>
+          <ScalePressable onPress={() => openWebLink(PRIVACY_POLICY_URL)} accessibilityRole="link" hitSlop={8}>
             <Text style={styles.legalLinkText}>{t('subscription.legal.privacyPolicy')}</Text>
-          </TouchableOpacity>
+          </ScalePressable>
         </View>
       </View>
     </SafeAreaView>
@@ -461,11 +519,20 @@ const showAppModal = (
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#0B0C10',
+    backgroundColor: palette.bg,
   },
   center: {
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  ambientGlow: {
+    position: 'absolute',
+    top: -scaleWidth(120),
+    alignSelf: 'center',
+    width: scaleWidth(320),
+    height: scaleWidth(320),
+    borderRadius: scaleWidth(160),
+    backgroundColor: withAlpha(palette.gold, 0.06),
   },
 
   /* Header Bar */
@@ -473,190 +540,285 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingVertical: scaleHeight(spacing.sm),
   },
   closeButton: {
-    width: scaleWidth(40),
-    height: scaleWidth(40),
+    width: moderateScale(sizes.iconCircle),
+    height: moderateScale(sizes.iconCircle),
+    borderRadius: moderateScale(sizes.iconCircle / 2),
+    backgroundColor: palette.card,
+    borderWidth: 1,
+    borderColor: palette.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  restoreButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scaleWidth(spacing.xs),
+    minHeight: moderateScale(sizes.touch) - 8,
+    paddingHorizontal: scaleWidth(spacing.md),
+    paddingVertical: scaleHeight(spacing.xs),
+    borderRadius: radius.pill,
+    backgroundColor: palette.card,
+    borderWidth: 1,
+    borderColor: palette.border,
+  },
   restoreText: {
-    color: '#8E93A6',
-    fontWeight: 'bold',
-    fontSize: moderateScale(12),
+    ...text(typography.pill, palette.textSecondary),
     letterSpacing: 1,
   },
 
   /* Scroll Content */
   scrollContent: {
-    paddingHorizontal: scaleWidth(20),
-    paddingTop: scaleHeight(10),
-    paddingBottom: scaleHeight(20),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.xs),
+    paddingBottom: scaleHeight(spacing.xl),
   },
 
   /* Logo Graphic */
   logoContainer: {
+    alignSelf: 'center',
+    marginBottom: scaleHeight(spacing.lg),
+  },
+  logoRing: {
+    width: moderateScale(84),
+    height: moderateScale(84),
+    borderRadius: moderateScale(42),
+    backgroundColor: palette.goldSoft,
+    borderWidth: 1,
+    borderColor: palette.goldBorder,
     alignItems: 'center',
-    marginBottom: scaleHeight(16),
+    justifyContent: 'center',
   },
   logoImage: {
-    width: scaleWidth(70),
-    height: scaleWidth(70),
+    width: moderateScale(56),
+    height: moderateScale(56),
+  },
+  crownBadge: {
+    position: 'absolute',
+    right: -moderateScale(2),
+    bottom: -moderateScale(2),
+    width: moderateScale(28),
+    height: moderateScale(28),
+    borderRadius: moderateScale(14),
+    backgroundColor: palette.bg,
+    borderWidth: 1,
+    borderColor: palette.goldBorder,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   /* Hero Title */
   heroTitle: {
-    fontSize: moderateScale(24),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    lineHeight: moderateScale(30),
-    marginBottom: scaleHeight(20),
+    fontSize: moderateScale(26),
+    fontWeight: '900',
+    letterSpacing: -0.4,
+    color: palette.textPrimary,
+    lineHeight: moderateScale(32),
+    marginBottom: scaleHeight(spacing.xl),
     textAlign: 'center',
+    paddingHorizontal: scaleWidth(spacing.sm),
   },
 
   /* Feature List Styling */
-  featuresContainer: {
-    marginBottom: scaleHeight(24),
-    gap: scaleHeight(10),
+  featuresCard: {
+    borderRadius: radius.xl,
+    borderWidth: 1,
+    borderColor: palette.border,
+    paddingHorizontal: scaleWidth(spacing.card),
+    paddingVertical: scaleHeight(spacing.card),
+    gap: scaleHeight(spacing.md),
+    marginBottom: scaleHeight(spacing.xl),
   },
   featureItem: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  featureIcon: {
-    marginRight: scaleWidth(10),
+  featureIconCircle: {
+    width: moderateScale(26),
+    height: moderateScale(26),
+    borderRadius: moderateScale(13),
+    backgroundColor: palette.successSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: scaleWidth(spacing.md),
   },
   featureText: {
-    fontSize: moderateScale(14),
-    color: '#D1D5DB',
-    fontWeight: '500',
+    ...text(typography.body),
+    flex: 1,
   },
 
   /* Pricing Options Container */
   plansContainer: {
-    gap: scaleHeight(14),
-    marginBottom: scaleHeight(16),
+    gap: scaleHeight(spacing.md),
+    marginBottom: scaleHeight(spacing.lg),
   },
 
   /* Base Plan Card Style */
   planCard: {
-    backgroundColor: '#161820',
-    borderRadius: moderateScale(16),
-    borderWidth: 2,
-    borderColor: '#2A2E3D',
+    borderRadius: radius.xl,
+    borderWidth: 1.5,
+    borderColor: palette.border,
     overflow: 'hidden',
   },
   selectedPlanCard: {
-    borderColor: '#3B82F6',
+    borderColor: palette.brandStart,
+    backgroundColor: palette.brandSoft,
   },
 
   /* Yearly Card Specifics */
-  yearlyCardWrapper: {
-    backgroundColor: '#1E222D',
+  bestOfferRow: {
+    flexDirection: 'row',
+    paddingHorizontal: scaleWidth(spacing.card),
+    paddingTop: scaleHeight(spacing.md),
   },
   bestOfferBadge: {
-    backgroundColor: '#3B82F6',
-    paddingVertical: scaleHeight(5),
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: scaleWidth(spacing.xxs),
+    paddingHorizontal: scaleWidth(spacing.sm),
+    paddingVertical: scaleHeight(3),
+    borderRadius: radius.pill,
+    backgroundColor: palette.goldSoft,
+    borderWidth: 1,
+    borderColor: palette.goldBorder,
   },
   bestOfferText: {
-    fontSize: moderateScale(11),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    letterSpacing: 1,
+    ...text(typography.pill, palette.gold),
+    letterSpacing: 0.8,
   },
 
   planCardContent: {
-    paddingHorizontal: scaleWidth(18),
-    paddingVertical: scaleHeight(16),
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: scaleWidth(spacing.card),
+    paddingVertical: scaleHeight(spacing.card),
+  },
+  radio: {
+    width: moderateScale(22),
+    height: moderateScale(22),
+    borderRadius: moderateScale(11),
+    borderWidth: 2,
+    borderColor: palette.textMuted,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: scaleWidth(spacing.md),
+  },
+  radioSelected: {
+    backgroundColor: palette.brandStart,
+    borderColor: palette.brandStart,
+  },
+  planTextGroup: {
+    flex: 1,
   },
   planTitleGroup: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    columnGap: scaleWidth(spacing.sm),
   },
   planTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
+    ...text(typography.cardTitle),
+    flexShrink: 1,
   },
   planPriceMain: {
+    ...text(typography.cardTitle),
     fontSize: moderateScale(16),
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
   planSubtitle: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: '#8E93A6',
-    marginTop: scaleHeight(4),
+    ...text(typography.secondary, palette.textSecondary),
+    marginTop: scaleHeight(spacing.xxs),
   },
 
+  manageButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'center',
+    gap: scaleWidth(spacing.xs),
+    minHeight: moderateScale(sizes.touch),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    marginTop: scaleHeight(spacing.xs),
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: palette.border,
+    backgroundColor: palette.card,
+  },
   manageSubscriptionText: {
-    color: '#8E93A6',
-    textDecorationLine: 'underline',
-    fontSize: moderateScale(13),
+    ...text(typography.secondary, palette.textSecondary),
+    flexShrink: 1,
   },
 
   /* Sticky Bottom Section */
   bottomBar: {
-    paddingHorizontal: scaleWidth(20),
-    paddingTop: scaleHeight(12),
-    paddingBottom: scaleHeight(16),
-    backgroundColor: '#0B0C10',
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.md),
+    paddingBottom: scaleHeight(spacing.md),
+    backgroundColor: palette.bg,
+    borderTopWidth: 1,
+    borderTopColor: palette.border,
     alignItems: 'center',
+  },
+  continueGlow: {
+    width: '100%',
+    borderRadius: moderateScale(radius.lg),
+    marginBottom: scaleHeight(spacing.sm),
+    ...shadows.glow,
+  },
+  noGlow: {
+    shadowOpacity: 0,
+    elevation: 0,
   },
   continueButton: {
-    width: '100%',
-    backgroundColor: '#3B82F6',
-    borderRadius: moderateScale(28),
-    height: scaleHeight(50),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginBottom: scaleHeight(8),
-  },
-  continueButtonText: {
-    fontSize: moderateScale(17),
-    fontWeight: '800',
-    color: '#FFFFFF',
+    height: moderateScale(52),
+    borderRadius: moderateScale(radius.lg),
   },
   priceSummaryText: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginBottom: scaleHeight(4),
+    ...text(typography.bodyStrong),
+    textAlign: 'center',
+    marginBottom: scaleHeight(spacing.xxs),
+  },
+  secureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scaleWidth(spacing.xxs),
+    marginBottom: scaleHeight(spacing.xs),
   },
   disclaimerText: {
     fontSize: moderateScale(10),
     fontWeight: '700',
-    color: '#8E93A6',
+    color: palette.textSecondary,
     letterSpacing: 0.5,
-    marginBottom: scaleHeight(8),
+    flexShrink: 1,
   },
   autoRenewText: {
     fontSize: moderateScale(10),
-    color: '#6B7280',
+    lineHeight: moderateScale(14),
+    color: palette.textMuted,
     textAlign: 'center',
-    marginBottom: scaleHeight(8),
-    paddingHorizontal: scaleWidth(10),
+    marginBottom: scaleHeight(spacing.xs),
+    paddingHorizontal: scaleWidth(spacing.sm),
   },
   legalLinksContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    flexWrap: 'wrap',
   },
   legalLinkText: {
     fontSize: moderateScale(11),
-    color: '#8E93A6',
+    fontWeight: '600',
+    color: palette.textSecondary,
     textDecorationLine: 'underline',
   },
   legalDivider: {
     fontSize: moderateScale(11),
-    color: '#8E93A6',
-    marginHorizontal: scaleWidth(8),
+    color: palette.textMuted,
+    marginHorizontal: scaleWidth(spacing.sm),
   },
 });
 

@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
   Alert,
 } from 'react-native';
@@ -19,7 +18,6 @@ import {
   Crown,
   LogOut,
   Pencil,
-  ChevronRight,
   RefreshCw,
 } from 'lucide-react-native';
 
@@ -27,6 +25,8 @@ import AppLayout from '../AppLayout';
 import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { clearAuthToken } from '../../services/commonAPIs';
+import { Card, Chip, MenuRow, ScalePressable } from '../../components/common';
+import { palette, radius, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
@@ -36,7 +36,6 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   // State for dynamic user profile data
   const [userName, setUserName] = useState('User');
   const [userEmail, setUserEmail] = useState('');
-  const [currentStreak, setCurrentStreak] = useState(0);
 
   // Load user data whenever screen comes into focus
   useFocusEffect(
@@ -53,12 +52,11 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
 
         if (parsedUser?.name) setUserName(parsedUser.name);
         if (parsedUser?.email) setUserEmail(parsedUser.email);
-        if (parsedUser?.currentStreak !== undefined) {
-          setCurrentStreak(parsedUser.currentStreak);
-        }
       }
     } catch (error) {
-      console.error('Error loading user data in profile:', error);
+      if (__DEV__) {
+        console.error('Error loading user data in profile:', error);
+      }
     }
   };
 
@@ -90,7 +88,9 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
                 routes: [{ name: 'Auth' }],
               });
             } catch (error) {
-              console.error('Error signing out:', error);
+              if (__DEV__) {
+                console.error('Error signing out:', error);
+              }
             }
           },
         },
@@ -110,123 +110,88 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
         showsVerticalScrollIndicator={false}
       >
         {/* 1. User Info Card (Dynamic Name & Email) */}
-        <View style={styles.profileCard}>
-          <View style={styles.userDetails}>
-            <Text style={styles.userName}>{userName}</Text>
-            {userEmail ? <Text style={styles.userEmail}>{userEmail}</Text> : null}
-          </View>
+        <Card style={styles.profileCard}>
+          <View style={styles.profileRow}>
+            <View style={styles.userDetails}>
+              <Text style={text(typography.cardTitle)}>{userName}</Text>
+              {userEmail ? (
+                <Text style={[text(typography.secondary, palette.textSecondary), styles.userEmail]}>
+                  {userEmail}
+                </Text>
+              ) : null}
+            </View>
 
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.editButton}
-            onPress={() => navigation.navigate('EditProfile')}
-          >
-            <Pencil size={moderateScale(14)} color="#29B6F6" />
-            <Text style={styles.editButtonText}>{t('profile.edit')}</Text>
-          </TouchableOpacity>
-        </View>
+            <ScalePressable
+              style={styles.editButton}
+              onPress={() => navigation.navigate('EditProfile')}
+              accessibilityLabel={t('profile.edit')}
+            >
+              <Pencil size={moderateScale(14)} color={palette.defaultAccent} />
+              <Text style={[text(typography.pill, palette.defaultAccent), styles.editButtonText]}>
+                {t('profile.edit')}
+              </Text>
+            </ScalePressable>
+          </View>
+        </Card>
 
         {/* 2. Menu Options List */}
-        <View style={styles.menuCard}>
+        <Card padding={0} style={styles.menuCard}>
           {/* All Habits */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.menuItem}
+          <MenuRow
+            icon={ListTodo}
+            iconColor={palette.defaultAccent}
+            title={t('profile.allHabits')}
             onPress={() => navigation.navigate('AllHabits')}
-          >
-            <View style={styles.menuItemLeft}>
-              <ListTodo size={moderateScale(22)} color="#29B6F6" />
-              <Text style={styles.menuItemText}>{t('profile.allHabits')}</Text>
-            </View>
-            <ChevronRight
-              size={moderateScale(18)}
-              color="rgba(255, 255, 255, 0.3)"
-            />
-          </TouchableOpacity>
+            divider
+          />
 
           {/* Notifications */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.menuItem}
+          <MenuRow
+            icon={Bell}
+            iconColor={palette.defaultAccent}
+            title={t('profile.notifications')}
             onPress={() => navigation.navigate('Notifications')}
-          >
-            <View style={styles.menuItemLeft}>
-              <Bell size={moderateScale(22)} color="#29B6F6" />
-              <Text style={styles.menuItemText}>
-                {t('profile.notifications')}
-              </Text>
-            </View>
-            <ChevronRight
-              size={moderateScale(18)}
-              color="rgba(255, 255, 255, 0.3)"
-            />
-          </TouchableOpacity>
+            divider
+          />
 
           {/* Change Language */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.menuItem}
+          <MenuRow
+            icon={RefreshCw}
+            iconColor={palette.defaultAccent}
+            title={t('profile.changeLanguage')}
             onPress={() => navigation.navigate('LanguageSelector')}
-          >
-            <View style={styles.menuItemLeft}>
-              <RefreshCw size={moderateScale(22)} color="#29B6F6" />
-              <Text style={styles.menuItemText}>
-                {t('profile.changeLanguage')}
-              </Text>
-            </View>
-            <ChevronRight
-              size={moderateScale(18)}
-              color="rgba(255, 255, 255, 0.3)"
-            />
-          </TouchableOpacity>
+            divider
+          />
 
           {/* Settings */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.menuItem}
+          <MenuRow
+            icon={Settings}
+            iconColor={palette.defaultAccent}
+            title={t('profile.settings')}
             onPress={() => navigation.navigate('Settings')}
-          >
-            <View style={styles.menuItemLeft}>
-              <Settings size={moderateScale(22)} color="#29B6F6" />
-              <Text style={styles.menuItemText}>{t('profile.settings')}</Text>
-            </View>
-            <ChevronRight
-              size={moderateScale(18)}
-              color="rgba(255, 255, 255, 0.3)"
-            />
-          </TouchableOpacity>
+          />
+        </Card>
 
-          {/* Try for free / Pro Banner Link */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.menuItem}
+        {/* Try for free / Pro Banner Link */}
+        <Card padding={0} style={[styles.menuCard, styles.proCard]}>
+          <MenuRow
+            icon={Crown}
+            iconColor={palette.gold}
+            title={t('profile.tryForFree')}
             onPress={() => navigation.navigate('Subscription')}
-          >
-            <View style={styles.menuItemLeft}>
-              <Crown size={moderateScale(22)} color="#FFB300" />
-              <Text style={[styles.menuItemText, styles.proMenuText]}>
-                {t('profile.tryForFree')}
-              </Text>
-            </View>
-            <View style={styles.proBadge}>
-              <Text style={styles.proBadgeText}>{t('profile.pro')}</Text>
-            </View>
-          </TouchableOpacity>
+            right={<Chip label={t('profile.pro')} color={palette.gold} />}
+          />
+        </Card>
 
-          {/* Sign Out */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={[styles.menuItem, styles.lastMenuItem]}
+        {/* Sign Out */}
+        <Card padding={0}>
+          <MenuRow
+            icon={LogOut}
+            title={t('profile.signOut')}
             onPress={handleSignOut}
-          >
-            <View style={styles.menuItemLeft}>
-              <LogOut size={moderateScale(22)} color="#FF5252" />
-              <Text style={[styles.menuItemText, styles.signOutText]}>
-                {t('profile.signOut')}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+            danger
+          />
+        </Card>
       </ScrollView>
     </AppLayout>
   );
@@ -234,102 +199,40 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
-    paddingTop: scaleHeight(12),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.md),
     paddingBottom: scaleHeight(100),
   },
-
-  /* User Profile Card */
   profileCard: {
+    marginBottom: scaleHeight(spacing.lg),
+  },
+  profileRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(20),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(16),
-    marginBottom: scaleHeight(16),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
   },
   userDetails: {
     flex: 1,
-  },
-  userName: {
-    fontSize: moderateScale(17),
-    fontWeight: '800',
-    color: '#FFFFFF',
+    marginRight: scaleWidth(spacing.md),
   },
   userEmail: {
-    fontSize: moderateScale(13),
-    color: '#8E93A6',
-    marginTop: scaleHeight(2),
+    marginTop: scaleHeight(spacing.xxs),
   },
   editButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(41, 182, 246, 0.12)',
-    paddingHorizontal: scaleWidth(12),
-    paddingVertical: scaleHeight(8),
-    borderRadius: moderateScale(12),
-    gap: scaleWidth(6),
+    minHeight: moderateScale(34),
+    paddingHorizontal: scaleWidth(spacing.md),
+    borderRadius: radius.pill,
+    backgroundColor: withAlpha(palette.defaultAccent, 0.16),
   },
   editButtonText: {
-    fontSize: moderateScale(13),
-    fontWeight: '700',
-    color: '#29B6F6',
+    marginLeft: scaleWidth(spacing.xs),
   },
-
-  /* Menu List Container */
   menuCard: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(20),
-    paddingVertical: scaleHeight(4),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    marginBottom: scaleHeight(spacing.md),
   },
-  menuItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(16),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  lastMenuItem: {
-    borderBottomWidth: 0,
-  },
-  menuItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scaleWidth(14),
-  },
-  menuItemText: {
-    fontSize: moderateScale(15),
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-
-  /* Custom Item Colors */
-  proMenuText: {
-    color: '#FFB300',
-  },
-  proBadge: {
-    backgroundColor: '#FFB300',
-    paddingHorizontal: scaleWidth(8),
-    paddingVertical: scaleHeight(3),
-    borderRadius: moderateScale(6),
-  },
-  proBadgeText: {
-    fontSize: moderateScale(10),
-    fontWeight: '900',
-    color: '#121212',
-  },
-
-  /* Sign Out Text */
-  signOutText: {
-    color: '#FF5252',
+  proCard: {
+    borderColor: palette.goldBorder,
   },
 });
 

@@ -4,17 +4,16 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   TextInput,
   ScrollView,
-  Switch,
   StatusBar,
   Platform,
   ActivityIndicator,
+  KeyboardAvoidingView,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { X, Plus, Calendar, Clock, Trash2, Check } from 'lucide-react-native';
+import { Calendar, ChevronRight } from 'lucide-react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { useTranslation } from 'react-i18next';
 
@@ -22,7 +21,10 @@ import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { getApi, postApi, putApi } from '../../services/commonAPIs';
 import { colorCodesAPI, habitAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { Card, ScalePressable, ScreenHeader, ThemedAppModal, Toggle } from '../../components/common';
+import { AddReminderButton, ColorSwatch, ReminderRow, SavePill } from '../../components/habitForm';
+import { palette, radius, sizes, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 export enum ValueTypeEnum {
   NumberOfTimes = 1,
@@ -337,57 +339,57 @@ const CreateOneTimeHabitScreen: React.FC<Props> = ({ navigation, route }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
       {/* Header */}
-      <View style={styles.headerShadowContainer}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => navigation.goBack()}
-          style={styles.headerIconButton}
-        >
-          <X size={moderateScale(22)} color="#FFFFFF" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>
-          {initialHabitData?.id
+      <ScreenHeader
+        title={
+          initialHabitData?.id
             ? t('createOneTimeHabit.headerTitleEdit')
-            : t('createOneTimeHabit.headerTitleCreate')}
-        </Text>
+            : t('createOneTimeHabit.headerTitleCreate')
+        }
+        onBack={() => navigation.goBack()}
+        backIcon="close"
+        right={
+          <SavePill
+            label={t('createOneTimeHabit.save')}
+            accent={selectedColorHex}
+            loading={isSubmitting}
+            onPress={handleSave}
+          />
+        }
+      />
 
-        <TouchableOpacity activeOpacity={0.7} onPress={handleSave} disabled={isSubmitting}>
-          {isSubmitting ? (
-            <ActivityIndicator size="small" color={selectedColorHex} />
-          ) : (
-            <Text style={[styles.saveText, { color: selectedColorHex }]}>
-              {t('createOneTimeHabit.save')}
-            </Text>
-          )}
-        </TouchableOpacity>
-      </View>
-
-      <ScrollView
-        style={styles.scrollContainer}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
+      <KeyboardAvoidingView
+        style={styles.flexOne}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <View style={styles.cardContentContainer}>
-          {/* Task Name Input */}
-          <View style={[styles.inputContainer, { borderBottomColor: selectedColorHex }]}>
-            <TextInput
-              style={styles.textInput}
-              placeholder={t('createOneTimeHabit.habitNamePlaceholder')}
-              placeholderTextColor="#8E93A6"
-              value={habitName}
-              onChangeText={setHabitName}
-            />
-          </View>
+        <ScrollView
+          style={styles.scrollContainer}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+          keyboardShouldPersistTaps="handled"
+        >
+          {/* Name and Color */}
+          <Card style={styles.sectionCard}>
+            {/* Task Name Input */}
+            <View style={[styles.inputContainer, { borderBottomColor: selectedColorHex }]}>
+              <TextInput
+                style={styles.textInput}
+                placeholder={t('createOneTimeHabit.habitNamePlaceholder')}
+                placeholderTextColor={palette.textMuted}
+                value={habitName}
+                onChangeText={setHabitName}
+                accessibilityLabel={t('createOneTimeHabit.habitNamePlaceholder')}
+              />
+            </View>
 
-          {/* Color Code Selection */}
-          <View style={styles.colorSectionContainer}>
-            <Text style={styles.sectionTitleLabel}>{t('createOneTimeHabit.selectColor')}</Text>
+            {/* Color Code Selection */}
+            <Text style={[text(typography.label, palette.textMuted), styles.sectionTitleLabel]}>
+              {t('createOneTimeHabit.selectColor')}
+            </Text>
             {isColorsLoading ? (
-              <ActivityIndicator size="small" color={selectedColorHex} style={{ alignSelf: 'flex-start' }} />
+              <ActivityIndicator size="small" color={selectedColorHex} style={styles.inlineLoader} />
             ) : (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.colorsScroll}>
                 {colors.map((colorItem) => {
@@ -395,109 +397,96 @@ const CreateOneTimeHabitScreen: React.FC<Props> = ({ navigation, route }) => {
                   const isSelected = selectedColorId === Number(colorItem.id);
 
                   return (
-                    <TouchableOpacity
+                    <ColorSwatch
                       key={colorItem.id}
-                      activeOpacity={0.8}
+                      hex={hexCode}
+                      selected={isSelected}
+                      accessibilityLabel={colorItem.name}
                       onPress={() => {
                         setSelectedColorId(Number(colorItem.id));
                         setSelectedColorHex(hexCode);
                       }}
-                      style={[
-                        styles.colorSwatch,
-                        { backgroundColor: hexCode },
-                        isSelected && styles.colorSwatchSelected,
-                      ]}
-                    >
-                      {isSelected && <Check size={moderateScale(16)} color="#FFFFFF" strokeWidth={3} />}
-                    </TouchableOpacity>
+                    />
                   );
                 })}
               </ScrollView>
             )}
-          </View>
-
-          <View style={styles.divider} />
+          </Card>
 
           {/* Date Picker Button */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            style={styles.dateRow}
-            onPress={() => setShowDatePicker(true)}
-          >
-            <View style={styles.dateLeft}>
-              <Calendar size={moderateScale(22)} color={selectedColorHex} />
-              <Text style={styles.dateText}>{formatDateLabel(selectedDate)}</Text>
+          <Card style={styles.sectionCard} padding={0}>
+            <ScalePressable
+              style={styles.dateRow}
+              pressedScale={0.98}
+              onPress={() => setShowDatePicker(true)}
+              accessibilityLabel={formatDateLabel(selectedDate)}
+            >
+              <View style={[styles.dateIconCircle, { backgroundColor: withAlpha(selectedColorHex, 0.18) }]}>
+                <Calendar size={moderateScale(20)} color={selectedColorHex} />
+              </View>
+              <Text style={[text(typography.bodyStrong), styles.dateText]}>{formatDateLabel(selectedDate)}</Text>
+              <ChevronRight size={moderateScale(18)} color={palette.textSecondary} />
+            </ScalePressable>
+
+            {showDatePicker && (
+              <View style={styles.pickerWrap}>
+                <DateTimePicker
+                  value={selectedDate}
+                  mode="date"
+                  display={Platform.OS === 'ios' ? 'inline' : 'default'}
+                  onChange={handleDateChange}
+                />
+              </View>
+            )}
+          </Card>
+
+          {/* Reminders */}
+          <Card style={styles.sectionCard}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.sectionTitle}>{t('createOneTimeHabit.getReminders')}</Text>
+              <Toggle
+                value={remindersEnabled}
+                onValueChange={setRemindersEnabled}
+                activeColor={selectedColorHex}
+                accessibilityLabel={t('createOneTimeHabit.getReminders')}
+              />
             </View>
-          </TouchableOpacity>
 
-          {showDatePicker && (
-            <DateTimePicker
-              value={selectedDate}
-              mode="date"
-              display={Platform.OS === 'ios' ? 'inline' : 'default'}
-              onChange={handleDateChange}
-            />
-          )}
+            {/* Reminders List & Add Button */}
+            {remindersEnabled && (
+              <View style={styles.remindersWrapper}>
+                {reminders.map((reminderTime, idx) => (
+                  <ReminderRow
+                    key={idx}
+                    label={formatDisplayTime(reminderTime)}
+                    accent={selectedColorHex}
+                    onRemove={() => handleRemoveReminder(idx)}
+                  />
+                ))}
 
-          <View style={styles.divider} />
+                <AddReminderButton
+                  label={t('createOneTimeHabit.addReminderTime')}
+                  accent={selectedColorHex}
+                  onPress={handleAddReminderPress}
+                />
+              </View>
+            )}
 
-          {/* Reminders Toggle */}
-          <View style={styles.rowBetween}>
-            <Text style={styles.sectionTitle}>{t('createOneTimeHabit.getReminders')}</Text>
-            <Switch
-              trackColor={{ false: '#2C303E', true: selectedColorHex }}
-              thumbColor={remindersEnabled ? '#FFFFFF' : '#8E93A6'}
-              onValueChange={setRemindersEnabled}
-              value={remindersEnabled}
-            />
-          </View>
-
-          {/* Reminders List & Add Button */}
-          {remindersEnabled && (
-            <View style={styles.remindersWrapper}>
-              {reminders.map((reminderTime, idx) => (
-                <View key={idx} style={styles.reminderItemRow}>
-                  <View style={styles.reminderItemLeft}>
-                    <Clock size={moderateScale(18)} color={selectedColorHex} />
-                    <Text style={styles.reminderTimeText}>{formatDisplayTime(reminderTime)}</Text>
-                  </View>
-                  <TouchableOpacity
-                    activeOpacity={0.7}
-                    onPress={() => handleRemoveReminder(idx)}
-                    style={styles.deleteReminderBtn}
-                  >
-                    <Trash2 size={moderateScale(18)} color="#FF5252" />
-                  </TouchableOpacity>
-                </View>
-              ))}
-
-              <TouchableOpacity
-                activeOpacity={0.7}
-                style={styles.addReminderBtn}
-                onPress={handleAddReminderPress}
-              >
-                <Plus size={moderateScale(18)} color={selectedColorHex} strokeWidth={2.5} />
-                <Text style={[styles.addReminderText, { color: selectedColorHex }]}>
-                  {t('createOneTimeHabit.addReminderTime')}
-                </Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          {showTimePicker && (
-            <DateTimePicker
-              value={pickerTime}
-              mode="time"
-              is24Hour={false}
-              display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-              onChange={handleTimeChange}
-            />
-          )}
-        </View>
-      </ScrollView>
+            {showTimePicker && (
+              <DateTimePicker
+                value={pickerTime}
+                mode="time"
+                is24Hour={false}
+                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                onChange={handleTimeChange}
+              />
+            )}
+          </Card>
+        </ScrollView>
+      </KeyboardAvoidingView>
 
       {/* Reusable AppModal Integration */}
-      <AppModal
+      <ThemedAppModal
         visible={modalConfig.visible}
         type={modalConfig.type}
         title={modalConfig.title}
@@ -513,127 +502,69 @@ const CreateOneTimeHabitScreen: React.FC<Props> = ({ navigation, route }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
+    backgroundColor: palette.bg,
   },
-  headerShadowContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#1E222D',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(14),
-    marginHorizontal: scaleWidth(12),
-    marginTop: scaleHeight(8),
-    marginBottom: scaleHeight(8),
-    borderRadius: moderateScale(14),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
-  },
-  headerIconButton: {
-    padding: scaleWidth(2),
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  saveText: {
-    fontSize: moderateScale(15),
-    fontWeight: '800',
-    letterSpacing: 0.8,
+  flexOne: {
+    flex: 1,
   },
   scrollContainer: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: scaleWidth(12),
-    paddingTop: scaleHeight(4),
-    paddingBottom: scaleHeight(24),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.sm),
+    paddingBottom: scaleHeight(40),
   },
-  cardContentContainer: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(18),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(18),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.4,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
+  sectionCard: {
+    marginBottom: scaleHeight(spacing.md),
   },
   inputContainer: {
-    backgroundColor: '#272C3A',
-    borderRadius: moderateScale(12),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(14),
+    backgroundColor: palette.elevated,
+    borderRadius: radius.sm,
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingVertical: scaleHeight(spacing.card),
     borderBottomWidth: 2,
-    marginBottom: scaleHeight(16),
+    marginBottom: scaleHeight(spacing.lg),
   },
   textInput: {
     fontSize: moderateScale(17),
     fontWeight: '700',
-    color: '#FFFFFF',
+    color: palette.textPrimary,
     padding: 0,
   },
-  colorSectionContainer: {
-    marginVertical: scaleHeight(4),
-  },
   sectionTitleLabel: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: '#8E93A6',
-    marginBottom: scaleHeight(10),
+    marginBottom: scaleHeight(spacing.md),
+  },
+  inlineLoader: {
+    alignSelf: 'flex-start',
+    paddingVertical: scaleHeight(spacing.sm),
   },
   colorsScroll: {
-    gap: scaleWidth(12),
+    gap: scaleWidth(spacing.md),
     alignItems: 'center',
-  },
-  colorSwatch: {
-    width: scaleWidth(38),
-    height: scaleWidth(38),
-    borderRadius: scaleWidth(19),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  colorSwatchSelected: {
-    borderWidth: 3,
-    borderColor: '#FFFFFF',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    marginVertical: scaleHeight(18),
+    paddingVertical: scaleHeight(spacing.xxs),
   },
   dateRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: scaleHeight(4),
+    paddingHorizontal: scaleWidth(spacing.card),
+    paddingVertical: scaleHeight(spacing.card),
   },
-  dateLeft: {
-    flexDirection: 'row',
+  dateIconCircle: {
+    width: moderateScale(sizes.iconCircle - 4),
+    height: moderateScale(sizes.iconCircle - 4),
+    borderRadius: moderateScale((sizes.iconCircle - 4) / 2),
     alignItems: 'center',
-    gap: scaleWidth(14),
+    justifyContent: 'center',
+    marginRight: scaleWidth(spacing.md),
   },
   dateText: {
-    fontSize: moderateScale(16),
-    fontWeight: '700',
-    color: '#FFFFFF',
+    flex: 1,
+    marginRight: scaleWidth(spacing.sm),
+  },
+  pickerWrap: {
+    paddingHorizontal: scaleWidth(spacing.sm),
+    paddingBottom: scaleHeight(spacing.sm),
   },
   rowBetween: {
     flexDirection: 'row',
@@ -641,45 +572,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   sectionTitle: {
+    flex: 1,
     fontSize: moderateScale(16),
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    color: palette.textPrimary,
+    marginRight: scaleWidth(spacing.md),
   },
   remindersWrapper: {
-    marginTop: scaleHeight(12),
-  },
-  reminderItemRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#272C3A',
-    paddingHorizontal: scaleWidth(14),
-    paddingVertical: scaleHeight(10),
-    borderRadius: moderateScale(10),
-    marginBottom: scaleHeight(8),
-  },
-  reminderItemLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: scaleWidth(10),
-  },
-  reminderTimeText: {
-    fontSize: moderateScale(15),
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  deleteReminderBtn: {
-    padding: scaleWidth(4),
-  },
-  addReminderBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: scaleHeight(8),
-    gap: scaleWidth(8),
-  },
-  addReminderText: {
-    fontSize: moderateScale(15),
-    fontWeight: '700',
+    marginTop: scaleHeight(spacing.md),
   },
 });
 

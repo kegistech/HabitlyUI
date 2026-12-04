@@ -23,7 +23,9 @@ export const clearAuthToken = async () => {
 
     return true;
   } catch (error) {
-    console.error('Error clearing auth token:', error);
+    if (__DEV__) {
+      console.error('Error clearing auth token:', error);
+    }
     throw error;
   }
 };
@@ -33,7 +35,9 @@ export const setAuthToken = async (token)=> {
       await AsyncStorage.setItem('Token', token);
     }
   } catch (error) {
-    console.error('Error saving auth token:', error);
+    if (__DEV__) {
+      console.error('Error saving auth token:', error);
+    }
   }
 };
 

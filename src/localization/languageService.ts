@@ -34,7 +34,9 @@ export const changeAppLanguage = async (
       }
     );
   } catch (error) {
-    console.error('Failed to switch language:', error);
+    if (__DEV__) {
+      console.error('Failed to switch language:', error);
+    }
     if (onError) onError(error);
   }
 };
