@@ -24,6 +24,7 @@ export type RootStackParamList = {
   Notifications: undefined;
   Settings: undefined;
   Subscription: undefined;
+  AddWidget: undefined;
   HabitDetails: {
    habitData?:any
   };

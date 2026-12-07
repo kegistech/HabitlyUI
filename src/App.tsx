@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Purchases from 'react-native-purchases';
 import './localization/i18n';
 import RootNavigator from './navigation/RootNavigator';
+import WidgetPromoHost from './components/widgetPromo/WidgetPromoHost';
 import { SubscriptionProvider } from './context/SubscriptionContext';
 import { API_KEY } from './constants/revenuecat';
 import { getUserId } from './services/commonAPIs';
@@ -15,6 +16,8 @@ import {
   setupNotificationListeners,
 } from './services/notificationService';
 import { Settings } from 'react-native-fbsdk-next';
+import { notifyWidgetRouteChange, startWidgetSync } from './services/widgets/widgetSync';
+import { notifyDeepLinkRouteChange, startDeepLinks } from './services/deepLinks';
 
 // Create Navigation Reference
 export const navigationRef = createNavigationContainerRef();
@@ -60,6 +63,10 @@ const App = (): React.JSX.Element => {
 
     if (previousRouteName !== currentRouteName) {
       routeNameRef.current = currentRouteName;
+      // Home/lock screen widgets: clear on sign-out, refresh after sign-in
+      notifyWidgetRouteChange(currentRouteName);
+      // Widget taps (habitly://...) open once Splash has finished
+      notifyDeepLinkRouteChange();
 
       // When transitioning into main app screens post-login/signup
       if (currentRouteName && currentRouteName !== 'Login' && currentRouteName !== 'SignUp') {
@@ -87,6 +94,9 @@ const App = (): React.JSX.Element => {
         } else if (API_KEY) {
           Purchases.configure({ apiKey: API_KEY });
         }
+
+        // Keep home/lock screen widgets in sync (no-op until the native widget module is installed)
+        startWidgetSync();
 
         // 2. Setup Push Notification System & Listeners
         const granted = await requestNotificationPermission();
@@ -134,6 +144,8 @@ const App = (): React.JSX.Element => {
             if (navigationRef.isReady()) {
            const currentRoute = navigationRef.getCurrentRoute() as { name: string } | undefined;
             routeNameRef.current = currentRoute?.name;
+            notifyWidgetRouteChange(currentRoute?.name);
+            startDeepLinks(navigationRef);
             }
           }}
           onStateChange={handleNavigationStateChange}
@@ -141,6 +153,8 @@ const App = (): React.JSX.Element => {
           <SafeAreaView style={styles.safeAreaContainer} edges={['top', 'left', 'right']}>
             {isReady && <RootNavigator />}
           </SafeAreaView>
+          {/* Day 2 widget promo sheet (over Today; Today's own files are unchanged) */}
+          {isReady && <WidgetPromoHost navigationRef={navigationRef} />}
         </NavigationContainer>
       </SubscriptionProvider>
     </SafeAreaProvider>

@@ -20,6 +20,7 @@ import {
   ThumbsUp,
   Share2,
   Lock,
+  LayoutGrid,
 } from 'lucide-react-native';
 
 import { RootStackParamList } from '../../navigation/navigation';
@@ -60,6 +61,7 @@ const ICON_COLORS = {
   privacy: accents.productivity,
   rate: accents.social,
   share: accents.health,
+  widget: palette.brandStart,
 };
 
 const SettingsScreen: React.FC<Props> = ({ navigation }) => {
@@ -282,6 +284,20 @@ t('common.error'),
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
+          {/* WIDGETS SECTION */}
+          <Text style={[text(typography.label, palette.textMuted), styles.sectionTitle]}>
+            {t('widgets.title')}
+          </Text>
+          <Card padding={0} style={styles.sectionCard}>
+            <MenuRow
+              icon={LayoutGrid}
+              iconColor={ICON_COLORS.widget}
+              title={t('widgets.settingsRow')}
+              subtitle={t('widgets.settingsRowSubtitle')}
+              onPress={() => navigation.navigate('AddWidget')}
+            />
+          </Card>
+
           {/* GENERAL SECTION */}
           <Text style={[text(typography.label, palette.textMuted), styles.sectionTitle]}>
             {t('settings.generalTitle')}
@@ -383,6 +399,9 @@ const styles = StyleSheet.create({
   sectionTitle: {
     marginBottom: scaleHeight(spacing.md),
     paddingHorizontal: scaleWidth(spacing.xxs),
+  },
+  sectionCard: {
+    marginBottom: scaleHeight(spacing.xl),
   },
 });
 

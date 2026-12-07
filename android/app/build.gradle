@@ -1,5 +1,7 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
+// Compose compiler, used only by the Glance home screen widgets
+apply plugin: "org.jetbrains.kotlin.plugin.compose"
 apply plugin: "com.facebook.react"
 apply plugin: 'com.google.gms.google-services'
 
@@ -125,6 +127,12 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:32.7.0')
     implementation 'com.google.firebase:firebase-messaging'
     implementation 'androidx.multidex:multidex:2.0.1'
+    // Home screen widgets (Jetpack Glance, approved by the owner)
+    implementation 'androidx.glance:glance-appwidget:1.1.1'
+    // Glance pulls work-runtime-ktx 2.7.1, which clashes with the work-runtime 2.8.0 another library
+    // brings (duplicate *WorkRequestKt classes). Align ktx to 2.8.0: it keeps CoroutineWorker (needed
+    // by Glance at runtime) without the duplicates. Do not exclude work-runtime-ktx: the app crashes.
+    implementation 'androidx.work:work-runtime-ktx:2.8.0'
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">Bugünün Alışkanlıkları</string>
+    <string name="widget_description">Bugünün ilerlemesini, alışkanlıklarını ve serisini gör.</string>
+    <string name="widget_done_format">%1$d/%2$d tamam</string>
+    <string name="widget_today">Bugün</string>
+    <string name="widget_up_next">Sıradaki</string>
+    <string name="widget_this_week">Bu hafta</string>
+    <string name="widget_all_done">Bugün tüm alışkanlıklar tamam</string>
+    <string name="widget_add_first">İlk alışkanlığını ekle</string>
+    <string name="widget_pro_required">Pro gerekli</string>
+    <string name="widget_tap_to_upgrade">Yükseltmek için dokun</string>
+    <string name="widget_open_to_update">Güncellemek için HabitZest\'i aç</string>
+    <string name="widget_open_to_start">Başlamak için HabitZest\'i aç</string>
+    <string name="widget_more_format">+%d daha</string>
+    <string name="widget_status_done">Tamam</string>
+    <string name="widget_status_partial">Devam ediyor</string>
+    <string name="widget_status_pending">Henüz yapılmadı</string>
+    <string name="widget_a11y_progress">%2$d alışkanlıktan %1$d tanesi tamam</string>
+    <string name="widget_a11y_streak">Mevcut seri: %d</string>
+    <string name="widget_lock_widget_name">Alışkanlık İlerlemesi</string>
+    <string name="widget_lock_widget_description">Bugünün ilerlemesi ve sıradaki alışkanlık Kilit Ekranında.</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">Hepsi tamam</string>
+    <string name="widget_add_habit_short">Alışkanlık ekle</string>
+    <string name="widget_open_app_short">HabitZest\'i aç</string>
+    <string name="widget_left_format">%d kaldı</string>
+</resources>

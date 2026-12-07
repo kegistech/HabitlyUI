@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">นิสัยวันนี้</string>
+    <string name="widget_description">ดูความคืบหน้า นิสัย และสถิติต่อเนื่องของวันนี้</string>
+    <string name="widget_done_format">เสร็จ %1$d/%2$d</string>
+    <string name="widget_today">วันนี้</string>
+    <string name="widget_up_next">ถัดไป</string>
+    <string name="widget_this_week">สัปดาห์นี้</string>
+    <string name="widget_all_done">ทำนิสัยครบทุกอย่างแล้ววันนี้</string>
+    <string name="widget_add_first">เพิ่มนิสัยแรกของคุณ</string>
+    <string name="widget_pro_required">ต้องใช้ Pro</string>
+    <string name="widget_tap_to_upgrade">แตะเพื่ออัปเกรด</string>
+    <string name="widget_open_to_update">เปิด HabitZest เพื่ออัปเดต</string>
+    <string name="widget_open_to_start">เปิด HabitZest เพื่อเริ่มต้น</string>
+    <string name="widget_more_format">อีก %d รายการ</string>
+    <string name="widget_status_done">เสร็จแล้ว</string>
+    <string name="widget_status_partial">กำลังทำ</string>
+    <string name="widget_status_pending">ยังไม่เสร็จ</string>
+    <string name="widget_a11y_progress">ทำนิสัยเสร็จ %1$d จาก %2$d</string>
+    <string name="widget_a11y_streak">สถิติต่อเนื่องปัจจุบัน: %d</string>
+    <string name="widget_lock_widget_name">ความคืบหน้านิสัย</string>
+    <string name="widget_lock_widget_description">ความคืบหน้าวันนี้และนิสัยถัดไปบนหน้าจอล็อก</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">เสร็จหมดแล้ว</string>
+    <string name="widget_add_habit_short">เพิ่มนิสัย</string>
+    <string name="widget_open_app_short">เปิด HabitZest</string>
+    <string name="widget_left_format">เหลือ %d</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">Thói quen hôm nay</string>
+    <string name="widget_description">Xem tiến độ, thói quen và chuỗi ngày của hôm nay.</string>
+    <string name="widget_done_format">Xong %1$d/%2$d</string>
+    <string name="widget_today">Hôm nay</string>
+    <string name="widget_up_next">Tiếp theo</string>
+    <string name="widget_this_week">Tuần này</string>
+    <string name="widget_all_done">Đã hoàn thành mọi thói quen hôm nay</string>
+    <string name="widget_add_first">Thêm thói quen đầu tiên</string>
+    <string name="widget_pro_required">Cần Pro</string>
+    <string name="widget_tap_to_upgrade">Chạm để nâng cấp</string>
+    <string name="widget_open_to_update">Mở HabitZest để cập nhật</string>
+    <string name="widget_open_to_start">Mở HabitZest để bắt đầu</string>
+    <string name="widget_more_format">+%d nữa</string>
+    <string name="widget_status_done">Xong</string>
+    <string name="widget_status_partial">Đang làm</string>
+    <string name="widget_status_pending">Chưa xong</string>
+    <string name="widget_a11y_progress">Đã xong %1$d/%2$d thói quen</string>
+    <string name="widget_a11y_streak">Chuỗi hiện tại: %d</string>
+    <string name="widget_lock_widget_name">Tiến độ thói quen</string>
+    <string name="widget_lock_widget_description">Tiến độ hôm nay và thói quen tiếp theo trên Màn hình khóa.</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">Xong hết</string>
+    <string name="widget_add_habit_short">Thêm thói quen</string>
+    <string name="widget_open_app_short">Mở HabitZest</string>
+    <string name="widget_left_format">Còn %d</string>
+</resources>

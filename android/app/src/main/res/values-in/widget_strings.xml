@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">Kebiasaan Hari Ini</string>
+    <string name="widget_description">Lihat progres, kebiasaan, dan streak hari ini.</string>
+    <string name="widget_done_format">%1$d/%2$d selesai</string>
+    <string name="widget_today">Hari ini</string>
+    <string name="widget_up_next">Berikutnya</string>
+    <string name="widget_this_week">Minggu ini</string>
+    <string name="widget_all_done">Semua kebiasaan selesai hari ini</string>
+    <string name="widget_add_first">Tambahkan kebiasaan pertamamu</string>
+    <string name="widget_pro_required">Perlu Pro</string>
+    <string name="widget_tap_to_upgrade">Ketuk untuk upgrade</string>
+    <string name="widget_open_to_update">Buka HabitZest untuk memperbarui</string>
+    <string name="widget_open_to_start">Buka HabitZest untuk memulai</string>
+    <string name="widget_more_format">+%d lagi</string>
+    <string name="widget_status_done">Selesai</string>
+    <string name="widget_status_partial">Sedang berjalan</string>
+    <string name="widget_status_pending">Belum selesai</string>
+    <string name="widget_a11y_progress">%1$d dari %2$d kebiasaan selesai</string>
+    <string name="widget_a11y_streak">Streak saat ini: %d</string>
+    <string name="widget_lock_widget_name">Progres Kebiasaan</string>
+    <string name="widget_lock_widget_description">Progres hari ini dan kebiasaan berikutnya di Layar Kunci.</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">Semua selesai</string>
+    <string name="widget_add_habit_short">Tambah kebiasaan</string>
+    <string name="widget_open_app_short">Buka HabitZest</string>
+    <string name="widget_left_format">%d lagi</string>
+</resources>

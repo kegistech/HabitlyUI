@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Habitly widget colours, light mode (same as the iOS widget's light palette). Dark mode: values-night. -->
+<resources>
+    <color name="widget_bg_top">#FFFFFF</color>
+    <color name="widget_bg_bottom">#F1F5F9</color>
+    <color name="widget_border">#140F172A</color>
+    <color name="widget_text_primary">#0F172A</color>
+    <color name="widget_text_secondary">#475569</color>
+    <color name="widget_brand">#00C9A7</color>
+</resources>

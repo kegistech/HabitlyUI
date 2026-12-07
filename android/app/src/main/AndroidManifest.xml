@@ -36,6 +36,16 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
+        <!-- Widgets: redraw at midnight and when the time zone or clock changes -->
+        <receiver
+            android:name=".widget.WidgetTimeChangeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+            </intent-filter>
+        </receiver>
         <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/facebook_app_id"/>
         <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@string/facebook_client_token"/>
       <activity
@@ -49,6 +59,49 @@
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
         </intent-filter>
+        <!-- Widget deep links (habitly://today, habitly://subscription), handled in src/services/deepLinks.ts -->
+        <intent-filter>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.DEFAULT" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="habitly" />
+        </intent-filter>
       </activity>
+      <!-- Habitly home screen widget (small); Jetpack Glance, see widget/HabitlyGlanceWidget.kt -->
+      <receiver
+        android:name=".widget.HabitlySmallWidgetReceiver"
+        android:label="@string/widget_name"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data
+            android:name="android.appwidget.provider"
+            android:resource="@xml/habitly_widget_small_info" />
+      </receiver>
+      <!-- Habitly home screen widget (medium); Jetpack Glance, see widget/HabitlyGlanceWidget.kt -->
+      <receiver
+        android:name=".widget.HabitlyMediumWidgetReceiver"
+        android:label="@string/widget_name"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data
+            android:name="android.appwidget.provider"
+            android:resource="@xml/habitly_widget_medium_info" />
+      </receiver>
+      <!-- Habitly home screen widget (large); Jetpack Glance, see widget/HabitlyGlanceWidget.kt -->
+      <receiver
+        android:name=".widget.HabitlyLargeWidgetReceiver"
+        android:label="@string/widget_name"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+        </intent-filter>
+        <meta-data
+            android:name="android.appwidget.provider"
+            android:resource="@xml/habitly_widget_large_info" />
+      </receiver>
     </application>
 </manifest>

@@ -86,12 +86,12 @@ npm run lint              # ESLint (@react-native/eslint-config), Prettier 2.8.8
 npm test                  # Jest (@react-native/jest-preset)
 npx jest __tests__/App.test.tsx   # one test file
 npx jest -t "name"                # tests matching a name
-npx tsc --noEmit          # type-check (pre-existing errors in WakeUpTime/ReflectionTime FlatList refs)
+npx tsc --noEmit          # type-check
 ```
 
 Lint has pre-existing `react-hooks/exhaustive-deps` errors in `Dashboard/index.tsx` (protected; leave them). React Native 0.86 has no `StyleSheet.absoluteFillObject`, so use explicit `position: 'absolute'` with zero insets.
 
-The only test is the template render test in `__tests__/App.test.tsx`. Native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) are not mocked, so expect to add mocks before it passes.
+Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts` and `deepLinks.test.ts` (widget logic, all pass). The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
 
 Changes to `.env` or native dependencies need a full native rebuild. Reloading Metro is not enough.
 
@@ -117,6 +117,8 @@ Changes to `.env` or native dependencies need a full native rebuild. Reloading M
   - Login → `Dashboard`. SignUp → `SelectLanguage` → `Dashboard`.
   - `WakeUpTime → ReflectionTime → Dashboard` exists, but **no screen navigates to WakeUpTime** at the moment. Keep it anyway.
   - Saving a habit → `Dashboard` with `{ review: 1 }`, which can open the rating modal.
+  - Settings → `AddWidget` (widget Pro gate or add instructions). The Day 2 promo sheet also opens `AddWidget`.
+  - Deep links `habitly://today` → Dashboard and `habitly://subscription` → Subscription (widget taps). See Widgets below.
 
 ### API layer (`src/services/`)
 - Endpoint paths are constants in `apiendpoints.ts`. Add new ones there.
@@ -131,6 +133,7 @@ Changes to `.env` or native dependencies need a full native rebuild. Reloading M
   - `languageCode`.
   - `fcm_token`: the last token sent to the backend.
   - `last_paywall_prompt_date`: the Dashboard's daily paywall prompt.
+  - `widget_first_open_day`, `widget_promo_shown`: the Day 2 widget promo (`services/widgets/widgetPromo.ts`).
 - `trackingService.ts` → `trackUserActivity(screenName)` posts screen visits to the backend. Several screens call it on mount.
 
 ### Subscriptions and ads
@@ -143,6 +146,85 @@ Changes to `.env` or native dependencies need a full native rebuild. Reloading M
   - The Dashboard also opens `Subscription` automatically, at most once a day, with a 50% chance.
 - The paywall screen is `screens/Subscription`. Purchase state is also reported to the backend through `UserSubscription/manage-subscription`.
 - `src/components/SmallBannerAds.tsx` (AdMob banner, hard-coded ad unit IDs; app IDs in `app.json`) is **not rendered anywhere** since `d07da79` removed it from Today. Keep the component.
+
+### Widgets (Pro feature)
+
+Home Screen / Lock Screen widgets on iOS and home screen widgets on Android. Widgets never call the API: the app writes a **snapshot** for them. Docs: `WIDGET_PLAN.md` (design and decisions), `WIDGET_IOS_SETUP.md` (Xcode steps), `WIDGET_ANDROID_SETUP.md`, `WIDGET_TESTING.md` (manual test plan).
+
+**Data flow:**
+```
+API (list-by-date, stats) + RevenueCat 'Habitly Pro'
+  -> src/services/widgets/widgetSync.ts      (when to refresh)
+  -> widgetSnapshot.ts buildSnapshot()       (pure; snapshot contract, version 1)
+  -> widgetBridge.ts -> native HabitlyWidgetBridge
+       iOS: App Group group.com.kegistech.habitly, UserDefaults key widget_snapshot, reload timelines
+       Android: SharedPreferences habitly_widget, key snapshot, Glance update
+  -> widgets read the snapshot and pick a state
+```
+
+**JS (`src/services/widgets/`, `src/services/deepLinks.ts`):**
+- `widgetSnapshot.ts`: the snapshot type and `buildSnapshot`. Free users get no habit data. Streak and progress are taken from the server, never recomputed. If you change a field, bump `WIDGET_SNAPSHOT_VERSION` and update both native parsers (`WidgetSnapshotStore.kt`, `ios/Shared/WidgetSnapshot.swift`).
+- `widgetSync.ts` refreshes:
+  - on start and on foreground
+  - on successful habit writes, seen through `addApiResponseListener` in `commonAPIs.js` (a pass-through interceptor)
+  - on RevenueCat customer-info changes
+  - at local midnight
+  - after sign-in, through route changes in `App.tsx`
+
+  It clears the snapshot on the signed-out routes. It does nothing when the native module is missing.
+- `widgetPromo.ts`: the Day 2 rules. `deepLinks.ts`: handles `habitly://` links after Splash, only for signed-in users.
+- UI:
+  - `src/screens/Profile/AddWidgetScreen.tsx` (+ `widgets/WidgetPreview.tsx`).
+  - `src/components/widgetPromo/WidgetPromoHost.tsx`: the Day 2 bottom sheet, mounted in `App.tsx`, shown only on Dashboard and never in a session where the paywall or rating modal may appear. Dev Menu items simulate Day 2.
+
+**States (identical on both platforms; order matters):**
+1. No snapshot → "open Habitly".
+2. Not Pro → locked: no data, tap → paywall.
+3. Snapshot `date` / `utcOffsetMinutes` not today's local day → "open Habitly to update".
+4. No habits → "Add your first habit".
+5. All done → "All habits done today".
+6. Otherwise → progress.
+
+Taps: Pro → `habitly://today`, locked → `habitly://subscription`.
+
+**Android (`android/app/src/main/java/com/com.kegistech.habitly/widget/`, Jetpack Glance 1.1.1):**
+- Code:
+  - `HabitlyGlanceWidget.kt`: the layouts. One widget class, `SizeMode.Exact`, layout chosen by size. Keyguard host → names hidden.
+  - `WidgetDisplay.kt`: the states.
+  - `HabitlyWidgetReceivers.kt`: small, medium and large picker entries.
+  - `RingRenderer.kt`
+  - `WidgetSnapshotStore.kt`
+  - `WidgetUpdater.kt`: tick state + Glance update, and the midnight alarm.
+  - `WidgetTimeChangeReceiver.kt`
+  - `HabitlyWidgetBridgeModule.kt` / `Package.kt`, registered in `MainApplication.kt`. Methods: `setSnapshot`, `clearSnapshot`, `getSnapshot`, `isPinSupported`, `requestPin`, `getInstalledWidgetCount`.
+- Resources:
+  - `res/xml/habitly_widget_*_info.xml` (`updatePeriodMillis=0`, `home_screen|keyguard`)
+  - `res/layout/widget_preview_*.xml`
+  - `res/drawable/widget_*`
+  - `res/values*/widget_colors.xml`
+  - `res/values*/widget_strings.xml` (19 languages, generated from the iOS string table; don't hand-edit one language only)
+- Battery rule: no periodic updates and no WorkManager jobs of our own. Redraws only on app writes, time and time zone broadcasts, and one inexact non-waking alarm after midnight.
+- Lock screen widgets work only on the few devices that offer them. Never promise them on Android.
+
+**iOS:**
+- App side, target HabitlyUI:
+  - `ios/HabitlyUI/WidgetBridge/HabitlyWidgetBridge.swift` + `.m`
+  - `ios/Shared/WidgetSnapshot.swift`, in both targets
+  - the `habitly` URL scheme in `Info.plist`
+  - `application(_:open:options:)` in `AppDelegate.swift`
+- Widget extension (`ios/HabitlyWidgetSources/`, moved into the `HabitlyWidget` target by the Xcode steps):
+  - `HabitlyWidget.swift` (provider: entries now and at the next midnight)
+  - `HabitlyWidgetViews.swift`
+  - `HabitlyLockScreenWidget.swift` (iOS 16+, `privacySensitive` names)
+  - `WidgetPalette.swift` (light/dark)
+  - `Localizable.xcstrings`
+  - `PrivacyInfo.xcprivacy`
+- Deployment target 15.1. Gate newer APIs with `#available`: `containerBackground` needs iOS 17, Lock Screen families need iOS 16.
+
+**Rules for widget work:**
+- Widget access = the RevenueCat `'Habitly Pro'` entitlement (read-only), **or** user IDs 1 and 5 (exempt, same as the Today habit limit; `services/widgets/widgetAccess.ts`, using the stored `id`). Never change purchase logic for widgets.
+- Never show habit data in the locked state, and never show a snapshot from another local day.
+- Widget text lives in native string files, not i18next. In-app widget text lives under the `widgets.*` translation keys.
 
 ### Notifications
 `src/services/notificationService.ts` handles all push logic: permissions through `react-native-permissions` (including Android 13+ POST_NOTIFICATIONS), Notifee channels with a custom sound, FCM foreground and token-refresh listeners, and token registration (`Users/register-token`). The custom sound file must stay in place in the native projects (`android/app/src/main/res/raw/notification_sound.wav`, `ios/HabitlyUI/notification_sound.wav`).

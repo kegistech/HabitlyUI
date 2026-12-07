@@ -22,6 +22,7 @@ import AllHabitsScreen from '../screens/Profile/AllHabitsScreen';
 import NotificationsScreen from '../screens/Profile/NotificationsScreen';
 import SettingsScreen from '../screens/Profile/SettingsScreen';
 import SubscriptionScreen from '../screens/Subscription';
+import AddWidgetScreen from '../screens/Profile/AddWidgetScreen';
 import HabitDetailsScreen from '../screens/HabitDetail';
 import ChangePasswordScreen from '../screens/Profile/ChangePasswordScreen';
 import HelpScreen from '../screens/Profile/HelpScreen';
@@ -60,6 +61,7 @@ const RootNavigator: React.FC = () => {
       <Stack.Screen name='Notifications' component={NotificationsScreen}/>
       <Stack.Screen name='Settings' component={SettingsScreen} />
       <Stack.Screen name='Subscription' component={SubscriptionScreen}/>
+      <Stack.Screen name='AddWidget' component={AddWidgetScreen} />
       <Stack.Screen name='HabitDetails' component={HabitDetailsScreen}/>
       <Stack.Screen name='ChangePassword' component={ChangePasswordScreen}/>
       <Stack.Screen name='Help' component={HelpScreen}/>

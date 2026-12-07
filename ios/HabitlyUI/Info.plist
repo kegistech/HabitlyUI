@@ -71,6 +71,14 @@
 				<string>fb2585198061983137</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.kegistech.habitly.widget</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>habitly</string>
+			</array>
+		</dict>
 	</array>
 	<key>FacebookAppID</key>
 	<string>2585198061983137</string>
