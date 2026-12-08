@@ -28,7 +28,7 @@ import { scaleWidth, scaleHeight } from '../../styles/responsive';
 import { putApi } from '../../services/commonAPIs';
 import { settingUserAPI } from '../../services/apiendpoints';
 import { ModalType } from '../../components/AppModal';
-import { Card, Loader, MenuRow, ScreenHeader, Toggle } from '../../components/common';
+import { Card, Loader, MenuRow, ScreenHeader, ThemedAppModal, Toggle } from '../../components/common';
 import { accents, palette, spacing, text, typography } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Settings'>;
@@ -51,6 +51,9 @@ interface UserData {
 const PRIVACY_POLICY_URL = 'https://kegistech.com/habitly-privacy-policy.html';
 const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.kegistech.habitly';
 const APP_STORE_URL = 'https://apps.apple.com/us/app/habitzest-daily-habit-tracker/id6804195230';
+// "Rate us" opens the App Store straight on "Write a Review" (the Play Store link opens the app
+// page in the Play Store app, where the rating section is)
+const APP_STORE_REVIEW_URL = `${APP_STORE_URL}?action=write-review`;
 
 // Row icon colours, taken from the Today palette
 const ICON_COLORS = {
@@ -242,7 +245,7 @@ t('settings.errors.genericLink')
   }, [openExternalUrl, t]);
 
   const handleRateUs = useCallback(() => {
-    const storeUrl = Platform.OS === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
+    const storeUrl = Platform.OS === 'ios' ? APP_STORE_REVIEW_URL : PLAY_STORE_URL;
     openExternalUrl(storeUrl, t('settings.errors.appStore'));
   }, [openExternalUrl, t]);
 
@@ -273,6 +276,15 @@ t('common.error'),
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
+      {/* Error / info popup used by showAppModal (links, settings updates) */}
+      <ThemedAppModal
+        visible={modalConfig.visible}
+        type={modalConfig.type}
+        title={modalConfig.title}
+        message={modalConfig.message}
+        onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
+        onConfirm={modalConfig.onConfirm}
+      />
       <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
       <ScreenHeader title={t('settings.headerTitle')} onBack={() => navigation.goBack()} />

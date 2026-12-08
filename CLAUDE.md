@@ -18,8 +18,9 @@ The owner's UI changes in commit `d07da79` ("changes for added default habits an
 
 | File | What it is |
 |---|---|
-| `src/screens/Dashboard/index.tsx` | Today screen (week strip, list, toasts, suggestions, pull-to-refresh, FAB, rating modal, paywall checks) |
+| `src/screens/Dashboard/index.tsx` | Today screen (week strip, list, toasts, suggestions, pull-to-refresh, FAB, paywall checks; its old star rating modal was removed at the owner's request, see Store rating) |
 | `src/screens/Dashboard/HabitCard.tsx` | Habit card (gradient card, round check button, stepper, glow) |
+| `src/screens/Dashboard/WeekPager.tsx` | Swipeable week strip (added at the owner's request, 2026-12-08): opens on the current week, ±52 weeks, same day chips (drawn by `index.tsx`). Header: month label of the visible week (phone's date formatter in the app language) and a "Today" pill (text `dashboard.title`, a11y `weekStrip.goToTodayA11y`) shown when another week or day is in view |
 | `src/screens/Dashboard/SuggestedHabits.tsx` | Suggested habits cards (shown when fewer than 3 habits) |
 | `src/components/ui/AnimatedCheckButton.tsx` | Animated round check button |
 | `src/components/ui/ScalePressable.tsx` | Pressable that shrinks on press |
@@ -91,7 +92,7 @@ npx tsc --noEmit          # type-check
 
 Lint has pre-existing `react-hooks/exhaustive-deps` errors in `Dashboard/index.tsx` (protected; leave them). React Native 0.86 has no `StyleSheet.absoluteFillObject`, so use explicit `position: 'absolute'` with zero insets.
 
-Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts` and `deepLinks.test.ts` (widget logic, all pass). The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
+Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts`, `widgetAccess.test.ts`, `deepLinks.test.ts` (widget logic), `reviewPrompt.test.ts` (rating rules) and `weekPager.test.ts` (Today week strip dates), all pass. The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
 
 Changes to `.env` or native dependencies need a full native rebuild. Reloading Metro is not enough.
 
@@ -116,7 +117,7 @@ Changes to `.env` or native dependencies need a full native rebuild. Reloading M
   - From Auth the user reaches Login or SignUp (`replace`). Login also links to ForgotPassword.
   - Login → `Dashboard`. SignUp → `SelectLanguage` → `Dashboard`.
   - `WakeUpTime → ReflectionTime → Dashboard` exists, but **no screen navigates to WakeUpTime** at the moment. Keep it anyway.
-  - Saving a habit → `Dashboard` with `{ review: 1 }`, which can open the rating modal.
+  - Saving a habit → `Dashboard` (no params). The save screens call `queueReviewAfterSave()` first, which may show the store rating popup (see Store rating below). The old `{ review: 1 }` param and Dashboard's star modal were removed.
   - Settings → `AddWidget` (widget Pro gate or add instructions). The Day 2 promo sheet also opens `AddWidget`.
   - Deep links `habitly://today` → Dashboard and `habitly://subscription` → Subscription (widget taps). See Widgets below.
 
@@ -134,6 +135,7 @@ Changes to `.env` or native dependencies need a full native rebuild. Reloading M
   - `fcm_token`: the last token sent to the backend.
   - `last_paywall_prompt_date`: the Dashboard's daily paywall prompt.
   - `widget_first_open_day`, `widget_promo_shown`: the Day 2 widget promo (`services/widgets/widgetPromo.ts`).
+  - `review_first_seen_day`, `review_prompt_count`, `review_last_prompt_day`: the store rating prompt (`services/review/reviewPrompt.ts`).
 - `trackingService.ts` → `trackUserActivity(screenName)` posts screen visits to the backend. Several screens call it on mount.
 
 ### Subscriptions and ads
@@ -175,7 +177,7 @@ API (list-by-date, stats) + RevenueCat 'Habitly Pro'
 - `widgetPromo.ts`: the Day 2 rules. `deepLinks.ts`: handles `habitly://` links after Splash, only for signed-in users.
 - UI:
   - `src/screens/Profile/AddWidgetScreen.tsx` (+ `widgets/WidgetPreview.tsx`).
-  - `src/components/widgetPromo/WidgetPromoHost.tsx`: the Day 2 bottom sheet, mounted in `App.tsx`, shown only on Dashboard and never in a session where the paywall or rating modal may appear. Dev Menu items simulate Day 2.
+  - `src/components/widgetPromo/WidgetPromoHost.tsx`: the Day 2 bottom sheet, mounted in `App.tsx`, shown only on Dashboard and never in a session where the paywall opened, or a store rating popup is pending or was asked (`isReviewSessionBusy`). Dev Menu items simulate Day 2.
 
 **States (identical on both platforms; order matters):**
 1. No snapshot → "open Habitly".
@@ -225,6 +227,19 @@ Taps: Pro → `habitly://today`, locked → `habitly://subscription`.
 - Widget access = the RevenueCat `'Habitly Pro'` entitlement (read-only), **or** user IDs 1 and 5 (exempt, same as the Today habit limit; `services/widgets/widgetAccess.ts`, using the stored `id`). Never change purchase logic for widgets.
 - Never show habit data in the locked state, and never show a snapshot from another local day.
 - Widget text lives in native string files, not i18next. In-app widget text lives under the `widgets.*` translation keys.
+
+### Store rating (review prompt)
+- The stores' own popup: Google Play In-App Review (`android/.../review/HabitlyReviewModule.kt`, dependency `com.google.android.play:review`) and StoreKit on iOS (`ios/HabitlyUI/Review/HabitlyReview.swift` + `.m`, which must be in the HabitlyUI target). JS wrapper `src/services/review/inAppReview.ts`; it does nothing when the native module is missing.
+- Rules in `src/services/review/reviewPrompt.ts` (stored on the phone only, no server call):
+  - Triggers, both on Today after a 1.5 s wait:
+    - `save`: a habit was saved (create or edit), 30% chance.
+    - `allDone`: today's list (at least 2 habits) goes from not-all-done to all-done in this session, 60% chance. Detected in `src/services/review/reviewMoments.ts`, which watches the `Habit/list-by-date` responses read-only through `addApiResponseListener` (Today itself is not touched).
+  - The user first reached Today at least 3 days ago. At most 2 times ever, 30 days apart, whatever the trigger. Never in a session where the paywall opened.
+  - Each request is reported as `ReviewPromptRequested_save` / `ReviewPromptRequested_allDone` through `trackUserActivity` (approved by the owner).
+  - Driven by `notifyReviewRouteChange` and `startReviewMoments()` in `App.tsx`. The Dev Menu item "Review: ask on next save / all done" forces the next moment to ask.
+- The stores decide whether the popup appears (Apple: at most 3 times in 365 days, never in TestFlight; Google: quota, only for apps installed from Play) and never report it. Each request is counted as an ask.
+- No star screen of our own before the popup: both stores forbid filtering users before asking for a review. The old Dashboard star modal, the `review` route param and the `Users/update-rating` call were removed at the owner's request (2026-12-08). `updateRatingAPI` stays in `apiendpoints.ts` and `isRateGiven` in the profile data, unused.
+- Settings → "Rate us" opens the store: iOS straight on "Write a Review", Android the Play Store page. The manifest `<queries>` (https, market, whatsapp) is needed for `Linking.canOpenURL` on Android 11+.
 
 ### Notifications
 `src/services/notificationService.ts` handles all push logic: permissions through `react-native-permissions` (including Android 13+ POST_NOTIFICATIONS), Notifee channels with a custom sound, FCM foreground and token-refresh listeners, and token registration (`Users/register-token`). The custom sound file must stay in place in the native projects (`android/app/src/main/res/raw/notification_sound.wav`, `ios/HabitlyUI/notification_sound.wav`).

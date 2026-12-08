@@ -148,6 +148,9 @@
       "networkError": "Wystąpił błąd sieci."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Przejdź do dzisiaj"
+  },
   "dashboard": {
       "addHabitA11y": "Dodaj nowy nawyk",
       "card": {

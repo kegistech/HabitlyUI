@@ -18,6 +18,8 @@ import {
 import { Settings } from 'react-native-fbsdk-next';
 import { notifyWidgetRouteChange, startWidgetSync } from './services/widgets/widgetSync';
 import { notifyDeepLinkRouteChange, startDeepLinks } from './services/deepLinks';
+import { notifyReviewRouteChange, registerReviewDevMenu } from './services/review/reviewPrompt';
+import { startReviewMoments } from './services/review/reviewMoments';
 
 // Create Navigation Reference
 export const navigationRef = createNavigationContainerRef();
@@ -67,6 +69,8 @@ const App = (): React.JSX.Element => {
       notifyWidgetRouteChange(currentRouteName);
       // Widget taps (habitly://...) open once Splash has finished
       notifyDeepLinkRouteChange();
+      // Store rating popup after a habit save (rules in services/review/reviewPrompt.ts)
+      notifyReviewRouteChange(currentRouteName);
 
       // When transitioning into main app screens post-login/signup
       if (currentRouteName && currentRouteName !== 'Login' && currentRouteName !== 'SignUp') {
@@ -97,6 +101,9 @@ const App = (): React.JSX.Element => {
 
         // Keep home/lock screen widgets in sync (no-op until the native widget module is installed)
         startWidgetSync();
+        registerReviewDevMenu();
+        // Store rating at the "all habits done today" moment (read-only API watcher)
+        startReviewMoments();
 
         // 2. Setup Push Notification System & Listeners
         const granted = await requestNotificationPermission();
@@ -145,6 +152,7 @@ const App = (): React.JSX.Element => {
            const currentRoute = navigationRef.getCurrentRoute() as { name: string } | undefined;
             routeNameRef.current = currentRoute?.name;
             notifyWidgetRouteChange(currentRoute?.name);
+            notifyReviewRouteChange(currentRoute?.name);
             startDeepLinks(navigationRef);
             }
           }}

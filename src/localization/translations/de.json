@@ -148,6 +148,9 @@
       "networkError": "Ein Netzwerkfehler ist aufgetreten."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Zu heute springen"
+  },
   "dashboard": {
       "addHabitA11y": "Neue Gewohnheit hinzufügen",
       "card": {

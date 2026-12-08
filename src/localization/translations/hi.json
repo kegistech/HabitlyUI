@@ -148,6 +148,9 @@
 "networkError": "नेटवर्क त्रुटि हुई।"
 }
 },
+"weekStrip": {
+  "goToTodayA11y": "आज पर जाएँ"
+},
 "dashboard": {
     "addHabitA11y": "नई आदत जोड़ें",
     "card": {

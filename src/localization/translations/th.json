@@ -148,6 +148,9 @@
       "networkError": "เกิดข้อผิดพลาดเกี่ยวกับเครือข่าย"
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "ไปที่วันนี้"
+  },
   "dashboard": {
       "addHabitA11y": "เพิ่มนิสัยใหม่",
       "card": {

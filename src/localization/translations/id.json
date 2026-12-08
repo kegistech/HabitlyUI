@@ -148,6 +148,9 @@
       "networkError": "Terjadi kesalahan jaringan."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Ke hari ini"
+  },
   "dashboard": {
       "addHabitA11y": "Tambah kebiasaan baru",
       "card": {

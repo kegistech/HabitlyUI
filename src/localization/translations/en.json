@@ -148,6 +148,9 @@
       "networkError": "Network error occurred."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Go to today"
+  },
   "dashboard": {
       "addHabitA11y": "Add a new habit",
       "card": {

@@ -148,6 +148,9 @@
       "networkError": "Đã xảy ra lỗi kết nối mạng."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Đến hôm nay"
+  },
   "dashboard": {
       "addHabitA11y": "Thêm thói quen mới",
       "card": {

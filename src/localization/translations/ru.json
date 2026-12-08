@@ -148,6 +148,9 @@
       "networkError": "Произошла ошибка сети."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Перейти к сегодняшнему дню"
+  },
   "dashboard": {
       "addHabitA11y": "Добавить новую привычку",
       "card": {

@@ -148,6 +148,9 @@
       "networkError": "Ett nätverksfel uppstod."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Gå till i dag"
+  },
   "dashboard": {
       "addHabitA11y": "Lägg till en ny vana",
       "card": {

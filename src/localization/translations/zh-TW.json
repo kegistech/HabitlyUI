@@ -148,6 +148,9 @@
       "networkError": "發生網路錯誤。"
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "跳至今天"
+  },
   "dashboard": {
       "addHabitA11y": "新增習慣",
       "card": {

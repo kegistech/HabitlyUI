@@ -148,6 +148,9 @@
       "networkError": "Der opstod en netværksfejl."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Gå til i dag"
+  },
   "dashboard": {
       "addHabitA11y": "Tilføj en ny vane",
       "card": {

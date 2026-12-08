@@ -25,6 +25,7 @@ import { ModalType } from '../../components/AppModal';
 import { Card, ScalePressable, ScreenHeader, ThemedAppModal, Toggle } from '../../components/common';
 import { AddReminderButton, ColorSwatch, ReminderRow, SavePill } from '../../components/habitForm';
 import { palette, radius, sizes, spacing, text, typography, withAlpha } from '../../styles/designTokens';
+import { queueReviewAfterSave } from '../../services/review/reviewPrompt';
 
 export enum ValueTypeEnum {
   NumberOfTimes = 1,
@@ -285,7 +286,10 @@ const CreateOneTimeHabitScreen: React.FC<Props> = ({ navigation, route }) => {
               'success',
               t('createOneTimeHabit.alerts.successTitle'),
               t('createOneTimeHabit.alerts.updateSuccess'),
-              () => navigation.navigate('Dashboard', { review: 1 })
+              () => {
+                queueReviewAfterSave();
+                navigation.navigate('Dashboard');
+              }
             );
           } else {
             showAppModal(
@@ -315,7 +319,10 @@ const CreateOneTimeHabitScreen: React.FC<Props> = ({ navigation, route }) => {
               'success',
               t('createOneTimeHabit.alerts.successTitle'),
               t('createOneTimeHabit.alerts.createSuccess'),
-              () => navigation.navigate('Dashboard', { review: 1 })
+              () => {
+                queueReviewAfterSave();
+                navigation.navigate('Dashboard');
+              }
             );
           } else {
             showAppModal(

@@ -148,6 +148,9 @@
       "networkError": "Ocorreu um erro de rede."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Ir para hoje"
+  },
   "dashboard": {
       "addHabitA11y": "Adicionar novo hábito",
       "card": {

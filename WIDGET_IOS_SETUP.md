@@ -93,6 +93,8 @@ Skip any file that is already in the project from phase 2.
    | `WidgetBridge/HabitlyWidgetBridge.swift` | HabitlyUI only |
    | `WidgetBridge/HabitlyWidgetBridge.m` | HabitlyUI only |
 
+4. Not a widget file, but added the same way: drag `ios/HabitlyUI/Review` (store rating popup, `HabitlyReview.swift` + `.m`) onto the **HabitlyUI** group → **Create groups** → **Add to targets: HabitlyUI only.**
+
 ## 5. Widget target settings
 
 Select the project → **TARGETS → HabitlyWidget**.

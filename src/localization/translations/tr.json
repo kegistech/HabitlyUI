@@ -148,6 +148,9 @@
       "networkError": "Bir ağ hatası oluştu."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Bugüne git"
+  },
   "dashboard": {
       "addHabitA11y": "Yeni alışkanlık ekle",
       "card": {

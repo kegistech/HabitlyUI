@@ -148,6 +148,9 @@
       "networkError": "ネットワークエラーが発生しました。"
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "今日に移動"
+  },
   "dashboard": {
       "addHabitA11y": "新しい習慣を追加",
       "card": {

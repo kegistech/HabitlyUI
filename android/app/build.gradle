@@ -133,6 +133,8 @@ dependencies {
     // brings (duplicate *WorkRequestKt classes). Align ktx to 2.8.0: it keeps CoroutineWorker (needed
     // by Glance at runtime) without the duplicates. Do not exclude work-runtime-ktx: the app crashes.
     implementation 'androidx.work:work-runtime-ktx:2.8.0'
+    // Google Play In-App Review (store rating sheet, see review/HabitlyReviewModule.kt). Approved by the owner.
+    implementation 'com.google.android.play:review:2.0.2'
     if (hermesEnabled.toBoolean()) {
         implementation("com.facebook.react:hermes-android")
     } else {

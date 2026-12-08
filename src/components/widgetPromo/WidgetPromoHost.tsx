@@ -3,10 +3,11 @@
  * protected Today files stay untouched. Rules live in services/widgets/widgetPromo.ts.
  *
  * It only appears when:
- *  - the current screen is Today, without the rating-modal trigger (`review` param),
+ *  - the current screen is Today,
  *  - the profile has loaded and the screen has been stable for a moment (Today may open the
  *    paywall automatically right after loading; the promo never shows in a session where the
- *    paywall was opened or the rating modal may open, and waits for the next visit instead),
+ *    paywall was opened, and waits for the next visit instead),
+ *  - no store rating popup is pending or was asked in this session (services/review),
  *  - it is Day 2 or later, it has not been shown before, and no widget is placed yet.
  * If another screen opens within 2 s of the sheet appearing, it closes and is offered again later.
  *
@@ -38,6 +39,7 @@ import { useSubscription } from '../../context/SubscriptionContext';
 import { ENTITLEMENT_ID } from '../../constants/revenuecat';
 import { trackUserActivity } from '../../services/trackingService';
 import { getInstalledWidgetCount } from '../../services/widgets/widgetBridge';
+import { isReviewSessionBusy } from '../../services/review/reviewPrompt';
 import { readWidgetExemptUser } from '../../services/widgets/widgetAccess';
 import {
   checkPromo,
@@ -111,9 +113,7 @@ const WidgetPromoHost: React.FC<Props> = ({ navigationRef }) => {
     if (!navigationRef.isReady()) {
       return false;
     }
-    const route = navigationRef.getCurrentRoute();
-    const params = route?.params as { review?: number } | undefined;
-    return route?.name === 'Dashboard' && params?.review === undefined;
+    return navigationRef.getCurrentRoute()?.name === 'Dashboard';
   }, [navigationRef]);
 
   const readPro = useCallback(async () => {
@@ -137,6 +137,7 @@ const WidgetPromoHost: React.FC<Props> = ({ navigationRef }) => {
       visibleRef.current ||
       blockedThisSession.current ||
       loadingRef.current ||
+      isReviewSessionBusy() ||
       !onToday()
     ) {
       return;
@@ -153,7 +154,7 @@ const WidgetPromoHost: React.FC<Props> = ({ navigationRef }) => {
       }
       const pro = await readPro();
       // Things may have changed while waiting: check again right before showing.
-      if (blockedThisSession.current || !onToday()) {
+      if (blockedThisSession.current || isReviewSessionBusy() || !onToday()) {
         return;
       }
       await markPromo('shown');
@@ -195,18 +196,12 @@ const WidgetPromoHost: React.FC<Props> = ({ navigationRef }) => {
   useEffect(() => {
     const unsubscribe = navigationRef.addListener('state', () => {
       const name = navigationRef.getCurrentRoute()?.name;
-      const params = navigationRef.getCurrentRoute()?.params as
-        | { review?: number }
-        | undefined;
       // Day 1 starts on the first arrival at Today, even if this session is blocked below.
       if (name === 'Dashboard') {
         recordPromoDay1().catch(e => logDev('record day 1 failed', e));
       }
-      // Paywall opened, or Today may show its rating modal: not this session.
-      if (
-        name === 'Subscription' ||
-        (name === 'Dashboard' && params?.review !== undefined)
-      ) {
+      // Paywall opened: not this session. (A store rating popup is checked in tryShow.)
+      if (name === 'Subscription') {
         blockedThisSession.current = true;
       }
       if (visibleRef.current && name !== 'Dashboard') {

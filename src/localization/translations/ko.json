@@ -148,6 +148,9 @@
       "networkError": "네트워크 오류가 발생했습니다."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "오늘로 이동"
+  },
   "dashboard": {
       "addHabitA11y": "새 습관 추가",
       "card": {

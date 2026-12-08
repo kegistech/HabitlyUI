@@ -148,6 +148,9 @@
       "networkError": "Si è verificato un errore di rete."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Vai a oggi"
+  },
   "dashboard": {
       "addHabitA11y": "Aggiungi una nuova abitudine",
       "card": {
