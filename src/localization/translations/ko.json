@@ -955,7 +955,7 @@
     "privacyPolicy": "개인정보 처리방침",
     "rateUs": "앱 평가하기",
     "shareApp": "앱 공유하기",
-    "shareMessage": "Habitly를 확인해 보세요! 매일의 습관을 추적하고 목표를 달성할 수 있도록 도와줍니다.\n\n📱 Android 다운로드: {{playStoreUrl}}\n🍏 iOS 다운로드: {{appStoreUrl}}",
+    "shareMessage": "HabitZest를 확인해 보세요! 매일의 습관을 추적하고 목표를 달성할 수 있도록 도와줍니다.\n\n📱 Android 다운로드: {{playStoreUrl}}\n🍏 iOS 다운로드: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "설정 업데이트에 실패했습니다. 다시 시도해 주세요.",
       "unexpectedNetwork": "예상치 못한 네트워크 오류가 발생했습니다.",

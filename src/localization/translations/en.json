@@ -955,7 +955,7 @@
     "privacyPolicy": "Privacy & Policy",
     "rateUs": "Rate us",
     "shareApp": "Share app",
-    "shareMessage": "Check out Habitly! It helps you track your daily habits and achieve your goals.\n\n📱 Download for Android: {{playStoreUrl}}\n🍏 Download for iOS: {{appStoreUrl}}",
+    "shareMessage": "Check out HabitZest! It helps you track your daily habits and achieve your goals.\n\n📱 Download for Android: {{playStoreUrl}}\n🍏 Download for iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Failed to update settings. Please try again.",
       "unexpectedNetwork": "An unexpected network error occurred.",

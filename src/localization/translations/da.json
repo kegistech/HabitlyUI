@@ -955,7 +955,7 @@
     "privacyPolicy": "Privatlivspolitik",
     "rateUs": "Bedøm os",
     "shareApp": "Del appen",
-    "shareMessage": "Tjek Habitly ud! Den hjælper dig med at spore dine daglige vaner og nå dine mål.\n\n📱 Download til Android: {{playStoreUrl}}\n🍏 Download til iOS: {{appStoreUrl}}",
+    "shareMessage": "Tjek HabitZest ud! Den hjælper dig med at spore dine daglige vaner og nå dine mål.\n\n📱 Download til Android: {{playStoreUrl}}\n🍏 Download til iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Kunne ikke opdatere indstillinger. Prøv venligst igen.",
       "unexpectedNetwork": "Der opstod en uventet netværksfejl.",

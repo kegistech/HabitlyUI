@@ -955,7 +955,7 @@
     "privacyPolicy": "Politique de confidentialité",
     "rateUs": "Nous évaluer",
     "shareApp": "Partager l'application",
-    "shareMessage": "Découvrez Habitly ! L'application idéale pour suivre vos habitudes quotidiennes et atteindre vos objectifs.\n\n📱 Télécharger pour Android : {{playStoreUrl}}\n🍏 Télécharger pour iOS : {{appStoreUrl}}",
+    "shareMessage": "Découvrez HabitZest ! L'application idéale pour suivre vos habitudes quotidiennes et atteindre vos objectifs.\n\n📱 Télécharger pour Android : {{playStoreUrl}}\n🍏 Télécharger pour iOS : {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Échec de la mise à jour des paramètres. Veuillez réessayer.",
       "unexpectedNetwork": "Une erreur réseau inattendue est survenue.",

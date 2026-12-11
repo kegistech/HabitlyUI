@@ -955,7 +955,7 @@
     "privacyPolicy": "Informativa sulla privacy",
     "rateUs": "Valutaci",
     "shareApp": "Condividi app",
-    "shareMessage": "Dai un'occhiata a Habitly! Ti aiuta a tracciare le tue abitudini quotidiane e a raggiungere i tuoi obiettivi.\n\n📱 Scarica per Android: {{playStoreUrl}}\n🍏 Scarica per iOS: {{appStoreUrl}}",
+    "shareMessage": "Dai un'occhiata a HabitZest! Ti aiuta a tracciare le tue abitudini quotidiane e a raggiungere i tuoi obiettivi.\n\n📱 Scarica per Android: {{playStoreUrl}}\n🍏 Scarica per iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Impossibile aggiornare le impostazioni. Riprova.",
       "unexpectedNetwork": "Si è verificato un errore di rete imprevisto.",

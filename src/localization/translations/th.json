@@ -954,7 +954,7 @@
     "privacyPolicy": "นโยบายความเป็นส่วนตัว",
     "rateUs": "ให้คะแนนเรา",
     "shareApp": "แชร์แอปนี้",
-    "shareMessage": "ลองใช้ Habitly สิ! แอปช่วยติดตามนิสัยประจำวันและบรรลุเป้าหมายของคุณ\n\n📱 ดาวน์โหลดสำหรับ Android: {{playStoreUrl}}\n🍏 ดาวน์โหลดสำหรับ iOS: {{appStoreUrl}}",
+    "shareMessage": "ลองใช้ HabitZest สิ! แอปช่วยติดตามนิสัยประจำวันและบรรลุเป้าหมายของคุณ\n\n📱 ดาวน์โหลดสำหรับ Android: {{playStoreUrl}}\n🍏 ดาวน์โหลดสำหรับ iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "ไม่สามารถอัปเดตการตั้งค่าได้ โปรดลองอีกครั้ง",
       "unexpectedNetwork": "เกิดข้อผิดพลาดในการเชื่อมต่อเครือข่ายที่ไม่คาดคิด",

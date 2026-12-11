@@ -955,7 +955,7 @@
     "privacyPolicy": "Polityka prywatności",
     "rateUs": "Oceń nas",
     "shareApp": "Udostępnij aplikację",
-    "shareMessage": "Sprawdź Habitly! Pomaga śledzić codzienne nawyki i osiągać cele.\n\n📱 Pobierz na Androida: {{playStoreUrl}}\n🍏 Pobierz na iOS: {{appStoreUrl}}",
+    "shareMessage": "Sprawdź HabitZest! Pomaga śledzić codzienne nawyki i osiągać cele.\n\n📱 Pobierz na Androida: {{playStoreUrl}}\n🍏 Pobierz na iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Nie udało się zaktualizować ustawień. Spróbuj ponownie.",
       "unexpectedNetwork": "Wystąpił nieoczekiwany błąd sieci.",

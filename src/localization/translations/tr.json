@@ -954,7 +954,7 @@
     "privacyPolicy": "Gizlilik Politikası",
     "rateUs": "Bizi Değerlendirin",
     "shareApp": "Uygulamayı Paylaş",
-    "shareMessage": "Habitly'ye göz atın! Günlük alışkanlıklar edinmek ve hedeflerinize ulaşmak için harika bir uygulama.\n\n📱 Android için indir: {{playStoreUrl}}\n🍏 iOS için indir: {{appStoreUrl}}",
+    "shareMessage": "HabitZest'ye göz atın! Günlük alışkanlıklar edinmek ve hedeflerinize ulaşmak için harika bir uygulama.\n\n📱 Android için indir: {{playStoreUrl}}\n🍏 iOS için indir: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Ayarlar güncellenemedi. Lütfen tekrar deneyin.",
       "unexpectedNetwork": "Beklenmeyen bir ağ hatası oluştu.",

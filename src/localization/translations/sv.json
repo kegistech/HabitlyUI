@@ -954,7 +954,7 @@
     "privacyPolicy": "Integritetspolicy",
     "rateUs": "Betygsätt oss",
     "shareApp": "Dela appen",
-    "shareMessage": "Kolla in Habitly! Den hjälper dig spåra dina dagliga vanor och nå dina mål.\n\n📱 Ladda ner för Android: {{playStoreUrl}}\n🍏 Ladda ner för iOS: {{appStoreUrl}}",
+    "shareMessage": "Kolla in HabitZest! Den hjälper dig spåra dina dagliga vanor och nå dina mål.\n\n📱 Ladda ner för Android: {{playStoreUrl}}\n🍏 Ladda ner för iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Det gick inte att uppdatera inställningarna. Försök igen.",
       "unexpectedNetwork": "Ett oväntat nätverksfel uppstod.",

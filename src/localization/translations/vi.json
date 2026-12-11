@@ -954,7 +954,7 @@
     "privacyPolicy": "Chính sách bảo mật",
     "rateUs": "Đánh giá ứng dụng",
     "shareApp": "Chia sẻ ứng dụng",
-    "shareMessage": "Trải nghiệm ngay Habitly! Ứng dụng tuyệt vời giúp xây dựng thói quen hàng ngày và đạt được mục tiêu của bạn.\n\n📱 Tải về cho Android: {{playStoreUrl}}\n🍏 Tải về cho iOS: {{appStoreUrl}}",
+    "shareMessage": "Trải nghiệm ngay HabitZest! Ứng dụng tuyệt vời giúp xây dựng thói quen hàng ngày và đạt được mục tiêu của bạn.\n\n📱 Tải về cho Android: {{playStoreUrl}}\n🍏 Tải về cho iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Không thể cập nhật cài đặt. Vui lòng thử lại.",
       "unexpectedNetwork": "Đã xảy ra lỗi kết nối mạng không xác định.",

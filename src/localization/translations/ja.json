@@ -955,7 +955,7 @@
     "privacyPolicy": "プライバシーポリシー",
     "rateUs": "アプリを評価",
     "shareApp": "アプリを共有",
-    "shareMessage": "Habitlyをチェック！毎日の習慣を記録して目標達成をサポートするアプリです。\n\n📱 Android版をダウンロード: {{playStoreUrl}}\n🍏 iOS版をダウンロード: {{appStoreUrl}}",
+    "shareMessage": "HabitZestをチェック！毎日の習慣を記録して目標達成をサポートするアプリです。\n\n📱 Android版をダウンロード: {{playStoreUrl}}\n🍏 iOS版をダウンロード: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "設定の更新に失敗しました。もう一度お試しください。",
       "unexpectedNetwork": "予期せぬネットワークエラーが発生しました。",

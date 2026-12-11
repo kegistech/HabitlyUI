@@ -955,7 +955,7 @@
     "privacyPolicy": "Datenschutz & Richtlinien",
     "rateUs": "Bewerten Sie uns",
     "shareApp": "App teilen",
-    "shareMessage": "Schauen Sie sich Habitly an! Es hilft Ihnen, Ihre täglichen Gewohnheiten zu verfolgen und Ihre Ziele zu erreichen.\n\n📱 Für Android herunterladen: {{playStoreUrl}}\n🍏 Für iOS herunterladen: {{appStoreUrl}}",
+    "shareMessage": "Schauen Sie sich HabitZest an! Es hilft Ihnen, Ihre täglichen Gewohnheiten zu verfolgen und Ihre Ziele zu erreichen.\n\n📱 Für Android herunterladen: {{playStoreUrl}}\n🍏 Für iOS herunterladen: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Einstellungen konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut.",
       "unexpectedNetwork": "Ein unerwarteter Netzwerkfehler ist aufgetreten.",

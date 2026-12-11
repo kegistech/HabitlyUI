@@ -954,7 +954,7 @@
     "privacyPolicy": "Política de Privacidade",
     "rateUs": "Avalie-nos",
     "shareApp": "Partilhar Aplicação",
-    "shareMessage": "Experimente o Habitly! Ajuda a acompanhar hábitos diários e atingir objetivos.\n\n📱 Descarregue para Android: {{playStoreUrl}}\n🍏 Descarregue para iOS: {{appStoreUrl}}",
+    "shareMessage": "Experimente o HabitZest! Ajuda a acompanhar hábitos diários e atingir objetivos.\n\n📱 Descarregue para Android: {{playStoreUrl}}\n🍏 Descarregue para iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Falha ao atualizar definições. Tente novamente.",
       "unexpectedNetwork": "Ocorreu um erro de rede inesperado.",

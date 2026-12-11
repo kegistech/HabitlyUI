@@ -955,7 +955,7 @@
     "privacyPolicy": "Kebijakan Privasi",
     "rateUs": "Beri Kami Nilai",
     "shareApp": "Bagikan Aplikasi",
-    "shareMessage": "Coba Habitly! Aplikasi ini membantu Anda memantau kebiasaan harian dan mencapai target Anda.\n\n📱 Unduh untuk Android: {{playStoreUrl}}\n🍏 Unduh untuk iOS: {{appStoreUrl}}",
+    "shareMessage": "Coba HabitZest! Aplikasi ini membantu Anda memantau kebiasaan harian dan mencapai target Anda.\n\n📱 Unduh untuk Android: {{playStoreUrl}}\n🍏 Unduh untuk iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Gagal memperbarui pengaturan. Silakan coba lagi.",
       "unexpectedNetwork": "Terjadi kesalahan jaringan yang tidak terduga.",
