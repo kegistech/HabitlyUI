@@ -5,6 +5,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Purchases from 'react-native-purchases';
 import './localization/i18n';
 import RootNavigator from './navigation/RootNavigator';
+import WidgetPromoHost from './components/widgetPromo/WidgetPromoHost';
 import { SubscriptionProvider } from './context/SubscriptionContext';
 import { API_KEY } from './constants/revenuecat';
 import { getUserId } from './services/commonAPIs';
@@ -15,6 +16,12 @@ import {
   setupNotificationListeners,
 } from './services/notificationService';
 import { Settings } from 'react-native-fbsdk-next';
+import { notifyWidgetRouteChange, startWidgetSync } from './services/widgets/widgetSync';
+import { notifyDeepLinkRouteChange, startDeepLinks } from './services/deepLinks';
+import { notifyReviewRouteChange, registerReviewDevMenu } from './services/review/reviewPrompt';
+import { startReviewMoments } from './services/review/reviewMoments';
+import WeeklyReportHost from './components/stats/WeeklyReportHost';
+import { openInitialNotificationLink } from './services/stats/weeklyReport';
 
 // Create Navigation Reference
 export const navigationRef = createNavigationContainerRef();
@@ -42,7 +49,9 @@ const App = (): React.JSX.Element => {
         await syncFCMTokenWithBackend();
       }
     } catch (error) {
-      console.error('Failed to sync user session and token:', error);
+      if (__DEV__) {
+        console.error('Failed to sync user session and token:', error);
+      }
     }
   };
 
@@ -58,6 +67,12 @@ const App = (): React.JSX.Element => {
 
     if (previousRouteName !== currentRouteName) {
       routeNameRef.current = currentRouteName;
+      // Home/lock screen widgets: clear on sign-out, refresh after sign-in
+      notifyWidgetRouteChange(currentRouteName);
+      // Widget taps (habitly://...) open once Splash has finished
+      notifyDeepLinkRouteChange();
+      // Store rating popup after a habit save (rules in services/review/reviewPrompt.ts)
+      notifyReviewRouteChange(currentRouteName);
 
       // When transitioning into main app screens post-login/signup
       if (currentRouteName && currentRouteName !== 'Login' && currentRouteName !== 'SignUp') {
@@ -86,6 +101,12 @@ const App = (): React.JSX.Element => {
           Purchases.configure({ apiKey: API_KEY });
         }
 
+        // Keep home/lock screen widgets in sync (no-op until the native widget module is installed)
+        startWidgetSync();
+        registerReviewDevMenu();
+        // Store rating at the "all habits done today" moment (read-only API watcher)
+        startReviewMoments();
+
         // 2. Setup Push Notification System & Listeners
         const granted = await requestNotificationPermission();
         if (granted) {
@@ -98,7 +119,9 @@ const App = (): React.JSX.Element => {
 
         setIsReady(true);
       } catch (error) {
-        console.error('Initialization error:', error);
+        if (__DEV__) {
+          console.error('Initialization error:', error);
+        }
         setIsReady(true);
       }
     };
@@ -130,6 +153,11 @@ const App = (): React.JSX.Element => {
             if (navigationRef.isReady()) {
            const currentRoute = navigationRef.getCurrentRoute() as { name: string } | undefined;
             routeNameRef.current = currentRoute?.name;
+            notifyWidgetRouteChange(currentRoute?.name);
+            notifyReviewRouteChange(currentRoute?.name);
+            startDeepLinks(navigationRef);
+            // Weekly report notification tapped while the app was closed -> Stats
+            openInitialNotificationLink();
             }
           }}
           onStateChange={handleNavigationStateChange}
@@ -137,6 +165,10 @@ const App = (): React.JSX.Element => {
           <SafeAreaView style={styles.safeAreaContainer} edges={['top', 'left', 'right']}>
             {isReady && <RootNavigator />}
           </SafeAreaView>
+          {/* Day 2 widget promo sheet (over Today; Today's own files are unchanged) */}
+          {isReady && <WidgetPromoHost navigationRef={navigationRef} />}
+          {/* Weekly report setting (Pro), sent to the server at start and on Pro changes */}
+          {isReady && <WeeklyReportHost />}
         </NavigationContainer>
       </SubscriptionProvider>
     </SafeAreaProvider>

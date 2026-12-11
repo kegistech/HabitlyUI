@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">Dzisiejsze nawyki</string>
+    <string name="widget_description">Zobacz dzisiejsze postępy, nawyki i serię.</string>
+    <string name="widget_done_format">Ukończono %1$d/%2$d</string>
+    <string name="widget_today">Dzisiaj</string>
+    <string name="widget_up_next">Następne</string>
+    <string name="widget_this_week">Ten tydzień</string>
+    <string name="widget_all_done">Wszystkie nawyki na dziś ukończone</string>
+    <string name="widget_add_first">Dodaj swój pierwszy nawyk</string>
+    <string name="widget_pro_required">Wymaga Pro</string>
+    <string name="widget_tap_to_upgrade">Dotknij, aby ulepszyć</string>
+    <string name="widget_open_to_update">Otwórz HabitZest, aby odświeżyć</string>
+    <string name="widget_open_to_start">Otwórz HabitZest, aby zacząć</string>
+    <string name="widget_more_format">+%d więcej</string>
+    <string name="widget_status_done">Ukończone</string>
+    <string name="widget_status_partial">W toku</string>
+    <string name="widget_status_pending">Jeszcze nie ukończone</string>
+    <string name="widget_a11y_progress">Ukończono %1$d z %2$d nawyków</string>
+    <string name="widget_a11y_streak">Obecna seria: %d</string>
+    <string name="widget_lock_widget_name">Postęp nawyków</string>
+    <string name="widget_lock_widget_description">Dzisiejszy postęp i następny nawyk na ekranie blokady.</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">Wszystko zrobione</string>
+    <string name="widget_add_habit_short">Dodaj nawyk</string>
+    <string name="widget_open_app_short">Otwórz HabitZest</string>
+    <string name="widget_left_format">Zostało: %d</string>
+</resources>

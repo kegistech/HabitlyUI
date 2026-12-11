@@ -3,11 +3,14 @@ import {
   getToken,
   onTokenRefresh,
   onMessage,
+  onNotificationOpenedApp,
+  getInitialNotification,
   registerDeviceForRemoteMessages,
   isDeviceRegisteredForRemoteMessages,
 } from '@react-native-firebase/messaging';
-import notifee, { AndroidImportance, EventType } from '@notifee/react-native';
-import { Alert, Platform } from 'react-native';
+import notifee, { AndroidImportance } from '@notifee/react-native';
+import { handleNotifeeEvent, openNotificationLink, weeklyReportPushText } from './stats/weeklyReport';
+import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   check,
@@ -60,7 +63,9 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
       return true;
     }
   } catch (error) {
-    console.error('Failed to request notification permission:', error);
+    if (__DEV__) {
+      console.error('Failed to request notification permission:', error);
+    }
     return false;
   }
 };
@@ -141,13 +146,17 @@ export const syncFCMTokenWithBackend = async (fcmToken?: string): Promise<void> 
             error?.response?.data?.message ||
             error?.message ||
             'Network error occurred while syncing token.';
-          console.error('FCM Token Sync Error:', serverMsg);
+          if (__DEV__) {
+            console.error('FCM Token Sync Error:', serverMsg);
+          }
           reject(error);
         }
       );
     });
   } catch (error) {
-    console.error('Failed to sync FCM Token:', error);
+    if (__DEV__) {
+      console.error('Failed to sync FCM Token:', error);
+    }
   }
 };
 
@@ -166,10 +175,11 @@ export const setupNotificationListeners = () => {
   const unsubscribeForeground = onMessage(messagingInstance, async (remoteMessage) => {
     const { notification, data } = remoteMessage;
     const isPersonalized = data?.type === 'personalized';
+    const weekly = weeklyReportPushText(data);
 
     await notifee.displayNotification({
-      title: notification?.title || 'Habit Reminder',
-      body: notification?.body || '',
+      title: weekly?.title || notification?.title || 'Habit Reminder',
+      body: weekly?.body || notification?.body || '',
       android: {
         channelId: isPersonalized ? 'personalized_habits' : 'common_announcements',
         sound: isPersonalized ? 'notification_sound' : 'default',
@@ -184,15 +194,21 @@ export const setupNotificationListeners = () => {
   });
 
   // Handle Push Interactions (User clicks on notification banner)
-  const unsubscribePress = notifee.onForegroundEvent(({ type, detail }) => {
-    if (type === EventType.PRESS) {
-      console.log('User interacted with notification:', detail.notification);
-    }
+  // Only presses on notifications carrying a habitly:// link (the weekly report) navigate.
+  const unsubscribePress = notifee.onForegroundEvent(handleNotifeeEvent);
+
+  // Tap on a push the system showed (app in the background or closed): open its habitly:// link.
+  const unsubscribeOpened = onNotificationOpenedApp(messagingInstance, (remoteMessage) => {
+    openNotificationLink(remoteMessage);
   });
+  getInitialNotification(messagingInstance)
+    .then((remoteMessage) => openNotificationLink(remoteMessage ?? undefined))
+    .catch(() => {});
 
   return () => {
     unsubscribeToken();
     unsubscribeForeground();
+    unsubscribeOpened();
     unsubscribePress();
   };
 };

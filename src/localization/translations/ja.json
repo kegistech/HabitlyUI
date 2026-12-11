@@ -148,6 +148,9 @@
       "networkError": "ネットワークエラーが発生しました。"
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "今日に移動"
+  },
   "dashboard": {
       "addHabitA11y": "新しい習慣を追加",
       "card": {
@@ -306,7 +309,10 @@
     "error": "エラー",
     "success": "成功",
     "cancel": "キャンセル",
-    "goBack": "戻る"
+    "goBack": "戻る",
+    "previousMonth": "前の月",
+    "nextMonth": "次の月",
+    "remove": "削除"
   },
   "habitDetails": {
     "currentStreak": "現在の連続達成",
@@ -369,7 +375,11 @@
     },
     "legend": {
       "allComplete": "すべて完了",
-      "someComplete": "一部完了"
+      "someComplete": "一部完了",
+      "complete": "完了",
+      "partial": "一部",
+      "missed": "未達成",
+      "vacation": "休暇"
     },
     "quote": "最初の一歩が常に最も困難です。あなたなら絶対にできます！",
     "currentStreak": "現在の連続達成",
@@ -383,8 +393,221 @@
     "averagePerDaily": "1日あたりの平均",
     "errors": {
       "fetchFailedTitle": "エラー",
+      "invalidDate": "日付が正しくありません。",
+      "invalidRange": "期間が正しくありません。",
+      "rangeTooLong": "期間が長すぎます。",
+      "habitNotFound": "この習慣はもう存在しません。",
       "fetchFailedMessage": "習慣統計の読み込みに失敗しました。"
-    }
+    },
+    "allTime": "全期間",
+    "preview": "サンプルデータ",
+    "proOnly": "Pro限定",
+    "retry": "再試行",
+    "dailyAverage": "1日平均",
+    "prevPeriod": "前の期間",
+    "nextPeriod": "次の期間",
+    "periods": {
+      "week": "週",
+      "month": "月",
+      "year": "年",
+      "all": "すべて"
+    },
+    "states": {
+      "offline": "オフライン · {{time}}時点のデータ",
+      "loadFailed": "統計を読み込めませんでした",
+      "emptyTitle": "まだ統計がありません",
+      "emptyMessage": "「今日」で最初の習慣を完了すると、ここに進捗が表示されます。",
+      "emptyAction": "「今日」へ"
+    },
+    "streak": {
+      "newRecord": "新記録!この調子で",
+      "startToday": "今日の習慣を完了して連続記録を始めよう",
+      "toBeatRecord": "記録更新まであと{{days}}"
+    },
+    "chart": {
+      "title": "完了と予定",
+      "a11y": "予定の習慣{{scheduled}}件中{{completed}}件完了",
+      "completed": "完了",
+      "scheduled": "予定"
+    },
+    "motivation": {
+      "allDoneToday": "今日の習慣をすべて完了。お見事!",
+      "newRecord": "新記録:{{days}}連続!",
+      "nearRecord": "あと少し:新記録まで{{days}}。",
+      "milestone": "{{days}}連続!本物の習慣が育っています。",
+      "comeback": "おかえりなさい!今日から再スタート。",
+      "newUser": "どんな連続記録も1日から。今日始めましょう。",
+      "default": "最初の一歩が常に最も困難です。あなたなら絶対にできます！"
+    },
+    "daySheet": {
+      "close": "閉じる",
+      "error": "この日を読み込めませんでした。",
+      "empty": "この日に予定された習慣はありません。",
+      "done": "完了",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "バッジ",
+      "earned": "獲得済み",
+      "none": "まだバッジはありません。続けて最初のバッジを獲得しよう!",
+      "next": "次:{{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "すべてのバッジを獲得しました!",
+      "streak": "{{n}}日連続",
+      "perfectDays": "パーフェクトな日 {{n}}日",
+      "completions": "{{n}}回完了"
+    },
+    "sample": {
+      "water": "水を飲む",
+      "read": "読書",
+      "meditate": "瞑想",
+      "walk": "散歩"
+    },
+    "insights": {
+      "title": "インサイト",
+      "error": "インサイトを読み込めませんでした。",
+      "strength": {
+        "title": "習慣の強さ",
+        "overall": "全体の強さ",
+        "subtitle": "予定日に完了するたびに上がり、休むとゆっくり下がります。",
+        "empty": "習慣を追加すると強さが表示されます。",
+        "up": "上昇中",
+        "down": "下降中",
+        "flat": "安定"
+      },
+      "trend": {
+        "title": "トレンド",
+        "current": "この期間",
+        "previous": "前の期間",
+        "noPrevious": "比較できる履歴がまだ足りません。",
+        "points": "ポイント",
+        "vs": {
+          "week": "先週比",
+          "month": "先月比",
+          "year": "昨年比"
+        }
+      },
+      "weekday": {
+        "title": "得意な曜日と苦手な曜日",
+        "best": "得意:{{day}}",
+        "worst": "苦手:{{day}}",
+        "notEnough": "データがまだ足りません。"
+      },
+      "time": {
+        "title": "使った時間",
+        "total": "合計",
+        "average": "活動日あたり",
+        "bestDay": "ベストの日({{day}})",
+        "bestDayNone": "ベストの日",
+        "hoursMinutes": "{{h}}時間{{m}}分",
+        "minutes": "{{m}}分"
+      },
+      "smart": {
+        "title": "スマートインサイト",
+        "locked": "7日間記録するとインサイトが解放されます",
+        "progress": "{{target}}日中{{value}}日",
+        "none": "今は新しいインサイトはありません。記録を続けよう!",
+        "strongest": "{{habit}}が一番強い習慣です({{n}}/100)。",
+        "slipping": "{{habit}}は今週{{n}}ポイント下がりました。今日の小さな一歩が効きます。",
+        "weakWeekday": "{{day}}が一番苦手な曜日です。軽めの習慣を予定してみましょう。",
+        "improving": "完了率が前の期間より{{n}}ポイント上がりました。",
+        "improvingHabit": "{{habit}}は今週{{n}}ポイント上がりました。いいね!"
+      },
+      "correlations": {
+        "title": "一緒に続く習慣",
+        "item": "{{a}}をした日は{{b}}をする確率が高めです",
+        "detail": "{{b}}:あり {{withA}}%、なし {{withoutA}}%",
+        "none": "まだパターンはありません。数週間記録すると表示されます。",
+        "note": "傾向であり、因果関係ではありません。"
+      },
+      "locked": {
+        "title": "Proでインサイトを解放",
+        "message": "習慣の強さ、トレンド、得意な曜日、スマートなヒントを確認できます。",
+        "cta": "Proを解放",
+        "headline": "インサイトを解放しよう",
+        "personal": "達成した習慣：{{n}}。一番調子のいい曜日をチェックしましょう。",
+        "benefit1": "一番調子のいい曜日がわかる",
+        "benefit2": "習慣の定着度を追跡",
+        "benefit3": "週間レポートをシェア",
+        "ctaPro": "Proで解放",
+        "ctaA11y": "Proで解放。購読画面が開きます。",
+        "sample": "サンプル表示",
+        "sampleA11y": "サンプル表示。これらのカードはあなたのデータではなく、サンプルデータです。"
+      },
+      "tools": {
+        "title": "その他の統計",
+        "heatmap": "年間ヒートマップ",
+        "heatmapHint": "1年をひと目で",
+        "report": "レポートカード",
+        "reportHint": "週間・月間の結果をシェア",
+        "export": "データを書き出す",
+        "exportHint": "履歴をCSVファイルでダウンロード"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "現在の連続記録",
+      "longestStreak": "最長連続記録",
+      "completionRate": "完了率(90日)",
+      "totalCount": "完了回数(90日)",
+      "totalMinutes": "分(90日)",
+      "last90": "過去90日",
+      "error": "この習慣の統計を読み込めませんでした。"
+    },
+    "heatmap": {
+      "title": "年間ヒートマップ",
+      "perfectDays": "パーフェクトな日:{{days}}",
+      "tooltip": "{{scheduled}}件中{{completed}}件完了",
+      "nothing": "予定なし",
+      "tapHint": "日付をタップすると詳細を表示",
+      "less": "少",
+      "more": "多",
+      "error": "この年を読み込めませんでした。"
+    },
+    "report": {
+      "screenTitle": "レポートカード",
+      "title": {
+        "week": "週間レポート",
+        "month": "月間レポート"
+      },
+      "toggle": {
+        "week": "週間",
+        "month": "月間"
+      },
+      "completed": "完了",
+      "perfectDays": "パーフェクトな日",
+      "streak": "連続日数",
+      "proTitle": "Proインサイト",
+      "bestDay": "ベストの曜日",
+      "topHabit": "トップの習慣",
+      "share": "画像をシェア",
+      "shareTitle": "私のHabitZestレポート",
+      "proLocked": "Proなら習慣の強さ、ベストの曜日、トップの習慣、トレンドもレポートに追加できます。",
+      "error": "レポートを読み込めませんでした。",
+      "a11y": "完了率{{rate}}%、完了{{completed}}件、パーフェクトな日{{perfect}}日、{{streak}}日連続"
+    },
+    "export": {
+      "title": "データを書き出す",
+      "range": "期間",
+      "presets": {
+        "7": "7日",
+        "30": "30日",
+        "90": "90日",
+        "year": "今年",
+        "custom": "カスタム"
+      },
+      "start": "開始",
+      "end": "終了",
+      "invalid": "開始日は終了日より前にしてください。",
+      "tooLong": "最大{{max}}日まで選べます。",
+      "formatTitle": "CSVファイル",
+      "formatHint": "習慣ごと・1日ごとに1行:date, habit, scheduled, status。Excel、Numbers、Googleスプレッドシートで開けます。",
+      "button": "CSVを書き出す",
+      "preparing": "準備中…",
+      "empty": "この期間に習慣はありません。",
+      "error": "書き出しに失敗しました。もう一度お試しください。",
+      "shareTitle": "HabitZestデータ書き出し"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "復元",
@@ -711,6 +934,14 @@
     "alerts": {
       "errorTitle": "エラー",
       "genericUpdateError": "通知設定の更新に失敗しました。"
+    },
+    "weeklyReport": {
+      "title": "週間レポート",
+      "description": "毎週日曜の夜:1週間を数字で振り返り。",
+      "pro": "PRO",
+      "pushTitle": "今週の習慣まとめ",
+      "pushBody": "今週の結果と、次に意識したいことをチェックしよう。",
+      "pushBodyStats": "{{scheduled}}件中{{completed}}件の習慣を達成しました（{{rate}}%）。1週間を振り返りましょう。"
     }
   },
   "settings": {
@@ -724,7 +955,7 @@
     "privacyPolicy": "プライバシーポリシー",
     "rateUs": "アプリを評価",
     "shareApp": "アプリを共有",
-    "shareMessage": "Habitlyをチェック！毎日の習慣を記録して目標達成をサポートするアプリです。\n\n📱 Android版をダウンロード: {{playStoreUrl}}\n🍏 iOS版をダウンロード: {{appStoreUrl}}",
+    "shareMessage": "HabitZestをチェック！毎日の習慣を記録して目標達成をサポートするアプリです。\n\n📱 Android版をダウンロード: {{playStoreUrl}}\n🍏 iOS版をダウンロード: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "設定の更新に失敗しました。もう一度お試しください。",
       "unexpectedNetwork": "予期せぬネットワークエラーが発生しました。",
@@ -733,5 +964,53 @@
       "whatsapp": "WhatsAppがこのデバイスにインストールされていないか、利用できません。",
       "genericLink": "リンクを開く際に予期せぬエラーが発生しました。"
     }
+  },
+  "widgets": {
+    "settingsRow": "ウィジェットを追加",
+    "settingsRowSubtitle": "今日の習慣をホーム画面で確認",
+    "title": "ウィジェット",
+    "lockedTitle": "Proが必要です",
+    "lockedSubtitle": "ウィジェットはHabitZest Proの機能です。",
+    "benefitProgress": "今日の進捗がひと目でわかる",
+    "benefitStreak": "毎日の連続記録を守る",
+    "benefitLockScreen": "対応デバイスではロック画面からも確認",
+    "upgrade": "Proにアップグレード",
+    "notNow": "今はしない",
+    "unlocked": "ウィジェットのロックが解除されました。ウィジェットを更新しています。",
+    "proTitle": "HabitZestウィジェットを追加",
+    "proSubtitle": "今日の習慣をいつでもひと目で。",
+    "chooseSize": "サイズを選択",
+    "sizeSmall": "小",
+    "sizeMedium": "中",
+    "sizeLarge": "大",
+    "addToHome": "ホーム画面に追加",
+    "pinRequested": "ダイアログで確認するとウィジェットが配置されます。",
+    "pinFailed": "ウィジェットを自動で追加できませんでした。下の手順に従ってください。",
+    "manualTitle": "ホーム画面から追加",
+    "android1": "ホーム画面の空いている場所を長押しします。",
+    "android2": "「ウィジェット」をタップします。",
+    "android3": "HabitZestを探し、ウィジェットを長押しします。",
+    "android4": "ホーム画面にドラッグして指を離します。",
+    "androidLockNote": "ロック画面のウィジェットは一部のデバイスでのみ使用できます。",
+    "iosHomeTitle": "ホーム画面",
+    "iosHome1": "ホーム画面の空いている場所をアプリが揺れるまで長押しします。",
+    "iosHome2": "「編集」→「ウィジェットを追加」(または隅の+)をタップします。",
+    "iosHome3": "HabitZestを検索してサイズを選び、「ウィジェットを追加」をタップします。",
+    "iosLockTitle": "ロック画面",
+    "iosLock1": "iPhoneをロックし、ロック画面を長押しします。",
+    "iosLock2": "「カスタマイズ」→「ロック画面」をタップします。",
+    "iosLock3": "時計の下の領域をタップしてHabitZestを選び、「完了」をタップします。",
+    "iosLockOld": "ロック画面のウィジェットにはiOS 16以降が必要です。",
+    "previewLabel": "ウィジェットのプレビュー",
+    "previewToday": "今日",
+    "previewDone": "{{done}}/{{total}} 完了",
+    "previewUpNext": "次の習慣",
+    "previewHabit1": "水を飲む",
+    "previewHabit2": "10ページ読む",
+    "previewHabit3": "瞑想する",
+    "promoTitle": "HabitZestをホーム画面に追加",
+    "promoText": "今日の習慣がひと目でわかり、連続記録を続けられます。",
+    "promoAdd": "ウィジェットを追加",
+    "promoLater": "あとで"
   }
 }

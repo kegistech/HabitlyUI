@@ -1,607 +1,421 @@
-// src/screens/Stats/YourStatsScreen.tsx
-import React, { useState, useEffect, useCallback } from 'react';
-import {
-  StyleSheet,
-  Text,
-  View,
-  TouchableOpacity,
-  ScrollView,
-  Platform,
-  ActivityIndicator,
-  Alert,
-} from 'react-native';
+// src/screens/Stats/index.tsx — Stats tab (redesign; data from services/stats/statsRepository.ts)
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Trophy,
-  Calendar,
-  Check,
-  TrendingUp,
-  BarChart2,
-  Star,
-} from 'lucide-react-native';
+import { BarChart3 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import AppLayout from '../AppLayout';
 import { RootStackParamList } from '../../navigation/navigation';
-import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
-import { getApi } from '../../services/commonAPIs';
-import { habitStatsAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { EmptyState } from '../../components/common';
+import PeriodTabs from '../../components/stats/PeriodTabs';
+import PeriodSwitcher from '../../components/stats/PeriodSwitcher';
+import StreakCard from '../../components/stats/StreakCard';
+import MetricsGrid from '../../components/stats/MetricsGrid';
+import CompletionChart from '../../components/stats/CompletionChart';
+import MotivationCard from '../../components/stats/MotivationCard';
+import StatsCalendar from '../../components/stats/StatsCalendar';
+import DaySheet from '../../components/stats/DaySheet';
+import BadgesRow from '../../components/stats/BadgesRow';
+import StatsSkeleton from '../../components/stats/StatsSkeleton';
+import StatsTools, { StatsTool } from '../../components/stats/StatsTools';
+import InsightsSection from '../../components/stats/insights/InsightsSection';
+import { OfflineBanner } from '../../components/stats/StatsScreenFrame';
+import { formatPeriodTitle } from '../../components/stats/statsFormat';
+import { useStatsAccess } from '../../hooks/useStatsAccess';
+import { openStatsPaywall } from '../../services/stats/statsPaywall';
+import { useStatsFirstDay } from '../../hooks/useStatsFirstDay';
+import { clearStatsMemoryCache } from '../../services/stats/statsCache';
+import { statsErrorText } from '../../services/stats/statsErrors';
+import {
+  getBadges,
+  getDayHabits,
+  getInsights,
+  getLifetime,
+  getMonth,
+  getMotivation,
+  getPeriodStats,
+  getStreak,
+  getVacationDays,
+} from '../../services/stats/statsRepository';
+import { trackUserActivity } from '../../services/trackingService';
+import { palette, spacing } from '../../styles/designTokens';
+import { scaleHeight, scaleWidth } from '../../styles/responsive';
+import type {
+  BadgesState,
+  DayHabit,
+  DayKey,
+  DayStat,
+  HabitRef,
+  Insights,
+  LifetimeTotals,
+  Motivation,
+  Period,
+  PeriodStats,
+  StreakInfo,
+} from '../../services/stats/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Stats'>;
 
-export interface CalendarDayStat {
-  date: string;
-  dayNumber: number;
-  completionStatus: number; // 0: None, 1: Partial/Some, 2: All complete
-  totalScheduledHabits: number;
-  completedHabitsCount: number;
-}
+/** Week and Month are free; Year and All are Pro. */
+const PRO_PERIODS: Period[] = ['year', 'all'];
 
-export interface HabitStatsData {
-  month: number;
-  year: number;
-  calendarDays: CalendarDayStat[];
-  currentStreak: number;
-  longestStreak: number;
-  totalPerfectDays: number;
-  totalTimesCompleted: number;
-  habitCompletionRate: number;
-  averagePerDaily: number;
-}
+const earliest = (a: number | null, b: number | null) => (a === null ? b : b === null ? a : Math.min(a, b));
 
-interface ApiResponse<T> {
-  succeeded: boolean;
-  status: number;
-  message?: string;
-  data: T;
+interface Overview {
+  streak: StreakInfo;
+  totals: LifetimeTotals;
+  lookup: Map<DayKey, DayStat>;
+  motivation: Motivation;
+  badges: BadgesState;
 }
 
 const StatsScreen: React.FC<Props> = ({ navigation }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = i18n.language || 'en';
+  const { isPro, loading: accessLoading } = useStatsAccess();
+  const firstDay = useStatsFirstDay();
 
-  const daysOfWeek = [
-    t('stats.daysOfWeek.sun'),
-    t('stats.daysOfWeek.mon'),
-    t('stats.daysOfWeek.tue'),
-    t('stats.daysOfWeek.wed'),
-    t('stats.daysOfWeek.thu'),
-    t('stats.daysOfWeek.fri'),
-    t('stats.daysOfWeek.sat'),
-  ];
+  const [period, setPeriod] = useState<Period>('month');
+  const [offset, setOffset] = useState(0);
 
-  const monthNames = t('stats.months', { returnObjects: true }) as string[];
+  const [overview, setOverview] = useState<Overview | null>(null);
+  const [stats, setStats] = useState<PeriodStats | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [errorCause, setErrorCause] = useState<unknown>(null);
+  const [offline, setOffline] = useState<{ overview: number | null; stats: number | null }>({ overview: null, stats: null });
+  const [refreshing, setRefreshing] = useState(false);
 
-  // Default to current Month and Year
-  const today = new Date();
-  const [selectedMonth, setSelectedMonth] = useState<number>(today.getMonth() + 1); // 1-12
-  const [selectedYear, setSelectedYear] = useState<number>(today.getFullYear());
+  // Calendar (its own month, like the old screen)
+  const now = new Date();
+  const [calMonth, setCalMonth] = useState({ year: now.getFullYear(), month: now.getMonth() + 1 });
+  const [calLookup, setCalLookup] = useState<Map<DayKey, DayStat>>(new Map());
+  const [calLoading, setCalLoading] = useState(false);
+  const [vacation, setVacation] = useState<Set<DayKey>>(new Set());
 
-  const [statsData, setStatsData] = useState<HabitStatsData | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(false);
-const [modalConfig, setModalConfig] = useState<{
-  visible: boolean;
-  type: ModalType;
-  title: string;
-  message: string;
-  onConfirm?: () => void;
-}>({
-  visible: false,
-  type: 'success',
-  title: '',
-  message: '',
-});
+  // Day sheet
+  const [sheetDate, setSheetDate] = useState<DayKey | null>(null);
+  const [sheetHabits, setSheetHabits] = useState<DayHabit[] | null>(null);
+  const [sheetLoading, setSheetLoading] = useState(false);
+  const [sheetError, setSheetError] = useState(false);
 
-// Helper function to easily trigger the modal from anywhere in the component
-const showAppModal = (
-  type: ModalType,
-  title: string,
-  message: string,
-  onConfirm?: () => void
-) => {
-  setModalConfig({
-    visible: true,
-    type,
-    title,
-    message,
-    onConfirm,
-  });
-};
+  // Insights (Pro)
+  const [insights, setInsights] = useState<Insights | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState(false);
+  const [insightsError, setInsightsError] = useState(false);
 
-  // Fetch Stats API
-  const fetchStats = useCallback(
-    async (month: number, year: number) => {
-      setIsLoading(true);
-      const endpoint = `${habitStatsAPI}?month=${month}&year=${year}`;
+  /** Ignores answers from an older request when the period changed meanwhile. */
+  const statsReq = useRef(0);
 
-      await getApi(
-        endpoint,
-        (res: ApiResponse<HabitStatsData>) => {
-          setIsLoading(false);
-          if (res?.succeeded && res.data) {
-            setStatsData(res.data);
-          } else {
-            setStatsData(null);
-          }
-        },
-        (err: any) => {
-          setIsLoading(false);
-          setStatsData(null);
-        showAppModal(
-  'error',
-  t('stats.errors.fetchFailedTitle'),
-            err?.message || t('stats.errors.fetchFailedMessage')
-);
-        }
-      );
-    },
-    [t]
-  );
+  // effective period: a locked tab never stays selected
+  const activePeriod: Period = !isPro && PRO_PERIODS.includes(period) ? 'month' : period;
 
   useEffect(() => {
-    fetchStats(selectedMonth, selectedYear);
-  }, [selectedMonth, selectedYear, fetchStats]);
+    trackUserActivity('Stats');
+  }, []);
 
-  // Handle Month Navigation
-  const handlePrevMonth = () => {
-    if (selectedMonth === 1) {
-      setSelectedMonth(12);
-      setSelectedYear((prev) => prev - 1);
-    } else {
-      setSelectedMonth((prev) => prev - 1);
+  const loadOverview = useCallback(async () => {
+    try {
+      const [streak, life] = await Promise.all([getStreak(), getLifetime(firstDay)]);
+      const { totals, lookup } = life.data;
+      setOverview({
+        streak: streak.data,
+        totals,
+        lookup,
+        motivation: getMotivation(lookup, streak.data, totals.daysTracked),
+        badges: getBadges(streak.data.longest, totals),
+      });
+      setOffline(o => ({ ...o, overview: earliest(streak.offlineSince, life.offlineSince) }));
+      return true;
+    } catch (e) {
+      if (__DEV__) {
+        console.warn('[Stats] overview failed', e);
+      }
+      setErrorCause(e);
+      return false;
+    }
+  }, [firstDay]);
+
+  const loadStats = useCallback(async () => {
+    const req = ++statsReq.current;
+    setStatsLoading(true);
+    try {
+      const res = await getPeriodStats(activePeriod, offset, firstDay);
+      if (req !== statsReq.current) {
+        return true;
+      }
+      setStats(res.data);
+      setOffline(o => ({ ...o, stats: res.offlineSince }));
+      return true;
+    } catch (e) {
+      if (__DEV__) {
+        console.warn('[Stats] period stats failed', e);
+      }
+      setErrorCause(e);
+      return false;
+    } finally {
+      if (req === statsReq.current) {
+        setStatsLoading(false);
+      }
+    }
+  }, [activePeriod, offset, firstDay]);
+
+  const loadCalendar = useCallback(async () => {
+    setCalLoading(true);
+    try {
+      const res = await getMonth(calMonth.year, calMonth.month);
+      setCalLookup(new Map(res.data.days.map(d => [d.date, d])));
+      // same cached response as getMonth
+      setVacation((await getVacationDays(calMonth.year, calMonth.month)).days);
+    } catch (e) {
+      if (__DEV__) {
+        console.warn('[Stats] calendar month failed', e);
+      }
+      setCalLookup(new Map());
+      setVacation(new Set());
+    } finally {
+      setCalLoading(false);
+    }
+  }, [calMonth]);
+
+  const loadInsights = useCallback(async () => {
+    if (!isPro || !stats) {
+      return;
+    }
+    setInsightsLoading(true);
+    setInsightsError(false);
+    try {
+      const res = await getInsights(stats, firstDay, overview?.totals.daysTracked ?? 0);
+      setInsights(res.data);
+    } catch (e) {
+      if (__DEV__) {
+        console.warn('[Stats] insights failed', e);
+      }
+      setInsightsError(true);
+    } finally {
+      setInsightsLoading(false);
+    }
+  }, [isPro, stats, firstDay, overview?.totals.daysTracked]);
+
+  // first load + reload when the period changes
+  useEffect(() => {
+    if (accessLoading) {
+      return;
+    }
+    let active = true;
+    (async () => {
+      const [a, b] = await Promise.all([overview ? Promise.resolve(true) : loadOverview(), loadStats()]);
+      if (active) {
+        setError(!a || !b);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+    // overview is loaded once here; refresh/retry reload it explicitly
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [accessLoading, loadStats]);
+
+  useEffect(() => {
+    loadCalendar();
+  }, [loadCalendar]);
+
+  useEffect(() => {
+    setInsights(null);
+    loadInsights();
+  }, [loadInsights]);
+
+  // Coming back to the tab (e.g. after ticking habits on Today): refresh quietly from the cache rules.
+  useEffect(() => {
+    const unsub = navigation.addListener('focus', () => {
+      if (overview) {
+        loadOverview();
+        loadStats();
+        loadCalendar();
+      }
+    });
+    return unsub;
+  }, [navigation, overview, loadOverview, loadStats, loadCalendar]);
+
+  const reloadAll = async () => {
+    clearStatsMemoryCache();
+    const [a, b] = await Promise.all([loadOverview(), loadStats(), loadCalendar()]);
+    setError(!a || !b);
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await reloadAll();
+    setRefreshing(false);
+  };
+
+  const onRetry = () => {
+    trackUserActivity('Stats_Retry');
+    setError(false);
+    reloadAll();
+  };
+
+  const goPaywall = () => openStatsPaywall(() => navigation.navigate('Subscription'));
+
+  const onPeriodChange = (p: Period) => {
+    if (!isPro && PRO_PERIODS.includes(p)) {
+      trackUserActivity(`Stats_ProLocked_${p}`);
+      goPaywall();
+      return;
+    }
+    if (p === period) {
+      return;
+    }
+    trackUserActivity(`Stats_Period_${p}`);
+    setPeriod(p);
+    setOffset(0);
+  };
+
+  const openDay = async (date: DayKey) => {
+    trackUserActivity('Stats_DayOpened');
+    setSheetDate(date);
+    setSheetHabits(null);
+    setSheetError(false);
+    setSheetLoading(true);
+    try {
+      const res = await getDayHabits(date);
+      setSheetHabits(res.data);
+    } catch {
+      setSheetError(true);
+    } finally {
+      setSheetLoading(false);
     }
   };
 
-  const handleNextMonth = () => {
-    if (selectedMonth === 12) {
-      setSelectedMonth(1);
-      setSelectedYear((prev) => prev + 1);
-    } else {
-      setSelectedMonth((prev) => prev + 1);
+  const openTool = (tool: StatsTool) => {
+    if (tool === 'heatmap' || tool === 'export') {
+      if (!isPro) {
+        trackUserActivity(`Stats_ProLocked_${tool}`);
+        goPaywall();
+        return;
+      }
+      navigation.navigate(tool === 'heatmap' ? 'YearHeatmap' : 'ExportData');
+      return;
     }
+    navigation.navigate('ReportCard');
   };
 
-  // Render Dynamic Calendar Grid with API Completion Status
-  const renderCalendarDays = () => {
-    if (!statsData || !statsData.calendarDays) return null;
+  const openHabit = (habit: HabitRef) => navigation.navigate('StatsHabitDetail', { habit });
 
-    const days = [];
-
-    // Determine start day index for offset (0: Sun, 1: Mon, ..., 6: Sat)
-    const firstDayOfMonth = new Date(selectedYear, selectedMonth - 1, 1).getDay();
-
-    // Render leading empty padding cells
-    for (let i = 0; i < firstDayOfMonth; i++) {
-      days.push(<View key={`pad-${i}`} style={styles.calendarDayCell} />);
-    }
-
-    // Render API calendar day cells
-    statsData.calendarDays.forEach((item) => {
-      const isAllComplete = item.completionStatus === 2;
-      const isSomeComplete = item.completionStatus === 1;
-
-      days.push(
-        <View key={`day-${item.dayNumber}`} style={styles.calendarDayCell}>
-          <View
-            style={[
-              styles.dayCircle,
-              isAllComplete && styles.allCompleteCircle,
-              isSomeComplete && styles.someCompleteRing,
-            ]}
-          >
-            <Text
-              style={[
-                styles.calendarDayText,
-                isAllComplete && styles.allCompleteDayText,
-              ]}
-            >
-              {item.dayNumber}
-            </Text>
-          </View>
-        </View>
-      );
+  const shiftCalendar = (delta: number) =>
+    setCalMonth(({ year, month }) => {
+      const m = month - 1 + delta;
+      return { year: year + Math.floor(m / 12), month: ((m % 12) + 12) % 12 + 1 };
     });
 
-    return days;
-  };
+  const offlineSince = earliest(offline.overview, offline.stats);
+  const isNewUser = overview !== null && overview.totals.daysTracked === 0 && stats !== null && stats.isEmpty;
+
+  let content: React.ReactNode;
+  if (accessLoading || (!error && (!overview || !stats))) {
+    content = <StatsSkeleton />;
+  } else if (error && (!overview || !stats)) {
+    content = (
+      <EmptyState
+        tone="error"
+        title={t('stats.states.loadFailed')}
+        message={statsErrorText(errorCause, t('stats.errors.fetchFailedMessage'))}
+        actionLabel={t('stats.retry')}
+        onAction={onRetry}
+        style={styles.state}
+      />
+    );
+  } else if (overview && stats && isNewUser) {
+    content = (
+      <>
+        <MotivationCard motivation={overview.motivation} />
+        <EmptyState
+          icon={BarChart3}
+          title={t('stats.states.emptyTitle')}
+          message={t('stats.states.emptyMessage')}
+          actionLabel={t('stats.states.emptyAction')}
+          onAction={() => navigation.navigate('Dashboard')}
+          style={styles.state}
+        />
+        <BadgesRow badges={overview.badges} />
+      </>
+    );
+  } else if (overview && stats) {
+    content = (
+      <>
+        <PeriodTabs value={activePeriod} onChange={onPeriodChange} locked={isPro ? [] : PRO_PERIODS} />
+        {activePeriod !== 'all' ? (
+          <PeriodSwitcher
+            title={formatPeriodTitle(stats.range, locale, t('stats.allTime'))}
+            onPrev={() => setOffset(o => o - 1)}
+            onNext={() => setOffset(o => Math.min(0, o + 1))}
+            canGoNext={offset < 0}
+          />
+        ) : null}
+        <StreakCard streak={overview.streak} />
+        <View style={statsLoading ? styles.dim : undefined}>
+          <MetricsGrid metrics={stats.metrics} />
+          <CompletionChart bars={stats.chart} period={activePeriod} />
+        </View>
+        <MotivationCard motivation={overview.motivation} />
+        <StatsCalendar
+          year={calMonth.year}
+          month={calMonth.month}
+          lookup={calLookup}
+          vacation={vacation}
+          loading={calLoading}
+          onPrev={() => shiftCalendar(-1)}
+          onNext={() => shiftCalendar(1)}
+          onDayPress={openDay}
+        />
+        <BadgesRow badges={overview.badges} />
+        <InsightsSection
+          isPro={isPro}
+          period={activePeriod}
+          insights={insights}
+          loading={insightsLoading}
+          error={insightsError}
+          onRetry={loadInsights}
+          onUnlock={goPaywall}
+          onHabitPress={openHabit}
+          completions={overview?.totals.completions ?? null}
+        />
+        <StatsTools isPro={isPro} onOpen={openTool} />
+      </>
+    );
+  }
 
   return (
-    <AppLayout navigation={navigation} currentRoute="Stats" title={t('stats.title')}>
-    <AppModal
-        visible={modalConfig.visible}
-        type={modalConfig.type}
-        title={modalConfig.title}
-        message={modalConfig.message}
-        onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
-        onConfirm={modalConfig.onConfirm}
-      />
+    <AppLayout navigation={navigation} currentRoute="Stats" title={t('stats.title')} hideProButton>
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={palette.brandStart} colors={[palette.brandStart]} />}
       >
-        {/* 1. Monthly Calendar Card */}
-        <View style={styles.card}>
-          {/* Month Navigation Header */}
-          <View style={styles.monthHeader}>
-            <TouchableOpacity activeOpacity={0.7} onPress={handlePrevMonth}>
-              <ChevronLeft size={moderateScale(22)} color="#FFFFFF" />
-            </TouchableOpacity>
-
-            <Text style={styles.monthTitle}>
-              {`${monthNames[selectedMonth - 1]} ${selectedYear}`}
-            </Text>
-
-            <TouchableOpacity activeOpacity={0.7} onPress={handleNextMonth}>
-              <ChevronRight size={moderateScale(22)} color="#FFFFFF" />
-            </TouchableOpacity>
-          </View>
-
-          {/* Days of Week Header */}
-          <View style={styles.weekHeader}>
-            {daysOfWeek.map((day, idx) => (
-              <Text key={idx} style={styles.weekDayText}>
-                {day}
-              </Text>
-            ))}
-          </View>
-
-          {/* Dynamic Calendar Grid */}
-          {isLoading ? (
-            <View style={styles.loaderContainer}>
-              <ActivityIndicator size="small" color="#29B6F6" />
-            </View>
-          ) : (
-            <View style={styles.calendarGrid}>{renderCalendarDays()}</View>
-          )}
-
-          {/* Legend */}
-          <View style={styles.legendContainer}>
-            <View style={styles.legendItem}>
-              <View style={[styles.legendDot, { backgroundColor: '#00E676' }]} />
-              <Text style={styles.legendText}>{t('stats.legend.allComplete')}</Text>
-            </View>
-
-            <View style={styles.legendItem}>
-              <View style={[styles.legendRing, { borderColor: '#00E676' }]} />
-              <Text style={styles.legendText}>{t('stats.legend.someComplete')}</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* 2. Motivational Speech Banner */}
-        <View style={styles.quoteCard}>
-          <Text style={styles.quoteText}>{t('stats.quote')}</Text>
-        </View>
-
-        {/* 3. Streak Banner Card */}
-        <View style={styles.streakCard}>
-          {/* Left Text Content */}
-          <View style={styles.streakTextContainer}>
-            <Text style={styles.streakValue}>
-              {t('stats.days', { count: statsData?.currentStreak ?? 0 })}
-            </Text>
-            <Text style={styles.streakLabel}>{t('stats.currentStreak')}</Text>
-
-            <View style={styles.longestStreakRow}>
-              <Trophy
-                size={moderateScale(18)}
-                color="#FFC107"
-                style={{ marginRight: scaleWidth(6) }}
-              />
-              <Text style={styles.longestStreakValue}>
-                {t('stats.days', { count: statsData?.longestStreak ?? 0 })}
-              </Text>
-            </View>
-            <Text style={styles.longestStreakLabel}>{t('stats.longestStreak')}</Text>
-          </View>
-
-          {/* Right Graphic / Medal Art */}
-          <View style={styles.streakGraphicContainer}>
-            <View style={styles.greenBushBackground} />
-            <View style={styles.medalCircle}>
-              <Star size={moderateScale(38)} color="#FFFFFF" fill="#FFFFFF" />
-            </View>
-          </View>
-        </View>
-
-        {/* 4. 2x2 Stats Grid */}
-        <View style={styles.statsGrid}>
-          {/* Row 1 */}
-          <View style={styles.gridRow}>
-            {/* Total Perfect Days */}
-            <View style={[styles.card, styles.gridCard]}>
-              <Calendar size={moderateScale(22)} color="#AB47BC" />
-              <Text style={styles.gridStatValue}>
-                {t('stats.days', { count: statsData?.totalPerfectDays ?? 0 })}
-              </Text>
-              <Text style={styles.gridStatLabel}>{t('stats.totalPerfectDays')}</Text>
-            </View>
-
-            {/* Total Times Completed */}
-            <View style={[styles.card, styles.gridCard]}>
-              <Check size={moderateScale(22)} color="#00E676" />
-              <Text style={styles.gridStatValue}>
-                {statsData ? statsData.totalTimesCompleted : 0}
-              </Text>
-              <Text style={styles.gridStatLabel}>
-                {t('stats.totalTimesCompleted')}
-              </Text>
-            </View>
-          </View>
-
-          {/* Row 2 */}
-          <View style={styles.gridRow}>
-            {/* Habit Completion Rate */}
-            <View style={[styles.card, styles.gridCard]}>
-              <TrendingUp size={moderateScale(22)} color="#FF7043" />
-              <Text style={styles.gridStatValue}>
-                {statsData ? `${statsData.habitCompletionRate}%` : '0%'}
-              </Text>
-              <Text style={styles.gridStatLabel}>
-                {t('stats.habitCompletionRate')}
-              </Text>
-            </View>
-
-            {/* Average Per Daily */}
-            <View style={[styles.card, styles.gridCard]}>
-              <BarChart2 size={moderateScale(22)} color="#FF5252" />
-              <Text style={styles.gridStatValue}>
-                {statsData ? statsData.averagePerDaily.toFixed(1) : '0.0'}
-              </Text>
-              <Text style={styles.gridStatLabel}>{t('stats.averagePerDaily')}</Text>
-            </View>
-          </View>
-        </View>
+        {offlineSince && overview ? <OfflineBanner since={offlineSince} /> : null}
+        {content}
       </ScrollView>
+      <DaySheet
+        date={sheetDate}
+        habits={sheetHabits}
+        loading={sheetLoading}
+        error={sheetError}
+        onRetry={() => sheetDate && openDay(sheetDate)}
+        onClose={() => setSheetDate(null)}
+      />
     </AppLayout>
   );
 };
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
-    paddingTop: scaleHeight(12),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.md),
     paddingBottom: scaleHeight(100),
   },
-
-  /* Card Base */
-  card: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(18),
-    padding: moderateScale(16),
-    marginBottom: scaleHeight(12),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.3,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 5,
-      },
-    }),
-  },
-
-  /* Calendar Card */
-  monthHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: scaleHeight(16),
-    paddingHorizontal: scaleWidth(4),
-  },
-  monthTitle: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  weekHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    marginBottom: scaleHeight(12),
-  },
-  weekDayText: {
-    fontSize: moderateScale(12),
-    fontWeight: '700',
-    color: '#8E93A6',
-    width: `${100 / 7}%`,
-    textAlign: 'center',
-  },
-  calendarGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    marginBottom: scaleHeight(8),
-  },
-  calendarDayCell: {
-    width: `${100 / 7}%`,
-    height: scaleWidth(36),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dayCircle: {
-    width: scaleWidth(28),
-    height: scaleWidth(28),
-    borderRadius: scaleWidth(14),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  allCompleteCircle: {
-    backgroundColor: '#00E676',
-  },
-  someCompleteRing: {
-    borderWidth: 2,
-    borderColor: '#00E676',
-  },
-  calendarDayText: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: '#E1E4ED',
-  },
-  allCompleteDayText: {
-    color: '#000000',
-    fontWeight: '800',
-  },
-  loaderContainer: {
-    paddingVertical: scaleHeight(30),
-    alignItems: 'center',
-  },
-  legendContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: scaleWidth(24),
-    marginTop: scaleHeight(8),
-    paddingTop: scaleHeight(12),
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  legendItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  legendDot: {
-    width: scaleWidth(10),
-    height: scaleWidth(10),
-    borderRadius: scaleWidth(5),
-    marginRight: scaleWidth(8),
-  },
-  legendRing: {
-    width: scaleWidth(10),
-    height: scaleWidth(10),
-    borderRadius: scaleWidth(5),
-    borderWidth: 2,
-    marginRight: scaleWidth(8),
-  },
-  legendText: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: '#A0A5B5',
-  },
-
-  /* Speech Quote Card */
-  quoteCard: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(16),
-    padding: moderateScale(16),
-    marginBottom: scaleHeight(12),
-  },
-  quoteText: {
-    fontSize: moderateScale(14),
-    fontWeight: '600',
-    color: '#D1D5E4',
-    lineHeight: moderateScale(20),
-  },
-
-  /* Streak Hero Banner */
-  streakCard: {
-    backgroundColor: '#2558D8',
-    borderRadius: moderateScale(22),
-    padding: moderateScale(20),
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: scaleHeight(12),
-    overflow: 'hidden',
-    minHeight: scaleHeight(160),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#2558D8',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.4,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
-  },
-  streakTextContainer: {
-    flex: 1,
-    zIndex: 2,
-  },
-  streakValue: {
-    fontSize: moderateScale(34),
-    fontWeight: '900',
-    color: '#FFFFFF',
-    marginBottom: scaleHeight(2),
-  },
-  streakLabel: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginBottom: scaleHeight(18),
-  },
-  longestStreakRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  longestStreakValue: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  longestStreakLabel: {
-    fontSize: moderateScale(12),
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.8)',
-    marginTop: scaleHeight(2),
-  },
-  streakGraphicContainer: {
-    width: scaleWidth(120),
-    height: scaleWidth(120),
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'relative',
-  },
-  greenBushBackground: {
-    position: 'absolute',
-    width: scaleWidth(90),
-    height: scaleWidth(90),
-    borderRadius: scaleWidth(45),
-    backgroundColor: '#00C853',
-    bottom: -10,
-    right: -10,
-  },
-  medalCircle: {
-    width: scaleWidth(76),
-    height: scaleWidth(76),
-    borderRadius: scaleWidth(38),
-    backgroundColor: '#FFB300',
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: '#FFD54F',
-    zIndex: 3,
-  },
-
-  /* 2x2 Stats Grid */
-  statsGrid: {
-    gap: scaleHeight(12),
-  },
-  gridRow: {
-    flexDirection: 'row',
-    gap: scaleWidth(12),
-  },
-  gridCard: {
-    flex: 1,
-    marginBottom: 0,
-    minHeight: scaleHeight(115),
-    justifyContent: 'space-between',
-  },
-  gridStatValue: {
-    fontSize: moderateScale(22),
-    fontWeight: '900',
-    color: '#FFFFFF',
-    marginTop: scaleHeight(8),
-  },
-  gridStatLabel: {
-    fontSize: moderateScale(12),
-    fontWeight: '600',
-    color: '#8E93A6',
-  },
+  state: { marginVertical: scaleHeight(spacing.xl) },
+  dim: { opacity: 0.6 },
 });
 
 export default StatsScreen;

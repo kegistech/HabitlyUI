@@ -148,6 +148,9 @@
       "networkError": "Une erreur réseau est survenue."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Aller à aujourd'hui"
+  },
   "dashboard": {
       "addHabitA11y": "Ajouter une nouvelle habitude",
       "card": {
@@ -306,7 +309,10 @@
     "error": "Erreur",
     "success": "Succès",
     "cancel": "Annuler",
-    "goBack": "Retour"
+    "goBack": "Retour",
+    "previousMonth": "Mois précédent",
+    "nextMonth": "Mois suivant",
+    "remove": "Supprimer"
   },
   "habitDetails": {
     "currentStreak": "Série actuelle",
@@ -369,7 +375,11 @@
     },
     "legend": {
       "allComplete": "Tout est complété",
-      "someComplete": "Partiellement complété"
+      "someComplete": "Partiellement complété",
+      "complete": "Terminé",
+      "partial": "Partiel",
+      "missed": "Manqué",
+      "vacation": "Vacances"
     },
     "quote": "Le premier pas est toujours le plus difficile. Vous allez y arriver !",
     "currentStreak": "Série actuelle",
@@ -383,8 +393,221 @@
     "averagePerDaily": "Moyenne quotidienne",
     "errors": {
       "fetchFailedTitle": "Erreur",
+      "invalidDate": "Cette date n'est pas valide.",
+      "invalidRange": "Cette période n'est pas valide.",
+      "rangeTooLong": "Cette période est trop longue.",
+      "habitNotFound": "Cette habitude n'existe plus.",
       "fetchFailedMessage": "Échec du chargement des statistiques d'habitudes."
-    }
+    },
+    "allTime": "Depuis le début",
+    "preview": "Données d'exemple",
+    "proOnly": "Pro uniquement",
+    "retry": "Réessayer",
+    "dailyAverage": "Moyenne quotidienne",
+    "prevPeriod": "Période précédente",
+    "nextPeriod": "Période suivante",
+    "periods": {
+      "week": "Semaine",
+      "month": "Mois",
+      "year": "Année",
+      "all": "Tout"
+    },
+    "states": {
+      "offline": "Hors ligne · données de {{time}}",
+      "loadFailed": "Impossible de charger vos statistiques",
+      "emptyTitle": "Pas encore de statistiques",
+      "emptyMessage": "Terminez votre première habitude dans Aujourd'hui et vos progrès apparaîtront ici.",
+      "emptyAction": "Aller à Aujourd'hui"
+    },
+    "streak": {
+      "newRecord": "Nouveau record ! Continuez",
+      "startToday": "Terminez les habitudes du jour pour lancer une série",
+      "toBeatRecord": "Encore {{days}} pour battre votre record"
+    },
+    "chart": {
+      "title": "Terminées vs prévues",
+      "a11y": "{{completed}} habitudes terminées sur {{scheduled}} prévues",
+      "completed": "Terminées",
+      "scheduled": "Prévues"
+    },
+    "motivation": {
+      "allDoneToday": "Toutes les habitudes faites aujourd'hui. Bravo !",
+      "newRecord": "Nouveau record : {{days}} d'affilée !",
+      "nearRecord": "Presque : encore {{days}} pour un nouveau record.",
+      "milestone": "Série de {{days}} ! Vous construisez une vraie habitude.",
+      "comeback": "Bon retour ! Aujourd'hui est un nouveau départ.",
+      "newUser": "Chaque série commence par un jour. Lancez la vôtre aujourd'hui.",
+      "default": "Le premier pas est toujours le plus difficile. Vous allez y arriver !"
+    },
+    "daySheet": {
+      "close": "Fermer",
+      "error": "Impossible de charger ce jour.",
+      "empty": "Aucune habitude n'était prévue ce jour-là.",
+      "done": "Fait",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Badges",
+      "earned": "Obtenu",
+      "none": "Pas encore de badge. Continuez pour obtenir le premier !",
+      "next": "Prochain : {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "Vous avez obtenu tous les badges !",
+      "streak": "Série de {{n}} jours",
+      "perfectDays": "{{n}} jours parfaits",
+      "completions": "{{n}} réalisations"
+    },
+    "sample": {
+      "water": "Boire de l'eau",
+      "read": "Lire",
+      "meditate": "Méditer",
+      "walk": "Marcher"
+    },
+    "insights": {
+      "title": "Analyses",
+      "error": "Impossible de charger vos analyses.",
+      "strength": {
+        "title": "Force des habitudes",
+        "overall": "Force globale",
+        "subtitle": "Augmente chaque jour prévu réalisé et baisse lentement quand vous manquez.",
+        "empty": "Ajoutez des habitudes pour voir leur force.",
+        "up": "en hausse",
+        "down": "en baisse",
+        "flat": "stable"
+      },
+      "trend": {
+        "title": "Tendance",
+        "current": "Cette période",
+        "previous": "Période précédente",
+        "noPrevious": "Pas encore assez d'historique pour comparer.",
+        "points": "points",
+        "vs": {
+          "week": "vs semaine dernière",
+          "month": "vs mois dernier",
+          "year": "vs année dernière"
+        }
+      },
+      "weekday": {
+        "title": "Meilleurs et plus durs jours",
+        "best": "Meilleur : {{day}}",
+        "worst": "Plus dur : {{day}}",
+        "notEnough": "Pas encore assez de données."
+      },
+      "time": {
+        "title": "Temps passé",
+        "total": "Total",
+        "average": "Par jour actif",
+        "bestDay": "Meilleur jour ({{day}})",
+        "bestDayNone": "Meilleur jour",
+        "hoursMinutes": "{{h}} h {{m}} min",
+        "minutes": "{{m}} min"
+      },
+      "smart": {
+        "title": "Analyses intelligentes",
+        "locked": "Suivez 7 jours pour débloquer les analyses",
+        "progress": "{{value}} sur {{target}} jours",
+        "none": "Pas de nouvelle analyse pour l'instant. Continuez !",
+        "strongest": "{{habit}} est votre habitude la plus forte ({{n}}/100).",
+        "slipping": "{{habit}} a perdu {{n}} points cette semaine. Un petit pas aujourd'hui aide.",
+        "weakWeekday": "Le {{day}} est votre jour le plus dur. Prévoyez des habitudes plus légères.",
+        "improving": "Votre taux de réussite a gagné {{n}} points par rapport à la période précédente.",
+        "improvingHabit": "{{habit}} a gagné {{n}} points cette semaine. Bien joué !"
+      },
+      "correlations": {
+        "title": "Habitudes qui vont ensemble",
+        "item": "Les jours avec {{a}}, vous faites plus souvent {{b}}",
+        "detail": "{{b}} : {{withA}} % avec, {{withoutA}} % sans",
+        "none": "Pas encore de tendance. Elles apparaissent après quelques semaines de suivi.",
+        "note": "Des tendances, pas des preuves."
+      },
+      "locked": {
+        "title": "Débloquez vos analyses avec Pro",
+        "message": "Voyez la force des habitudes, les tendances, vos meilleurs jours et des conseils.",
+        "cta": "Débloquer Pro",
+        "headline": "Débloquez vos analyses",
+        "personal": "Habitudes accomplies : {{n}}. Découvrez votre jour le plus fort.",
+        "benefit1": "Voyez vos jours les plus forts",
+        "benefit2": "Suivez la force de vos habitudes",
+        "benefit3": "Partagez vos bilans hebdomadaires",
+        "ctaPro": "Débloquer avec Pro",
+        "ctaA11y": "Débloquer avec Pro. Ouvre l’écran d’abonnement.",
+        "sample": "Aperçu d’exemple",
+        "sampleA11y": "Aperçu d’exemple. Ces cartes montrent des données d’exemple, pas les vôtres."
+      },
+      "tools": {
+        "title": "Plus de statistiques",
+        "heatmap": "Carte annuelle",
+        "heatmapHint": "Toute votre année en un coup d'œil",
+        "report": "Bulletin",
+        "reportHint": "Partagez vos résultats de la semaine ou du mois",
+        "export": "Exporter les données",
+        "exportHint": "Téléchargez votre historique en fichier CSV"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Série actuelle",
+      "longestStreak": "Plus longue série",
+      "completionRate": "Taux de réussite (90 jours)",
+      "totalCount": "Réalisations (90 jours)",
+      "totalMinutes": "Minutes (90 jours)",
+      "last90": "90 derniers jours",
+      "error": "Impossible de charger les statistiques de cette habitude."
+    },
+    "heatmap": {
+      "title": "Carte annuelle",
+      "perfectDays": "Jours parfaits : {{days}}",
+      "tooltip": "{{completed}} sur {{scheduled}} faites",
+      "nothing": "Rien de prévu",
+      "tapHint": "Touchez un jour pour voir le détail",
+      "less": "Moins",
+      "more": "Plus",
+      "error": "Impossible de charger cette année."
+    },
+    "report": {
+      "screenTitle": "Bulletin",
+      "title": {
+        "week": "Bilan de la semaine",
+        "month": "Bilan du mois"
+      },
+      "toggle": {
+        "week": "Hebdomadaire",
+        "month": "Mensuel"
+      },
+      "completed": "Terminées",
+      "perfectDays": "Jours parfaits",
+      "streak": "Jours de série",
+      "proTitle": "Analyses Pro",
+      "bestDay": "Meilleur jour",
+      "topHabit": "Habitude phare",
+      "share": "Partager l'image",
+      "shareTitle": "Mon bilan HabitZest",
+      "proLocked": "Ajoutez la force des habitudes, le meilleur jour, l'habitude phare et la tendance à votre bilan avec Pro.",
+      "error": "Impossible de charger votre bilan.",
+      "a11y": "Taux de réussite {{rate}} %, {{completed}} terminées, {{perfect}} jours parfaits, série de {{streak}} jours"
+    },
+    "export": {
+      "title": "Exporter les données",
+      "range": "Période",
+      "presets": {
+        "7": "7 jours",
+        "30": "30 jours",
+        "90": "90 jours",
+        "year": "Cette année",
+        "custom": "Personnalisée"
+      },
+      "start": "Du",
+      "end": "Au",
+      "invalid": "La date de début doit précéder la date de fin.",
+      "tooLong": "Choisissez {{max}} jours au maximum.",
+      "formatTitle": "Fichier CSV",
+      "formatHint": "Une ligne par habitude et par jour : date, habit, scheduled, status. S'ouvre dans Excel, Numbers et Google Sheets.",
+      "button": "Exporter en CSV",
+      "preparing": "Préparation…",
+      "empty": "Aucune habitude sur cette période.",
+      "error": "L'export a échoué. Veuillez réessayer.",
+      "shareTitle": "Export des données HabitZest"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "RESTAURER",
@@ -711,6 +934,14 @@
     "alerts": {
       "errorTitle": "Erreur",
       "genericUpdateError": "Échec de la mise à jour des paramètres de notification."
+    },
+    "weeklyReport": {
+      "title": "Bilan hebdomadaire",
+      "description": "Chaque dimanche soir : votre semaine en chiffres.",
+      "pro": "PRO",
+      "pushTitle": "Votre semaine en habitudes",
+      "pushBody": "Découvrez comment s'est passée votre semaine et sur quoi vous concentrer ensuite.",
+      "pushBodyStats": "Vous avez accompli {{completed}} habitudes sur {{scheduled}} ({{rate}} %). Découvrez votre semaine."
     }
   },
   "settings": {
@@ -724,7 +955,7 @@
     "privacyPolicy": "Politique de confidentialité",
     "rateUs": "Nous évaluer",
     "shareApp": "Partager l'application",
-    "shareMessage": "Découvrez Habitly ! L'application idéale pour suivre vos habitudes quotidiennes et atteindre vos objectifs.\n\n📱 Télécharger pour Android : {{playStoreUrl}}\n🍏 Télécharger pour iOS : {{appStoreUrl}}",
+    "shareMessage": "Découvrez HabitZest ! L'application idéale pour suivre vos habitudes quotidiennes et atteindre vos objectifs.\n\n📱 Télécharger pour Android : {{playStoreUrl}}\n🍏 Télécharger pour iOS : {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Échec de la mise à jour des paramètres. Veuillez réessayer.",
       "unexpectedNetwork": "Une erreur réseau inattendue est survenue.",
@@ -733,5 +964,53 @@
       "whatsapp": "WhatsApp n'est pas installé ou n'est pas disponible sur cet appareil.",
       "genericLink": "Une erreur inattendue est survenue lors de l'ouverture du lien."
     }
+  },
+  "widgets": {
+    "settingsRow": "Ajouter un widget",
+    "settingsRowSubtitle": "Vos habitudes du jour sur l'écran d'accueil",
+    "title": "Widgets",
+    "lockedTitle": "Pro requis",
+    "lockedSubtitle": "Les widgets sont une fonctionnalité HabitZest Pro.",
+    "benefitProgress": "Votre progression du jour en un coup d'œil",
+    "benefitStreak": "Protégez votre série chaque jour",
+    "benefitLockScreen": "Accès depuis l'écran verrouillé sur les appareils compatibles",
+    "upgrade": "Passer à Pro",
+    "notNow": "Pas maintenant",
+    "unlocked": "Widgets débloqués. Vos widgets se mettent à jour.",
+    "proTitle": "Ajouter un widget HabitZest",
+    "proSubtitle": "Gardez vos habitudes du jour à portée de vue.",
+    "chooseSize": "Choisissez une taille",
+    "sizeSmall": "Petit",
+    "sizeMedium": "Moyen",
+    "sizeLarge": "Grand",
+    "addToHome": "Ajouter à l'écran d'accueil",
+    "pinRequested": "Confirmez dans la fenêtre pour placer le widget.",
+    "pinFailed": "Le widget n'a pas pu être ajouté automatiquement. Suivez les étapes ci-dessous.",
+    "manualTitle": "Ajoutez-le depuis l'écran d'accueil",
+    "android1": "Appuyez de manière prolongée sur un espace vide de l'écran d'accueil.",
+    "android2": "Touchez Widgets.",
+    "android3": "Trouvez HabitZest, puis appuyez de manière prolongée sur un widget.",
+    "android4": "Faites-le glisser sur l'écran d'accueil et relâchez.",
+    "androidLockNote": "Les widgets d'écran verrouillé ne sont disponibles que sur certains appareils.",
+    "iosHomeTitle": "Écran d'accueil",
+    "iosHome1": "Maintenez le doigt sur une zone vide de l'écran d'accueil jusqu'à ce que les apps bougent.",
+    "iosHome2": "Touchez Modifier, puis Ajouter un widget (ou + dans le coin).",
+    "iosHome3": "Recherchez HabitZest, choisissez une taille et touchez Ajouter le widget.",
+    "iosLockTitle": "Écran verrouillé",
+    "iosLock1": "Verrouillez votre iPhone, puis maintenez le doigt sur l'écran verrouillé.",
+    "iosLock2": "Touchez Personnaliser, puis Écran verrouillé.",
+    "iosLock3": "Touchez la zone sous l'horloge, choisissez HabitZest, puis touchez OK.",
+    "iosLockOld": "Les widgets d'écran verrouillé nécessitent iOS 16 ou ultérieur.",
+    "previewLabel": "Aperçu du widget",
+    "previewToday": "Aujourd'hui",
+    "previewDone": "{{done}}/{{total}} faites",
+    "previewUpNext": "À suivre",
+    "previewHabit1": "Boire de l'eau",
+    "previewHabit2": "Lire 10 pages",
+    "previewHabit3": "Méditer",
+    "promoTitle": "Ajoutez HabitZest à votre écran d'accueil",
+    "promoText": "Voyez vos habitudes du jour en un coup d'œil et gardez votre série.",
+    "promoAdd": "Ajouter un widget",
+    "promoLater": "Plus tard"
   }
 }

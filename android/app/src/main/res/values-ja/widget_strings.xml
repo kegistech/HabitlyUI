@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">今日の習慣</string>
+    <string name="widget_description">今日の進捗・習慣・連続記録を表示します。</string>
+    <string name="widget_done_format">%1$d/%2$d 完了</string>
+    <string name="widget_today">今日</string>
+    <string name="widget_up_next">次の習慣</string>
+    <string name="widget_this_week">今週</string>
+    <string name="widget_all_done">今日の習慣はすべて完了</string>
+    <string name="widget_add_first">最初の習慣を追加しましょう</string>
+    <string name="widget_pro_required">Proが必要です</string>
+    <string name="widget_tap_to_upgrade">タップしてアップグレード</string>
+    <string name="widget_open_to_update">HabitZestを開いて更新</string>
+    <string name="widget_open_to_start">HabitZestを開いて始めましょう</string>
+    <string name="widget_more_format">ほか%d件</string>
+    <string name="widget_status_done">完了</string>
+    <string name="widget_status_partial">進行中</string>
+    <string name="widget_status_pending">未完了</string>
+    <string name="widget_a11y_progress">%2$d件中%1$d件の習慣が完了</string>
+    <string name="widget_a11y_streak">現在の連続記録: %d</string>
+    <string name="widget_lock_widget_name">習慣の進捗</string>
+    <string name="widget_lock_widget_description">今日の進捗と次の習慣をロック画面に表示します。</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">すべて完了</string>
+    <string name="widget_add_habit_short">習慣を追加</string>
+    <string name="widget_open_app_short">HabitZestを開く</string>
+    <string name="widget_left_format">残り%d</string>
+</resources>

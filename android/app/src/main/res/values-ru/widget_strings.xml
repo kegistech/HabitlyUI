@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">Привычки на сегодня</string>
+    <string name="widget_description">Прогресс, привычки и серия за сегодня.</string>
+    <string name="widget_done_format">Выполнено %1$d/%2$d</string>
+    <string name="widget_today">Сегодня</string>
+    <string name="widget_up_next">Далее</string>
+    <string name="widget_this_week">Эта неделя</string>
+    <string name="widget_all_done">Все привычки на сегодня выполнены</string>
+    <string name="widget_add_first">Добавьте первую привычку</string>
+    <string name="widget_pro_required">Нужен Pro</string>
+    <string name="widget_tap_to_upgrade">Нажмите, чтобы улучшить</string>
+    <string name="widget_open_to_update">Откройте HabitZest для обновления</string>
+    <string name="widget_open_to_start">Откройте HabitZest, чтобы начать</string>
+    <string name="widget_more_format">Ещё %d</string>
+    <string name="widget_status_done">Выполнено</string>
+    <string name="widget_status_partial">В процессе</string>
+    <string name="widget_status_pending">Ещё не выполнено</string>
+    <string name="widget_a11y_progress">Выполнено привычек: %1$d из %2$d</string>
+    <string name="widget_a11y_streak">Текущая серия: %d</string>
+    <string name="widget_lock_widget_name">Прогресс привычек</string>
+    <string name="widget_lock_widget_description">Прогресс за сегодня и следующая привычка на экране блокировки.</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">Всё готово</string>
+    <string name="widget_add_habit_short">Добавьте привычку</string>
+    <string name="widget_open_app_short">Откройте HabitZest</string>
+    <string name="widget_left_format">Осталось: %d</string>
+</resources>

@@ -30,7 +30,9 @@ const SplashScreen: React.FC<Props> = ({ navigation }) => {
         navigation.replace('Auth');
       }
     } catch (error) {
-      console.error('Session Check Error:', error);
+      if (__DEV__) {
+        console.error('Session Check Error:', error);
+      }
       navigation.replace('Auth');
     }
   };

@@ -4,22 +4,21 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
   StatusBar,
-  ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Activity, CheckCircle2, Target } from 'lucide-react-native';
+import { Activity, CheckCircle2, Target } from 'lucide-react-native';
 
 import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { getApi } from '../../services/commonAPIs';
 import { upcomingHabitsAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { Card, Chip, EmptyState, Loader, ProgressBar, ScalePressable, ScreenHeader, ThemedAppModal } from '../../components/common';
+import { palette, radius, sizes, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AllHabits'>;
 
@@ -129,7 +128,7 @@ const showAppModal = (
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-     <AppModal
+      <ThemedAppModal
         visible={modalConfig.visible}
         type={modalConfig.type}
         title={modalConfig.title}
@@ -137,54 +136,40 @@ const showAppModal = (
         onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
         onConfirm={modalConfig.onConfirm}
       />
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
       {/* 1. Header Bar */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <ArrowLeft size={moderateScale(22)} color="#FFFFFF" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>{t('allHabits.screenTitle')}</Text>
-
-        <View style={styles.headerRightPlaceholder} />
-      </View>
+      <ScreenHeader title={t('allHabits.screenTitle')} onBack={() => navigation.goBack()} />
 
       {/* 2. Navigation Tabs */}
-      <View style={styles.tabContainer}>
-        <TouchableOpacity
-          activeOpacity={0.8}
+      <View style={styles.tabContainer} accessibilityRole="tablist">
+        <ScalePressable
           style={[styles.tabButton, activeTab === 'REGULAR' && styles.activeTabButton]}
           onPress={() => setActiveTab('REGULAR')}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: activeTab === 'REGULAR' }}
         >
           <Text
-            style={[
-              styles.tabText,
-              activeTab === 'REGULAR' && styles.activeTabText,
-            ]}
+            style={[styles.tabText, activeTab === 'REGULAR' && styles.activeTabText]}
+            numberOfLines={1}
           >
             {t('allHabits.tabs.regular')}
           </Text>
-        </TouchableOpacity>
+        </ScalePressable>
 
-        <TouchableOpacity
-          activeOpacity={0.8}
+        <ScalePressable
           style={[styles.tabButton, activeTab === 'ONE_TIME' && styles.activeTabButton]}
           onPress={() => setActiveTab('ONE_TIME')}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: activeTab === 'ONE_TIME' }}
         >
           <Text
-            style={[
-              styles.tabText,
-              activeTab === 'ONE_TIME' && styles.activeTabText,
-            ]}
+            style={[styles.tabText, activeTab === 'ONE_TIME' && styles.activeTabText]}
+            numberOfLines={1}
           >
             {t('allHabits.tabs.oneTime')}
           </Text>
-        </TouchableOpacity>
+        </ScalePressable>
       </View>
 
       {/* 3. Main Content Area */}
@@ -193,18 +178,16 @@ const showAppModal = (
         showsVerticalScrollIndicator={false}
       >
         {isLoading ? (
-          <View style={styles.loaderContainer}>
-            <ActivityIndicator size="large" color="#29B6F6" />
-          </View>
+          <Loader style={styles.loaderContainer} />
         ) : displayedHabits.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Target size={42} color="rgba(255, 255, 255, 0.2)" />
-            <Text style={styles.emptyText}>
-              {activeTab === 'REGULAR'
+          <EmptyState
+            icon={Target}
+            message={
+              activeTab === 'REGULAR'
                 ? t('allHabits.emptyState.regular')
-                : t('allHabits.emptyState.oneTime')}
-            </Text>
-          </View>
+                : t('allHabits.emptyState.oneTime')
+            }
+          />
         ) : (
           <View style={styles.tabContentContainer}>
             {displayedHabits.map((item) => {
@@ -214,65 +197,64 @@ const showAppModal = (
               );
 
               return (
-                <TouchableOpacity
+                <ScalePressable
                   key={item.habitId}
-                  activeOpacity={0.8}
-                  style={styles.habitCard}
                   onPress={() => handleNavigateToDetails(item)}
+                  accessibilityLabel={`${item.name}, ${item.completedValue}/${item.targetValue} ${item.valueTypeName || t('allHabits.defaults.times')}`}
                 >
-                  {/* Card Header Row */}
-                  <View style={styles.habitCardTop}>
-                    <View style={styles.habitCardLeft}>
-                      <View
-                        style={[
-                          styles.iconContainer,
-                          item.isCompleted && styles.completedIconContainer,
-                        ]}
-                      >
-                        {item.isCompleted ? (
-                          <CheckCircle2 size={22} color="#00E676" />
-                        ) : (
-                          <Activity size={22} color="#29B6F6" />
-                        )}
-                      </View>
-                      <View style={styles.habitInfo}>
-                        <Text style={styles.habitTitle}>{item.name}</Text>
-                        {item.description ? (
-                          <Text style={styles.habitDescription} numberOfLines={1}>
-                            {item.description}
-                          </Text>
-                        ) : null}
-                        <View style={styles.badgeContainer}>
-                          <Text style={styles.badgeStar}>★</Text>
-                          <Text style={styles.badgeText}>
-                            {item.goalTypeName || t('allHabits.defaults.daily')}
-                          </Text>
+                  <Card tone={item.isCompleted ? 'success' : 'default'}>
+                    {/* Card Header Row */}
+                    <View style={styles.habitCardTop}>
+                      <View style={styles.habitCardLeft}>
+                        <View
+                          style={[
+                            styles.iconContainer,
+                            item.isCompleted && styles.completedIconContainer,
+                          ]}
+                        >
+                          {item.isCompleted ? (
+                            <CheckCircle2 size={moderateScale(22)} color={palette.success} />
+                          ) : (
+                            <Activity size={moderateScale(22)} color={palette.defaultAccent} />
+                          )}
+                        </View>
+                        <View style={styles.habitInfo}>
+                          <Text style={styles.habitTitle} numberOfLines={2}>{item.name}</Text>
+                          {item.description ? (
+                            <Text style={styles.habitDescription} numberOfLines={1}>
+                              {item.description}
+                            </Text>
+                          ) : null}
+                          <Chip
+                            label={item.goalTypeName || t('allHabits.defaults.daily')}
+                            color={palette.defaultAccent}
+                            style={styles.badge}
+                          />
                         </View>
                       </View>
+
+                      <View style={styles.habitCardRight}>
+                        <Text style={styles.progressCounter}>
+                          <Text style={[styles.currentProgress, item.isCompleted && styles.currentProgressDone]}>
+                            {item.completedValue}
+                          </Text>
+                          /{item.targetValue}
+                        </Text>
+                        <Text style={styles.progressUnit} numberOfLines={1}>
+                          {item.valueTypeName || t('allHabits.defaults.times')}
+                        </Text>
+                      </View>
                     </View>
 
-                    <View style={styles.habitCardRight}>
-                      <Text style={styles.progressCounter}>
-                        <Text style={styles.currentProgress}>{item.completedValue}</Text>/
-                        {item.targetValue}
-                      </Text>
-                      <Text style={styles.progressUnit}>
-                        {item.valueTypeName || t('allHabits.defaults.times')}
-                      </Text>
-                    </View>
-                  </View>
-
-                  {/* Progress Bar */}
-                  <View style={styles.progressBarBackground}>
-                    <View
-                      style={[
-                        styles.progressBarFill,
-                        { width: `${progressPercent}%` },
-                        item.isCompleted && styles.progressBarFillCompleted,
-                      ]}
+                    {/* Progress Bar */}
+                    <ProgressBar
+                      progress={progressPercent / 100}
+                      color={palette.defaultAccent}
+                      completed={item.isCompleted}
+                      style={styles.progressBar}
                     />
-                  </View>
-                </TouchableOpacity>
+                  </Card>
+                </ScalePressable>
               );
             })}
           </View>
@@ -285,80 +267,52 @@ const showAppModal = (
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
+    backgroundColor: palette.bg,
   },
 
-  /* Header Bar */
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-  },
-  backButton: {
-    width: scaleWidth(40),
-    height: scaleWidth(40),
-    borderRadius: scaleWidth(20),
-    backgroundColor: '#1E222D',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  headerRightPlaceholder: {
-    width: scaleWidth(40),
-  },
-
-  /* Tabs Bar */
+  /* Tabs (segmented pill) */
   tabContainer: {
     flexDirection: 'row',
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.08)',
+    marginHorizontal: scaleWidth(spacing.lg),
+    marginTop: scaleHeight(spacing.xs),
+    padding: scaleWidth(spacing.xxs),
+    borderRadius: radius.pill,
+    backgroundColor: palette.card,
+    borderWidth: 1,
+    borderColor: palette.border,
   },
   tabButton: {
     flex: 1,
-    paddingVertical: scaleHeight(14),
+    minHeight: moderateScale(40),
+    paddingHorizontal: scaleWidth(spacing.sm),
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    borderRadius: radius.pill,
   },
   activeTabButton: {
-    borderBottomColor: '#29B6F6',
+    backgroundColor: palette.successSoft,
   },
   tabText: {
     fontSize: moderateScale(13),
     fontWeight: '800',
-    color: '#8E93A6',
-    letterSpacing: 0.5,
+    letterSpacing: 0.3,
+    color: palette.textSecondary,
   },
   activeTabText: {
-    color: '#29B6F6',
+    color: palette.success,
   },
 
   /* Scroll Content */
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
-    paddingTop: scaleHeight(16),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.lg),
     paddingBottom: scaleHeight(40),
   },
   tabContentContainer: {
-    gap: scaleHeight(14),
+    gap: scaleHeight(spacing.md),
   },
 
-  /* Dashboard Matching Habit Card */
-  habitCard: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(16),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(14),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-  },
+  /* Habit Card (Today style) */
   habitCardTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -370,95 +324,59 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   iconContainer: {
-    width: scaleWidth(42),
-    height: scaleWidth(42),
-    borderRadius: moderateScale(12),
-    backgroundColor: 'rgba(41, 182, 246, 0.12)',
+    width: moderateScale(sizes.iconCircle),
+    height: moderateScale(sizes.iconCircle),
+    borderRadius: moderateScale(sizes.iconCircle / 2),
+    backgroundColor: withAlpha(palette.defaultAccent, 0.2),
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: scaleWidth(12),
+    marginRight: scaleWidth(spacing.md),
   },
   completedIconContainer: {
-    backgroundColor: 'rgba(0, 230, 118, 0.12)',
+    backgroundColor: palette.successSoft,
   },
   habitInfo: {
     justifyContent: 'center',
     flex: 1,
   },
   habitTitle: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
+    ...text(typography.cardTitle),
     marginBottom: scaleHeight(2),
   },
   habitDescription: {
-    fontSize: moderateScale(12),
-    color: 'rgba(255, 255, 255, 0.5)',
-    marginBottom: scaleHeight(4),
+    ...text(typography.secondary, palette.textSecondary),
+    marginBottom: scaleHeight(spacing.xxs),
   },
-  badgeContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  badgeStar: {
-    fontSize: moderateScale(11),
-    color: '#29B6F6',
-    marginRight: 3,
-  },
-  badgeText: {
-    fontSize: moderateScale(11),
-    fontWeight: '700',
-    color: '#29B6F6',
+  badge: {
+    alignSelf: 'flex-start',
+    marginTop: scaleHeight(spacing.xxs),
   },
   habitCardRight: {
     alignItems: 'flex-end',
-    marginLeft: scaleWidth(10),
+    marginLeft: scaleWidth(spacing.md),
+    maxWidth: '35%',
   },
   progressCounter: {
     fontSize: moderateScale(15),
     fontWeight: '800',
-    color: 'rgba(255, 255, 255, 0.4)',
+    color: palette.textMuted,
   },
   currentProgress: {
-    color: '#29B6F6',
+    color: palette.defaultAccent,
+  },
+  currentProgressDone: {
+    color: palette.success,
   },
   progressUnit: {
-    fontSize: moderateScale(12),
-    fontWeight: '600',
-    color: 'rgba(255, 255, 255, 0.5)',
+    ...text(typography.secondary, palette.textSecondary),
     marginTop: 2,
   },
-
-  /* Progress Bar */
-  progressBarBackground: {
-    height: scaleHeight(6),
-    backgroundColor: '#272C3A',
-    borderRadius: moderateScale(3),
-    marginTop: scaleHeight(12),
-    overflow: 'hidden',
-  },
-  progressBarFill: {
-    height: '100%',
-    backgroundColor: '#29B6F6',
-    borderRadius: moderateScale(3),
-  },
-  progressBarFillCompleted: {
-    backgroundColor: '#00E676',
+  progressBar: {
+    marginTop: scaleHeight(spacing.md),
   },
 
   loaderContainer: {
     paddingVertical: scaleHeight(40),
-    alignItems: 'center',
-  },
-  emptyContainer: {
-    paddingVertical: scaleHeight(40),
-    alignItems: 'center',
-    gap: scaleHeight(10),
-  },
-  emptyText: {
-    fontSize: moderateScale(14),
-    color: 'rgba(255, 255, 255, 0.5)',
-    fontWeight: '600',
   },
 });
 

@@ -148,6 +148,9 @@
       "networkError": "Terjadi kesalahan jaringan."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Ke hari ini"
+  },
   "dashboard": {
       "addHabitA11y": "Tambah kebiasaan baru",
       "card": {
@@ -306,7 +309,10 @@
     "error": "Kesalahan",
     "success": "Berhasil",
     "cancel": "Batal",
-    "goBack": "Kembali"
+    "goBack": "Kembali",
+    "previousMonth": "Bulan sebelumnya",
+    "nextMonth": "Bulan berikutnya",
+    "remove": "Hapus"
   },
   "habitDetails": {
     "currentStreak": "Runtunan Saat Ini",
@@ -369,7 +375,11 @@
     },
     "legend": {
       "allComplete": "Semua Selesai",
-      "someComplete": "Sebagian Selesai"
+      "someComplete": "Sebagian Selesai",
+      "complete": "Selesai",
+      "partial": "Sebagian",
+      "missed": "Terlewat",
+      "vacation": "Liburan"
     },
     "quote": "Langkah pertama adalah yang tersulit. Anda pasti bisa melakukannya!",
     "currentStreak": "Runtunan Saat Ini",
@@ -383,8 +393,221 @@
     "averagePerDaily": "Rata-Rata Harian",
     "errors": {
       "fetchFailedTitle": "Kesalahan",
+      "invalidDate": "Tanggal tersebut tidak valid.",
+      "invalidRange": "Rentang tanggal tersebut tidak valid.",
+      "rangeTooLong": "Rentang tanggal tersebut terlalu panjang.",
+      "habitNotFound": "Kebiasaan ini sudah tidak ada.",
       "fetchFailedMessage": "Gagal memuat statistik kebiasaan."
-    }
+    },
+    "allTime": "Sepanjang waktu",
+    "preview": "Data contoh",
+    "proOnly": "Khusus Pro",
+    "retry": "Coba lagi",
+    "dailyAverage": "Rata-rata harian",
+    "prevPeriod": "Periode sebelumnya",
+    "nextPeriod": "Periode berikutnya",
+    "periods": {
+      "week": "Minggu",
+      "month": "Bulan",
+      "year": "Tahun",
+      "all": "Semua"
+    },
+    "states": {
+      "offline": "Offline · menampilkan data dari {{time}}",
+      "loadFailed": "Gagal memuat statistik",
+      "emptyTitle": "Belum ada statistik",
+      "emptyMessage": "Selesaikan kebiasaan pertamamu di Hari ini, lalu progresmu akan muncul di sini.",
+      "emptyAction": "Ke Hari ini"
+    },
+    "streak": {
+      "newRecord": "Rekor baru! Pertahankan",
+      "startToday": "Selesaikan kebiasaan hari ini untuk memulai rentetan",
+      "toBeatRecord": "{{days}} lagi untuk memecahkan rekordmu"
+    },
+    "chart": {
+      "title": "Selesai vs terjadwal",
+      "a11y": "{{completed}} dari {{scheduled}} kebiasaan terjadwal selesai",
+      "completed": "Selesai",
+      "scheduled": "Terjadwal"
+    },
+    "motivation": {
+      "allDoneToday": "Semua kebiasaan hari ini selesai. Kerja bagus!",
+      "newRecord": "Rekor baru: {{days}} berturut-turut!",
+      "nearRecord": "Hampir: {{days}} lagi menuju rekor baru.",
+      "milestone": "Rentetan {{days}}! Kamu sedang membangun kebiasaan sungguhan.",
+      "comeback": "Selamat datang kembali! Hari ini awal yang baru.",
+      "newUser": "Setiap rentetan dimulai dari satu hari. Mulai milikmu hari ini.",
+      "default": "Langkah pertama adalah yang tersulit. Anda pasti bisa melakukannya!"
+    },
+    "daySheet": {
+      "close": "Tutup",
+      "error": "Gagal memuat hari ini.",
+      "empty": "Tidak ada kebiasaan terjadwal di hari ini.",
+      "done": "Selesai",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Lencana",
+      "earned": "Diraih",
+      "none": "Belum ada lencana. Terus jalan untuk meraih yang pertama!",
+      "next": "Berikutnya: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "Kamu sudah meraih semua lencana!",
+      "streak": "Rentetan {{n}} hari",
+      "perfectDays": "{{n}} hari sempurna",
+      "completions": "{{n}} penyelesaian"
+    },
+    "sample": {
+      "water": "Minum air",
+      "read": "Membaca",
+      "meditate": "Meditasi",
+      "walk": "Jalan kaki"
+    },
+    "insights": {
+      "title": "Wawasan",
+      "error": "Gagal memuat wawasan.",
+      "strength": {
+        "title": "Kekuatan kebiasaan",
+        "overall": "Kekuatan keseluruhan",
+        "subtitle": "Naik setiap hari terjadwal yang kamu selesaikan dan turun perlahan saat terlewat.",
+        "empty": "Tambahkan kebiasaan untuk melihat kekuatannya.",
+        "up": "naik",
+        "down": "turun",
+        "flat": "stabil"
+      },
+      "trend": {
+        "title": "Tren",
+        "current": "Periode ini",
+        "previous": "Periode sebelumnya",
+        "noPrevious": "Riwayat belum cukup untuk dibandingkan.",
+        "points": "poin",
+        "vs": {
+          "week": "vs minggu lalu",
+          "month": "vs bulan lalu",
+          "year": "vs tahun lalu"
+        }
+      },
+      "weekday": {
+        "title": "Hari terbaik dan terberat",
+        "best": "Terbaik: {{day}}",
+        "worst": "Terberat: {{day}}",
+        "notEnough": "Data belum cukup."
+      },
+      "time": {
+        "title": "Waktu yang dihabiskan",
+        "total": "Total",
+        "average": "Per hari aktif",
+        "bestDay": "Hari terbaik ({{day}})",
+        "bestDayNone": "Hari terbaik",
+        "hoursMinutes": "{{h}} j {{m}} mnt",
+        "minutes": "{{m}} mnt"
+      },
+      "smart": {
+        "title": "Wawasan pintar",
+        "locked": "Catat selama 7 hari untuk membuka wawasan",
+        "progress": "{{value}} dari {{target}} hari",
+        "none": "Belum ada wawasan baru. Terus catat!",
+        "strongest": "{{habit}} adalah kebiasaan terkuatmu ({{n}}/100).",
+        "slipping": "{{habit}} turun {{n}} poin minggu ini. Langkah kecil hari ini membantu.",
+        "weakWeekday": "{{day}} adalah hari terberatmu. Coba rencanakan kebiasaan yang lebih ringan.",
+        "improving": "Tingkat penyelesaianmu naik {{n}} poin dari periode sebelumnya.",
+        "improvingHabit": "{{habit}} naik {{n}} poin minggu ini. Mantap!"
+      },
+      "correlations": {
+        "title": "Kebiasaan yang saling terkait",
+        "item": "Pada hari dengan {{a}}, kamu lebih sering {{b}}",
+        "detail": "{{b}}: {{withA}}% dengan, {{withoutA}}% tanpa",
+        "none": "Belum ada pola. Pola muncul setelah beberapa minggu.",
+        "note": "Pola, bukan bukti."
+      },
+      "locked": {
+        "title": "Buka wawasanmu dengan Pro",
+        "message": "Lihat kekuatan kebiasaan, tren, hari terbaikmu, dan tips pintar.",
+        "cta": "Buka Pro",
+        "headline": "Buka wawasanmu",
+        "personal": "Kebiasaan selesai: {{n}}. Lihat hari terkuatmu.",
+        "benefit1": "Lihat hari-hari terkuatmu",
+        "benefit2": "Pantau kekuatan kebiasaan",
+        "benefit3": "Bagikan laporan mingguan",
+        "ctaPro": "Buka dengan Pro",
+        "ctaA11y": "Buka dengan Pro. Membuka layar langganan.",
+        "sample": "Pratinjau contoh",
+        "sampleA11y": "Pratinjau contoh. Kartu ini menampilkan data contoh, bukan datamu."
+      },
+      "tools": {
+        "title": "Statistik lainnya",
+        "heatmap": "Peta tahunan",
+        "heatmapHint": "Seluruh tahunmu dalam sekilas",
+        "report": "Rapor",
+        "reportHint": "Bagikan hasil mingguan atau bulananmu",
+        "export": "Ekspor data",
+        "exportHint": "Unduh riwayatmu sebagai file CSV"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Rentetan saat ini",
+      "longestStreak": "Rentetan terpanjang",
+      "completionRate": "Tingkat penyelesaian (90 hari)",
+      "totalCount": "Jumlah selesai (90 hari)",
+      "totalMinutes": "Menit (90 hari)",
+      "last90": "90 hari terakhir",
+      "error": "Gagal memuat statistik kebiasaan ini."
+    },
+    "heatmap": {
+      "title": "Peta tahunan",
+      "perfectDays": "Hari sempurna: {{days}}",
+      "tooltip": "{{completed}} dari {{scheduled}} selesai",
+      "nothing": "Tidak ada jadwal",
+      "tapHint": "Ketuk hari untuk melihat detail",
+      "less": "Sedikit",
+      "more": "Banyak",
+      "error": "Gagal memuat tahun ini."
+    },
+    "report": {
+      "screenTitle": "Rapor",
+      "title": {
+        "week": "Laporan mingguan",
+        "month": "Laporan bulanan"
+      },
+      "toggle": {
+        "week": "Mingguan",
+        "month": "Bulanan"
+      },
+      "completed": "Selesai",
+      "perfectDays": "Hari sempurna",
+      "streak": "Hari beruntun",
+      "proTitle": "Wawasan Pro",
+      "bestDay": "Hari terbaik",
+      "topHabit": "Kebiasaan teratas",
+      "share": "Bagikan gambar",
+      "shareTitle": "Laporan HabitZest-ku",
+      "proLocked": "Tambahkan kekuatan kebiasaan, hari terbaik, kebiasaan teratas, dan tren ke laporanmu dengan Pro.",
+      "error": "Gagal memuat laporan.",
+      "a11y": "Tingkat penyelesaian {{rate}}%, {{completed}} selesai, {{perfect}} hari sempurna, rentetan {{streak}} hari"
+    },
+    "export": {
+      "title": "Ekspor data",
+      "range": "Rentang tanggal",
+      "presets": {
+        "7": "7 hari",
+        "30": "30 hari",
+        "90": "90 hari",
+        "year": "Tahun ini",
+        "custom": "Kustom"
+      },
+      "start": "Dari",
+      "end": "Sampai",
+      "invalid": "Tanggal mulai harus sebelum tanggal akhir.",
+      "tooLong": "Pilih paling banyak {{max}} hari.",
+      "formatTitle": "File CSV",
+      "formatHint": "Satu baris per kebiasaan per hari: date, habit, scheduled, status. Bisa dibuka di Excel, Numbers, dan Google Spreadsheet.",
+      "button": "Ekspor CSV",
+      "preparing": "Menyiapkan…",
+      "empty": "Tidak ada kebiasaan di rentang ini.",
+      "error": "Ekspor gagal. Coba lagi.",
+      "shareTitle": "Ekspor data HabitZest"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "PULIHKAN",
@@ -711,6 +934,14 @@
     "alerts": {
       "errorTitle": "Kesalahan",
       "genericUpdateError": "Gagal memperbarui pengaturan notifikasi."
+    },
+    "weeklyReport": {
+      "title": "Laporan mingguan",
+      "description": "Setiap Minggu malam: minggumu dalam angka.",
+      "pro": "PRO",
+      "pushTitle": "Minggumu dalam kebiasaan",
+      "pushBody": "Lihat bagaimana minggumu dan apa yang perlu difokuskan berikutnya.",
+      "pushBodyStats": "Kamu menyelesaikan {{completed}} dari {{scheduled}} kebiasaan ({{rate}}%). Lihat minggumu."
     }
   },
   "settings": {
@@ -724,7 +955,7 @@
     "privacyPolicy": "Kebijakan Privasi",
     "rateUs": "Beri Kami Nilai",
     "shareApp": "Bagikan Aplikasi",
-    "shareMessage": "Coba Habitly! Aplikasi ini membantu Anda memantau kebiasaan harian dan mencapai target Anda.\n\n📱 Unduh untuk Android: {{playStoreUrl}}\n🍏 Unduh untuk iOS: {{appStoreUrl}}",
+    "shareMessage": "Coba HabitZest! Aplikasi ini membantu Anda memantau kebiasaan harian dan mencapai target Anda.\n\n📱 Unduh untuk Android: {{playStoreUrl}}\n🍏 Unduh untuk iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Gagal memperbarui pengaturan. Silakan coba lagi.",
       "unexpectedNetwork": "Terjadi kesalahan jaringan yang tidak terduga.",
@@ -733,5 +964,53 @@
       "whatsapp": "WhatsApp tidak terpasang atau tidak tersedia di perangkat ini.",
       "genericLink": "Terjadi kesalahan yang tidak terduga saat mencoba membuka tautan."
     }
+  },
+  "widgets": {
+    "settingsRow": "Tambah widget",
+    "settingsRowSubtitle": "Lihat kebiasaan hari ini di Layar Utama",
+    "title": "Widget",
+    "lockedTitle": "Perlu Pro",
+    "lockedSubtitle": "Widget adalah fitur HabitZest Pro.",
+    "benefitProgress": "Lihat progres hari ini sekilas",
+    "benefitStreak": "Jaga streak-mu setiap hari",
+    "benefitLockScreen": "Akses Layar Kunci di perangkat yang didukung",
+    "upgrade": "Upgrade ke Pro",
+    "notNow": "Nanti saja",
+    "unlocked": "Widget terbuka. Widget-mu sedang diperbarui.",
+    "proTitle": "Tambahkan widget HabitZest",
+    "proSubtitle": "Kebiasaan hari ini selalu terlihat.",
+    "chooseSize": "Pilih ukuran",
+    "sizeSmall": "Kecil",
+    "sizeMedium": "Sedang",
+    "sizeLarge": "Besar",
+    "addToHome": "Tambah ke Layar Utama",
+    "pinRequested": "Konfirmasi di dialog untuk memasang widget.",
+    "pinFailed": "Widget tidak dapat ditambahkan otomatis. Ikuti langkah di bawah.",
+    "manualTitle": "Tambahkan dari layar utama",
+    "android1": "Sentuh lama area kosong di layar utama.",
+    "android2": "Ketuk Widget.",
+    "android3": "Cari HabitZest, lalu sentuh lama sebuah widget.",
+    "android4": "Seret ke layar utama dan lepaskan.",
+    "androidLockNote": "Widget layar kunci hanya tersedia di beberapa perangkat.",
+    "iosHomeTitle": "Layar Utama",
+    "iosHome1": "Sentuh lama area kosong di Layar Utama sampai app bergoyang.",
+    "iosHome2": "Ketuk Edit, lalu Tambah Widget (atau + di sudut).",
+    "iosHome3": "Cari HabitZest, pilih ukuran, lalu ketuk Tambah Widget.",
+    "iosLockTitle": "Layar Kunci",
+    "iosLock1": "Kunci iPhone, lalu sentuh lama Layar Kunci.",
+    "iosLock2": "Ketuk Sesuaikan, lalu Layar Kunci.",
+    "iosLock3": "Ketuk area di bawah jam, pilih HabitZest, lalu ketuk Selesai.",
+    "iosLockOld": "Widget Layar Kunci memerlukan iOS 16 atau lebih baru.",
+    "previewLabel": "Pratinjau widget",
+    "previewToday": "Hari ini",
+    "previewDone": "{{done}}/{{total}} selesai",
+    "previewUpNext": "Berikutnya",
+    "previewHabit1": "Minum air",
+    "previewHabit2": "Baca 10 halaman",
+    "previewHabit3": "Meditasi",
+    "promoTitle": "Tambahkan HabitZest ke layar utama",
+    "promoText": "Lihat kebiasaan hari ini sekilas dan jaga streak-mu.",
+    "promoAdd": "Tambah Widget",
+    "promoLater": "Nanti saja"
   }
 }

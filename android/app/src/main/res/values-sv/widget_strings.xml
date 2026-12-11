@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">Dagens vanor</string>
+    <string name="widget_description">Se dagens framsteg, vanor och svit.</string>
+    <string name="widget_done_format">%1$d/%2$d klara</string>
+    <string name="widget_today">Idag</string>
+    <string name="widget_up_next">Härnäst</string>
+    <string name="widget_this_week">Den här veckan</string>
+    <string name="widget_all_done">Alla vanor klara idag</string>
+    <string name="widget_add_first">Lägg till din första vana</string>
+    <string name="widget_pro_required">Kräver Pro</string>
+    <string name="widget_tap_to_upgrade">Tryck för att uppgradera</string>
+    <string name="widget_open_to_update">Öppna HabitZest för att uppdatera</string>
+    <string name="widget_open_to_start">Öppna HabitZest för att komma igång</string>
+    <string name="widget_more_format">+%d till</string>
+    <string name="widget_status_done">Klar</string>
+    <string name="widget_status_partial">Pågår</string>
+    <string name="widget_status_pending">Inte klar än</string>
+    <string name="widget_a11y_progress">%1$d av %2$d vanor klara</string>
+    <string name="widget_a11y_streak">Nuvarande svit: %d</string>
+    <string name="widget_lock_widget_name">Vaneframsteg</string>
+    <string name="widget_lock_widget_description">Dagens framsteg och nästa vana på låsskärmen.</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">Allt klart</string>
+    <string name="widget_add_habit_short">Lägg till en vana</string>
+    <string name="widget_open_app_short">Öppna HabitZest</string>
+    <string name="widget_left_format">%d kvar</string>
+</resources>

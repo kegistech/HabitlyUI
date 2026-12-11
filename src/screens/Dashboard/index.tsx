@@ -4,25 +4,21 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
   ActivityIndicator,
   Alert,
-  Platform,
-  Linking,
-  Modal,
   RefreshControl,
 } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Plus, Target, Star } from 'lucide-react-native';
+import { Plus, Target } from 'lucide-react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTranslation } from 'react-i18next';
 
 import AppLayout from '../AppLayout';
 import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
-import { getApi, postApi, putApi } from '../../services/commonAPIs';
-import { habitsByDateAPI, trackHabitAPI, updateRatingAPI } from '../../services/apiendpoints';
+import { getApi, postApi } from '../../services/commonAPIs';
+import { habitsByDateAPI, trackHabitAPI } from '../../services/apiendpoints';
 import { useSubscription } from '../../context/SubscriptionContext';
 import { useFocusEffect } from '@react-navigation/native';
 import { AppModal, ModalType } from '../../components/AppModal';
@@ -32,6 +28,7 @@ import Toast from '../../components/ui/Toast';
 import { brandGradient, colors } from '../../styles/theme';
 import HabitCard from './HabitCard';
 import SuggestedHabits from './SuggestedHabits';
+import WeekPager from './WeekPager';
 import { trackUserActivity } from '../../services/trackingService';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
@@ -72,11 +69,8 @@ interface ApiResponse<T> {
   data: T;
 }
 
-const GOOGLE_PLAY_PACKAGE_NAME = 'com.kegistech.habitly';
-const APPLE_APP_ID = '6804195230';
-
-const DashboardScreen: React.FC<Props> = ({ navigation, route }) => {
-  const { t } = useTranslation();
+const DashboardScreen: React.FC<Props> = ({ navigation }) => {
+  const { t, i18n } = useTranslation();
 
   // Dynamically calculate current week (Sunday to Saturday)
   const currentWeekDays: CalendarDay[] = useMemo(() => {
@@ -121,10 +115,6 @@ const DashboardScreen: React.FC<Props> = ({ navigation, route }) => {
   const [trackingHabitId, setTrackingHabitId] = useState<number | null>(null);
   const { userData, refreshProfile, isUserTrialDaysExpired } = useSubscription();
 
-  // Review Modal States
-  const [isRatingModalVisible, setIsRatingModalVisible] = useState<boolean>(false);
-  const [selectedRating, setSelectedRating] = useState<number>(0);
-  const [isSubmittingRating, setIsSubmittingRating] = useState<boolean>(false);
 const [modalConfig, setModalConfig] = useState<{
   visible: boolean;
   type: ModalType;
@@ -178,83 +168,6 @@ const showAppModal = (
     }, [selectedDate])
   );
 
-  // App Store / Play Store Review Prompt Handler
-  useEffect(() => {
-    const checkReviewPrompt = () => {
-      const shouldAskReview = route.params?.review === 1;
-
-      if (!shouldAskReview) return;
-      if (userData?.isRateGiven) return;
-
-      // Reset route params to prevent repeated triggers on re-render
-      navigation.setParams({ review: undefined });
-
-      // Open rating modal
-      setSelectedRating(0);
-      setIsRatingModalVisible(true);
-    };
-
-    checkReviewPrompt();
-  }, [route.params?.review, userData?.isRateGiven]);
-
-  // Open store review URL
-  const openAppStore = async () => {
-    const storeUrl = Platform.select({
-      ios: `https://apps.apple.com/app/id${APPLE_APP_ID}?action=write-review`,
-      android: `market://details?id=${GOOGLE_PLAY_PACKAGE_NAME}`,
-    });
-
-    const webFallbackUrl = Platform.select({
-      ios: `https://apps.apple.com/app/id${APPLE_APP_ID}`,
-      android: `https://play.google.com/store/apps/details?id=${GOOGLE_PLAY_PACKAGE_NAME}`,
-    });
-
-    const targetUrl = storeUrl || webFallbackUrl;
-
-    if (targetUrl) {
-      const canOpen = await Linking.canOpenURL(targetUrl);
-      await Linking.openURL(canOpen ? targetUrl : webFallbackUrl || '');
-    }
-  };
-
-  // Submit Rate Handler
-  const handleRateSubmit = async () => {
-    setIsSubmittingRating(true);
-
-    // Track Rating API
-    putApi(
-      updateRatingAPI,
-      {},
-      () => {
-        setIsSubmittingRating(false);
-        setIsRatingModalVisible(false);
-        refreshProfile();
-
-        // If 4 or 5 stars, redirect to App Store / Play Store
-        if (selectedRating >= 4) {
-          openAppStore();
-        }
-      },
-      (error: any) => {
-        setIsSubmittingRating(false);
-        setIsRatingModalVisible(false);
-        const serverMsg =
-          error?.response?.data?.message || error?.message || 'Network error occurred.';
-        console.error('Rating API error:', serverMsg);
-
-        // Still open store if 4 or 5 stars even if API fails
-        if (selectedRating >= 4) {
-          openAppStore();
-        }
-      }
-    );
-  };
-
-  // Rate Later Handler
-  const handleRateLater = () => {
-    setIsRatingModalVisible(false);
-  };
-
   const fetchHabitsByDate = async (date: Date) => {
     setIsLoading(true);
     const formattedDate = date.toISOString();
@@ -285,7 +198,6 @@ const showAppModal = (
   const checkAccessAndPrompt = (): boolean => {
     const trialExpired = isUserTrialDaysExpired(userData?.createdOn);
     // 1. Check if user is Basic and reached limit
-    Alert.alert(JSON.stringify(userData.id))
     if ((!userData?.isProUser && ((userData?.totalHabits ?? 0) >= 2 || trialExpired))&&(userData.id!==1&&userData.id!==5)) {
       Alert.alert(
         t('dashboard.alerts.limitReachedTitle'),
@@ -534,9 +446,16 @@ const showAppModal = (
         onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
         onConfirm={modalConfig.onConfirm}
       />
-        {/* Weekly Calendar Header Bar */}
-        <View style={styles.calendarContainer}>
-          {currentWeekDays.map((item) => {
+        {/* Weekly Calendar Header Bar: swipe for earlier / later weeks (WeekPager.tsx) */}
+        <WeekPager
+          today={todayDateObj}
+          style={styles.calendarContainer}
+          locale={i18n.language || 'en'}
+          isTodaySelected={isSameDay(selectedDate, todayDateObj)}
+          onToday={() => setSelectedDate(todayDateObj)}
+          todayLabel={t('dashboard.title')}
+          todayA11yLabel={t('weekStrip.goToTodayA11y')}
+          renderWeek={(weekDays) => weekDays.map((item) => {
             const isSelected = isSameDay(selectedDate, item.fullDate);
             return (
               <ScalePressable
@@ -556,7 +475,7 @@ const showAppModal = (
               </ScalePressable>
             );
           })}
-        </View>
+        />
 
         {/* Section Header */}
         <View style={styles.sectionHeaderContainer}>
@@ -620,65 +539,6 @@ const showAppModal = (
         </LinearGradient>
       </ScalePressable>
 
-      {/* 5-Star Rating Modal */}
-      <Modal
-        visible={isRatingModalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={handleRateLater}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Enjoying HabitZest?</Text>
-            <Text style={styles.modalSubtitle}>
-              Tap a star to rate your experience with us!
-            </Text>
-
-            {/* Star Rating Selection */}
-            <View style={styles.starsContainer}>
-              {[1, 2, 3, 4, 5].map((star) => (
-                <TouchableOpacity
-                  key={star}
-                  activeOpacity={0.7}
-                  onPress={() => setSelectedRating(star)}
-                  style={styles.starButton}
-                >
-                  <Star
-                    size={32}
-                    color={star <= selectedRating ? '#FFD700' : '#4A5568'}
-                    fill={star <= selectedRating ? '#FFD700' : 'transparent'}
-                  />
-                </TouchableOpacity>
-              ))}
-            </View>
-
-            {/* Action Buttons */}
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                activeOpacity={0.8}
-                style={[styles.modalBtn, styles.rateLaterBtn]}
-                onPress={handleRateLater}
-                disabled={isSubmittingRating}
-              >
-                <Text style={styles.rateLaterText}>Rate Later</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                activeOpacity={0.8}
-                style={[styles.modalBtn, styles.rateSubmitBtn]}
-                onPress={handleRateSubmit}
-                disabled={isSubmittingRating || selectedRating === 0}
-              >
-                {isSubmittingRating ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.rateSubmitText}>Rate</Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </AppLayout>
   );
 };
@@ -789,75 +649,6 @@ const styles = StyleSheet.create({
     borderRadius: scaleWidth(29),
     alignItems: 'center',
     justifyContent: 'center',
-  },
-
-  // Modal Styles
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: scaleWidth(20),
-  },
-  modalContent: {
-    width: '100%',
-    backgroundColor: colors.card,
-    borderRadius: moderateScale(20),
-    padding: scaleWidth(24),
-    alignItems: 'center',
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-  },
-  modalTitle: {
-    fontSize: moderateScale(20),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginBottom: scaleHeight(8),
-    textAlign: 'center',
-  },
-  modalSubtitle: {
-    fontSize: moderateScale(14),
-    color: 'rgba(255, 255, 255, 0.6)',
-    textAlign: 'center',
-    marginBottom: scaleHeight(20),
-  },
-  starsContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: scaleWidth(8),
-    marginBottom: scaleHeight(24),
-  },
-  starButton: {
-    padding: scaleWidth(4),
-  },
-  modalActions: {
-    flexDirection: 'row',
-    gap: scaleWidth(12),
-    width: '100%',
-  },
-  modalBtn: {
-    flex: 1,
-    height: scaleHeight(46),
-    borderRadius: moderateScale(12),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rateLaterBtn: {
-    backgroundColor: colors.elevated,
-  },
-  rateLaterText: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: 'rgba(255, 255, 255, 0.7)',
-  },
-  rateSubmitBtn: {
-    backgroundColor: colors.brandStart,
-  },
-  rateSubmitText: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: '#FFFFFF',
   },
 });
 

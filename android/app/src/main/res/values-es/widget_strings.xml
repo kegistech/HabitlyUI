@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">Hábitos de hoy</string>
+    <string name="widget_description">Mira el progreso, los hábitos y la racha de hoy.</string>
+    <string name="widget_done_format">%1$d/%2$d hechos</string>
+    <string name="widget_today">Hoy</string>
+    <string name="widget_up_next">Siguiente</string>
+    <string name="widget_this_week">Esta semana</string>
+    <string name="widget_all_done">Todos los hábitos hechos hoy</string>
+    <string name="widget_add_first">Añade tu primer hábito</string>
+    <string name="widget_pro_required">Requiere Pro</string>
+    <string name="widget_tap_to_upgrade">Toca para mejorar</string>
+    <string name="widget_open_to_update">Abre HabitZest para actualizar</string>
+    <string name="widget_open_to_start">Abre HabitZest para empezar</string>
+    <string name="widget_more_format">+%d más</string>
+    <string name="widget_status_done">Hecho</string>
+    <string name="widget_status_partial">En curso</string>
+    <string name="widget_status_pending">Aún sin hacer</string>
+    <string name="widget_a11y_progress">%1$d de %2$d hábitos hechos</string>
+    <string name="widget_a11y_streak">Racha actual: %d</string>
+    <string name="widget_lock_widget_name">Progreso de hábitos</string>
+    <string name="widget_lock_widget_description">El progreso de hoy y tu próximo hábito en la pantalla de bloqueo.</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">Todo hecho</string>
+    <string name="widget_add_habit_short">Añade un hábito</string>
+    <string name="widget_open_app_short">Abre HabitZest</string>
+    <string name="widget_left_format">Quedan %d</string>
+</resources>

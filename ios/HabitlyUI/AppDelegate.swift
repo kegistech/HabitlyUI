@@ -83,6 +83,17 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
   }
 
   // ============================================
+  // Deep links (habitly://today, habitly://subscription from the widgets)
+  // ============================================
+  func application(
+    _ app: UIApplication,
+    open url: URL,
+    options: [UIApplication.OpenURLOptionsKey: Any] = [:]
+  ) -> Bool {
+    return RCTLinkingManager.application(app, open: url, options: options)
+  }
+
+  // ============================================
   // STEP 6: Foreground Notification Handling
   // ============================================
   func userNotificationCenter(

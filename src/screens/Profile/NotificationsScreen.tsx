@@ -4,11 +4,8 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
-  Switch,
   StatusBar,
-  ActivityIndicator,
   Alert,
   Platform,
 } from 'react-native';
@@ -16,13 +13,16 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { ArrowLeft, Clock, Pencil } from 'lucide-react-native';
+import { Clock, Pencil } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
 import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
-import { getApi, putApi } from '../../services/commonAPIs';
+import { putApi } from '../../services/commonAPIs';
 import { notificationsUserAPI } from '../../services/apiendpoints';
+import { Card, Loader, ScalePressable, ScreenHeader, Toggle } from '../../components/common';
+import { palette, radius, spacing, text, typography, withAlpha } from '../../styles/designTokens';
+import WeeklyReportToggleCard from '../../components/stats/WeeklyReportToggleCard';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Notifications'>;
 
@@ -65,7 +65,9 @@ const parseDisplayTimeToDate = (timeStr: string): Date => {
       d.setHours(hours, minutes, 0, 0);
     }
   } catch (e) {
-    console.error('Error parsing time:', e);
+    if (__DEV__) {
+      console.error('Error parsing time:', e);
+    }
   }
   return d;
 };
@@ -210,7 +212,9 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
           applyNotificationData(parsed);
         }
       } catch (cacheErr) {
-        console.error('Failed to read notifications from local storage:', cacheErr);
+        if (__DEV__) {
+          console.error('Failed to read notifications from local storage:', cacheErr);
+        }
       } finally {
         setIsLoading(false);
       }
@@ -258,7 +262,9 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
         await AsyncStorage.setItem('userData', JSON.stringify(updatedData));
       }
     } catch (error) {
-      console.error('Failed to sync notifications cache:', error);
+      if (__DEV__) {
+        console.error('Failed to sync notifications cache:', error);
+      }
     }
   };
 
@@ -330,26 +336,13 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
       {/* Header Bar */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <ArrowLeft size={moderateScale(22)} color="#FFFFFF" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>{t('notifications.screenTitle')}</Text>
-        <View style={styles.headerRightPlaceholder} />
-      </View>
+      <ScreenHeader title={t('notifications.screenTitle')} onBack={() => navigation.goBack()} />
 
       {isLoading ? (
-        <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color="#29B6F6" />
-        </View>
+        <Loader variant="fullscreen" />
       ) : (
         <ScrollView
           contentContainerStyle={styles.scrollContent}
@@ -360,42 +353,37 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
           {/* Cards List */}
           <View style={styles.cardsContainer}>
             {notifications.map((item) => (
-              <View key={item.id} style={styles.card}>
+              <Card key={item.id}>
                 <View style={styles.cardHeaderRow}>
                   <Text style={styles.cardTitle}>{t(item.titleKey)}</Text>
-                  {updatingId === item.id ? (
-                    <ActivityIndicator size="small" color="#29B6F6" />
-                  ) : (
-                    <Switch
-                      trackColor={{ false: '#2C303E', true: '#29B6F6' }}
-                      thumbColor={item.isEnabled ? '#FFFFFF' : '#8E93A6'}
-                      ios_backgroundColor="#2C303E"
-                      onValueChange={() => toggleSwitch(item.id)}
-                      value={item.isEnabled}
-                    />
-                  )}
+                  <Toggle
+                    value={item.isEnabled}
+                    onValueChange={() => toggleSwitch(item.id)}
+                    loading={updatingId === item.id}
+                    accessibilityLabel={t(item.titleKey)}
+                  />
                 </View>
 
                 <Text style={styles.cardDescription}>{t(item.descriptionKey)}</Text>
 
                 {item.isEnabled && item.time && (
-                  <View style={styles.timeContainer}>
-                    <View style={styles.divider} />
-                    <TouchableOpacity
-                      activeOpacity={0.7}
-                      style={styles.timePickerButton}
-                      onPress={() => handleEditTime(item)}
-                    >
-                      <View style={styles.timeTextRow}>
-                        <Clock size={moderateScale(20)} color="#29B6F6" />
-                        <Text style={styles.timeText}>{item.time}</Text>
-                      </View>
-                      <Pencil size={moderateScale(16)} color="#29B6F6" />
-                    </TouchableOpacity>
-                  </View>
+                  <ScalePressable
+                    style={styles.timePickerButton}
+                    pressedScale={0.98}
+                    onPress={() => handleEditTime(item)}
+                    accessibilityLabel={`${t(item.titleKey)}, ${item.time}`}
+                  >
+                    <View style={styles.clockCircle}>
+                      <Clock size={moderateScale(18)} color={palette.defaultAccent} />
+                    </View>
+                    <Text style={styles.timeText}>{item.time}</Text>
+                    <Pencil size={moderateScale(16)} color={palette.defaultAccent} />
+                  </ScalePressable>
                 )}
-              </View>
+              </Card>
             ))}
+            {/* Weekly report push (Pro, local notification, stored on the phone only) */}
+            <WeeklyReportToggleCard onUnlock={() => navigation.navigate('Subscription')} />
           </View>
 
           <Text style={styles.bottomNoticeText}>{t('notifications.bottomNotice')}</Text>
@@ -419,110 +407,70 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  backButton: {
-    width: scaleWidth(40),
-    height: scaleWidth(40),
-    borderRadius: scaleWidth(20),
-    backgroundColor: '#1E222D',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  headerRightPlaceholder: {
-    width: scaleWidth(40),
-  },
-  loaderContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    backgroundColor: palette.bg,
   },
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
-    paddingTop: scaleHeight(16),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.sm),
     paddingBottom: scaleHeight(40),
   },
   topNoticeText: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: '#8E93A6',
-    marginBottom: scaleHeight(16),
-    paddingHorizontal: scaleWidth(4),
+    ...text(typography.secondary, palette.textSecondary),
+    lineHeight: moderateScale(17),
+    marginBottom: scaleHeight(spacing.lg),
+    paddingHorizontal: scaleWidth(spacing.xxs),
   },
   bottomNoticeText: {
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    color: '#8E93A6',
-    marginTop: scaleHeight(20),
-    paddingHorizontal: scaleWidth(4),
-    lineHeight: moderateScale(18),
+    ...text(typography.secondary, palette.textMuted),
+    marginTop: scaleHeight(spacing.xl),
+    paddingHorizontal: scaleWidth(spacing.xxs),
+    lineHeight: moderateScale(17),
   },
   cardsContainer: {
-    gap: scaleHeight(14),
-  },
-  card: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(20),
-    padding: moderateScale(16),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.05)',
+    gap: scaleHeight(spacing.md),
   },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: scaleHeight(6),
+    marginBottom: scaleHeight(spacing.xs),
   },
   cardTitle: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
+    ...text(typography.cardTitle),
     flex: 1,
-    marginRight: scaleWidth(10),
+    marginRight: scaleWidth(spacing.md),
   },
   cardDescription: {
-    fontSize: moderateScale(13),
+    ...text(typography.body, palette.textSecondary),
     fontWeight: '500',
-    color: 'rgba(255, 255, 255, 0.7)',
-    lineHeight: moderateScale(18),
-  },
-  timeContainer: {
-    marginTop: scaleHeight(12),
-  },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
-    marginBottom: scaleHeight(12),
+    lineHeight: moderateScale(19),
   },
   timePickerButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: scaleHeight(2),
+    marginTop: scaleHeight(spacing.md),
+    paddingLeft: scaleWidth(spacing.xs),
+    paddingRight: scaleWidth(spacing.card),
+    minHeight: moderateScale(48),
+    borderRadius: radius.md,
+    backgroundColor: withAlpha(palette.defaultAccent, 0.1),
+    borderWidth: 1,
+    borderColor: withAlpha(palette.defaultAccent, 0.25),
   },
-  timeTextRow: {
-    flexDirection: 'row',
+  clockCircle: {
+    width: moderateScale(34),
+    height: moderateScale(34),
+    borderRadius: moderateScale(17),
+    backgroundColor: withAlpha(palette.defaultAccent, 0.18),
     alignItems: 'center',
-    gap: scaleWidth(10),
+    justifyContent: 'center',
+    marginRight: scaleWidth(spacing.md),
   },
   timeText: {
+    flex: 1,
     fontSize: moderateScale(17),
-    fontWeight: '700',
-    color: '#FFFFFF',
+    fontWeight: '800',
+    color: palette.textPrimary,
   },
 });
 

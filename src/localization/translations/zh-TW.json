@@ -148,6 +148,9 @@
       "networkError": "發生網路錯誤。"
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "跳至今天"
+  },
   "dashboard": {
       "addHabitA11y": "新增習慣",
       "card": {
@@ -305,7 +308,10 @@
     "error": "錯誤",
     "success": "成功",
     "cancel": "取消",
-    "goBack": "返回"
+    "goBack": "返回",
+    "previousMonth": "上個月",
+    "nextMonth": "下個月",
+    "remove": "移除"
   },
   "habitDetails": {
     "currentStreak": "目前連續",
@@ -368,7 +374,11 @@
     },
     "legend": {
       "allComplete": "全部完成",
-      "someComplete": "部分完成"
+      "someComplete": "部分完成",
+      "complete": "完成",
+      "partial": "部分",
+      "missed": "錯過",
+      "vacation": "休假"
     },
     "quote": "跨出第一步總是孤單且艱難的，但您一定能做到！",
     "currentStreak": "目前連續",
@@ -382,8 +392,221 @@
     "averagePerDaily": "每日平均完成",
     "errors": {
       "fetchFailedTitle": "錯誤",
+      "invalidDate": "日期無效。",
+      "invalidRange": "日期範圍無效。",
+      "rangeTooLong": "日期範圍太長。",
+      "habitNotFound": "此習慣已不存在。",
       "fetchFailedMessage": "無法載入習慣統計數據。"
-    }
+    },
+    "allTime": "全部時間",
+    "preview": "範例資料",
+    "proOnly": "僅限 Pro",
+    "retry": "重試",
+    "dailyAverage": "每日平均",
+    "prevPeriod": "上一期間",
+    "nextPeriod": "下一期間",
+    "periods": {
+      "week": "週",
+      "month": "月",
+      "year": "年",
+      "all": "全部"
+    },
+    "states": {
+      "offline": "離線 · 顯示 {{time}} 的資料",
+      "loadFailed": "無法載入統計資料",
+      "emptyTitle": "尚無統計資料",
+      "emptyMessage": "在「今天」完成第一個習慣,你的進度就會顯示在這裡。",
+      "emptyAction": "前往今天"
+    },
+    "streak": {
+      "newRecord": "新紀錄!繼續保持",
+      "startToday": "完成今天的習慣來開始連續紀錄",
+      "toBeatRecord": "再 {{days}} 就能打破紀錄"
+    },
+    "chart": {
+      "title": "已完成與已排定",
+      "a11y": "已完成 {{completed}} / {{scheduled}} 個排定習慣",
+      "completed": "已完成",
+      "scheduled": "已排定"
+    },
+    "motivation": {
+      "allDoneToday": "今天的習慣全部完成,太棒了!",
+      "newRecord": "新紀錄:連續 {{days}}!",
+      "nearRecord": "快到了:再 {{days}} 就是新紀錄。",
+      "milestone": "連續 {{days}}!你正在養成真正的習慣。",
+      "comeback": "歡迎回來!今天是新的開始。",
+      "newUser": "每段連續紀錄都從一天開始。今天就開始吧。",
+      "default": "跨出第一步總是孤單且艱難的，但您一定能做到！"
+    },
+    "daySheet": {
+      "close": "關閉",
+      "error": "無法載入這一天。",
+      "empty": "這一天沒有排定的習慣。",
+      "done": "完成",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "徽章",
+      "earned": "已獲得",
+      "none": "還沒有徽章。繼續努力獲得第一枚!",
+      "next": "下一個:{{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "你已獲得所有徽章!",
+      "streak": "連續 {{n}} 天",
+      "perfectDays": "{{n}} 個完美日",
+      "completions": "完成 {{n}} 次"
+    },
+    "sample": {
+      "water": "喝水",
+      "read": "閱讀",
+      "meditate": "冥想",
+      "walk": "散步"
+    },
+    "insights": {
+      "title": "洞察",
+      "error": "無法載入洞察。",
+      "strength": {
+        "title": "習慣強度",
+        "overall": "整體強度",
+        "subtitle": "每完成一個排定日就會上升,錯過時會慢慢下降。",
+        "empty": "新增習慣即可查看強度。",
+        "up": "上升",
+        "down": "下降",
+        "flat": "持平"
+      },
+      "trend": {
+        "title": "趨勢",
+        "current": "本期間",
+        "previous": "上一期間",
+        "noPrevious": "歷史資料還不足以比較。",
+        "points": "點",
+        "vs": {
+          "week": "與上週相比",
+          "month": "與上月相比",
+          "year": "與去年相比"
+        }
+      },
+      "weekday": {
+        "title": "最佳與最難的日子",
+        "best": "最佳:{{day}}",
+        "worst": "最難:{{day}}",
+        "notEnough": "資料還不夠。"
+      },
+      "time": {
+        "title": "投入時間",
+        "total": "總計",
+        "average": "每個活躍日",
+        "bestDay": "最佳一天({{day}})",
+        "bestDayNone": "最佳一天",
+        "hoursMinutes": "{{h}} 小時 {{m}} 分",
+        "minutes": "{{m}} 分"
+      },
+      "smart": {
+        "title": "智慧洞察",
+        "locked": "記錄 7 天即可解鎖洞察",
+        "progress": "{{value}} / {{target}} 天",
+        "none": "目前沒有新洞察,繼續記錄吧!",
+        "strongest": "{{habit}} 是你最強的習慣({{n}}/100)。",
+        "slipping": "{{habit}} 本週下降了 {{n}} 點,今天跨出一小步會有幫助。",
+        "weakWeekday": "{{day}} 是你最難的一天,試著安排較輕鬆的習慣。",
+        "improving": "你的完成率比上一期間提高了 {{n}} 點。",
+        "improvingHabit": "{{habit}} 本週上升了 {{n}} 點,很棒!"
+      },
+      "correlations": {
+        "title": "常一起出現的習慣",
+        "item": "有做 {{a}} 的日子,你更常做 {{b}}",
+        "detail": "{{b}}:有做時 {{withA}}%,沒做時 {{withoutA}}%",
+        "none": "還沒有模式,記錄幾週後就會出現。",
+        "note": "這是模式,不是證明。"
+      },
+      "locked": {
+        "title": "用 Pro 解鎖你的洞察",
+        "message": "查看習慣強度、趨勢、最佳日子和智慧建議。",
+        "cta": "解鎖 Pro",
+        "headline": "解鎖你的洞察",
+        "personal": "已完成習慣：{{n}}。看看你哪一天最強。",
+        "benefit1": "查看你最強的日子",
+        "benefit2": "追蹤習慣強度",
+        "benefit3": "分享每週報告",
+        "ctaPro": "用 Pro 解鎖",
+        "ctaA11y": "用 Pro 解鎖。會開啟訂閱畫面。",
+        "sample": "範例預覽",
+        "sampleA11y": "範例預覽。這些卡片顯示的是範例資料，不是你的資料。"
+      },
+      "tools": {
+        "title": "更多統計",
+        "heatmap": "年度熱圖",
+        "heatmapHint": "一眼看完整年",
+        "report": "成績單",
+        "reportHint": "分享你的每週或每月成果",
+        "export": "匯出資料",
+        "exportHint": "將紀錄下載為 CSV 檔"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "目前連續紀錄",
+      "longestStreak": "最長連續紀錄",
+      "completionRate": "完成率(90 天)",
+      "totalCount": "完成次數(90 天)",
+      "totalMinutes": "分鐘(90 天)",
+      "last90": "最近 90 天",
+      "error": "無法載入這個習慣的統計資料。"
+    },
+    "heatmap": {
+      "title": "年度熱圖",
+      "perfectDays": "完美日:{{days}}",
+      "tooltip": "完成 {{completed}} / {{scheduled}}",
+      "nothing": "沒有排定",
+      "tapHint": "點一下日期查看詳情",
+      "less": "少",
+      "more": "多",
+      "error": "無法載入這一年。"
+    },
+    "report": {
+      "screenTitle": "成績單",
+      "title": {
+        "week": "每週報告",
+        "month": "每月報告"
+      },
+      "toggle": {
+        "week": "每週",
+        "month": "每月"
+      },
+      "completed": "已完成",
+      "perfectDays": "完美日",
+      "streak": "連續天數",
+      "proTitle": "Pro 洞察",
+      "bestDay": "最佳日子",
+      "topHabit": "最佳習慣",
+      "share": "分享圖片",
+      "shareTitle": "我的 HabitZest 報告",
+      "proLocked": "升級 Pro,報告可加入習慣強度、最佳日子、最佳習慣與趨勢。",
+      "error": "無法載入報告。",
+      "a11y": "完成率 {{rate}}%,已完成 {{completed}},完美日 {{perfect}} 天,連續 {{streak}} 天"
+    },
+    "export": {
+      "title": "匯出資料",
+      "range": "日期範圍",
+      "presets": {
+        "7": "7 天",
+        "30": "30 天",
+        "90": "90 天",
+        "year": "今年",
+        "custom": "自訂"
+      },
+      "start": "從",
+      "end": "到",
+      "invalid": "開始日期必須早於結束日期。",
+      "tooLong": "最多選擇 {{max}} 天。",
+      "formatTitle": "CSV 檔案",
+      "formatHint": "每個習慣每天一列:date, habit, scheduled, status。可用 Excel、Numbers 和 Google 試算表開啟。",
+      "button": "匯出 CSV",
+      "preparing": "準備中…",
+      "empty": "此範圍內沒有習慣。",
+      "error": "匯出失敗,請再試一次。",
+      "shareTitle": "HabitZest 資料匯出"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "還原購買",
@@ -710,6 +933,14 @@
     "alerts": {
       "errorTitle": "錯誤",
       "genericUpdateError": "無法更新通知設定。"
+    },
+    "weeklyReport": {
+      "title": "每週報告",
+      "description": "每週日晚上:用數字回顧你的一週。",
+      "pro": "PRO",
+      "pushTitle": "你的一週習慣回顧",
+      "pushBody": "看看這週表現如何,以及接下來該專注什麼。",
+      "pushBodyStats": "你完成了 {{scheduled}} 個習慣中的 {{completed}} 個（{{rate}}%）。看看你的這一週。"
     }
   },
   "settings": {
@@ -723,7 +954,7 @@
     "privacyPolicy": "隱私權政策",
     "rateUs": "給我們評分",
     "shareApp": "分享應用程式",
-    "shareMessage": "快來試試 Habitly！這是一款能幫您培養日常習慣並達成目標的超棒 App。\n\n📱 Android 下載：{{playStoreUrl}}\n🍏 iOS 下載：{{appStoreUrl}}",
+    "shareMessage": "快來試試 HabitZest！這是一款能幫您培養日常習慣並達成目標的超棒 App。\n\n📱 Android 下載：{{playStoreUrl}}\n🍏 iOS 下載：{{appStoreUrl}}",
     "errors": {
       "failedUpdate": "無法更新設定，請重試。",
       "unexpectedNetwork": "發生未知的網路連線錯誤。",
@@ -732,5 +963,53 @@
       "whatsapp": "此裝置上未安裝或無法使用 WhatsApp。",
       "genericLink": "開啟連結時發生錯誤。"
     }
+  },
+  "widgets": {
+    "settingsRow": "新增小工具",
+    "settingsRowSubtitle": "在主畫面查看今天的習慣",
+    "title": "小工具",
+    "lockedTitle": "需要 Pro",
+    "lockedSubtitle": "小工具是 HabitZest Pro 功能。",
+    "benefitProgress": "一眼看到今天的進度",
+    "benefitStreak": "每天守住你的連續紀錄",
+    "benefitLockScreen": "在支援的裝置上從鎖定畫面查看",
+    "upgrade": "升級至 Pro",
+    "notNow": "稍後再說",
+    "unlocked": "小工具已解鎖，正在更新你的小工具。",
+    "proTitle": "新增 HabitZest 小工具",
+    "proSubtitle": "今天的習慣，一眼就能看到。",
+    "chooseSize": "選擇大小",
+    "sizeSmall": "小",
+    "sizeMedium": "中",
+    "sizeLarge": "大",
+    "addToHome": "新增至主畫面",
+    "pinRequested": "在對話框中確認即可放置小工具。",
+    "pinFailed": "無法自動新增小工具，請依照下方步驟操作。",
+    "manualTitle": "從主畫面新增",
+    "android1": "在主畫面的空白處按住不放。",
+    "android2": "點選「小工具」。",
+    "android3": "找到 HabitZest，然後按住一個小工具。",
+    "android4": "將它拖到主畫面後放開。",
+    "androidLockNote": "鎖定畫面小工具僅適用於部分裝置。",
+    "iosHomeTitle": "主畫面",
+    "iosHome1": "按住主畫面的空白區域，直到 App 開始晃動。",
+    "iosHome2": "點一下「編輯」，再點「加入小工具」（或角落的 +）。",
+    "iosHome3": "搜尋 HabitZest，選擇大小後點一下「加入小工具」。",
+    "iosLockTitle": "鎖定畫面",
+    "iosLock1": "鎖定 iPhone，然後按住鎖定畫面。",
+    "iosLock2": "點一下「自訂」，再點「鎖定畫面」。",
+    "iosLock3": "點一下時鐘下方的區域，選擇 HabitZest，然後點一下「完成」。",
+    "iosLockOld": "鎖定畫面小工具需要 iOS 16 或以上版本。",
+    "previewLabel": "小工具預覽",
+    "previewToday": "今天",
+    "previewDone": "已完成 {{done}}/{{total}}",
+    "previewUpNext": "接下來",
+    "previewHabit1": "喝水",
+    "previewHabit2": "閱讀 10 頁",
+    "previewHabit3": "冥想",
+    "promoTitle": "將 HabitZest 加入主畫面",
+    "promoText": "一眼看到今天的習慣，讓連續紀錄持續下去。",
+    "promoAdd": "新增小工具",
+    "promoLater": "稍後再說"
   }
 }

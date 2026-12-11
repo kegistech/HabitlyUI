@@ -148,6 +148,9 @@
       "networkError": "Se ha producido un error de red."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Ir a hoy"
+  },
   "dashboard": {
       "addHabitA11y": "Añadir un nuevo hábito",
       "card": {
@@ -306,7 +309,10 @@
     "error": "Error",
     "success": "Éxito",
     "cancel": "Cancelar",
-    "goBack": "Volver"
+    "goBack": "Volver",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "remove": "Eliminar"
   },
   "habitDetails": {
     "currentStreak": "Tu racha actual",
@@ -369,7 +375,11 @@
     },
     "legend": {
       "allComplete": "Todos completados",
-      "someComplete": "Algunos completados"
+      "someComplete": "Algunos completados",
+      "complete": "Completo",
+      "partial": "Parcial",
+      "missed": "Fallado",
+      "vacation": "Vacaciones"
     },
     "quote": "El primer paso es el más difícil. Sin dudas, puedes lograrlo.",
     "currentStreak": "Tu racha actual",
@@ -383,8 +393,221 @@
     "averagePerDaily": "Promedio diario",
     "errors": {
       "fetchFailedTitle": "Error",
+      "invalidDate": "Esa fecha no es válida.",
+      "invalidRange": "Ese rango de fechas no es válido.",
+      "rangeTooLong": "Ese rango de fechas es demasiado largo.",
+      "habitNotFound": "Este hábito ya no existe.",
       "fetchFailedMessage": "Error al cargar las estadísticas del hábito."
-    }
+    },
+    "allTime": "Todo el tiempo",
+    "preview": "Datos de ejemplo",
+    "proOnly": "Solo Pro",
+    "retry": "Reintentar",
+    "dailyAverage": "Promedio diario",
+    "prevPeriod": "Periodo anterior",
+    "nextPeriod": "Periodo siguiente",
+    "periods": {
+      "week": "Semana",
+      "month": "Mes",
+      "year": "Año",
+      "all": "Todo"
+    },
+    "states": {
+      "offline": "Sin conexión · datos de {{time}}",
+      "loadFailed": "No se pudieron cargar tus estadísticas",
+      "emptyTitle": "Aún no hay estadísticas",
+      "emptyMessage": "Completa tu primer hábito en Hoy y tu progreso aparecerá aquí.",
+      "emptyAction": "Ir a Hoy"
+    },
+    "streak": {
+      "newRecord": "¡Nuevo récord! Sigue así",
+      "startToday": "Completa los hábitos de hoy para empezar una racha",
+      "toBeatRecord": "Faltan {{days}} para batir tu récord"
+    },
+    "chart": {
+      "title": "Completados vs programados",
+      "a11y": "{{completed}} de {{scheduled}} hábitos programados completados",
+      "completed": "Completados",
+      "scheduled": "Programados"
+    },
+    "motivation": {
+      "allDoneToday": "Todos los hábitos hechos hoy. ¡Buen trabajo!",
+      "newRecord": "¡Nuevo récord: {{days}} seguidos!",
+      "nearRecord": "Casi: faltan {{days}} para un nuevo récord.",
+      "milestone": "¡Racha de {{days}}! Estás creando un hábito de verdad.",
+      "comeback": "¡Bienvenido de nuevo! Hoy es un nuevo comienzo.",
+      "newUser": "Toda racha empieza con un día. Empieza la tuya hoy.",
+      "default": "El primer paso es el más difícil. Sin dudas, puedes lograrlo."
+    },
+    "daySheet": {
+      "close": "Cerrar",
+      "error": "No se pudo cargar este día.",
+      "empty": "No había hábitos programados este día.",
+      "done": "Hecho",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Insignias",
+      "earned": "Obtenida",
+      "none": "Aún no tienes insignias. ¡Sigue para conseguir la primera!",
+      "next": "Siguiente: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "¡Has conseguido todas las insignias!",
+      "streak": "Racha de {{n}} días",
+      "perfectDays": "{{n}} días perfectos",
+      "completions": "{{n}} completados"
+    },
+    "sample": {
+      "water": "Beber agua",
+      "read": "Leer",
+      "meditate": "Meditar",
+      "walk": "Caminar"
+    },
+    "insights": {
+      "title": "Análisis",
+      "error": "No se pudieron cargar tus análisis.",
+      "strength": {
+        "title": "Fuerza del hábito",
+        "overall": "Fuerza general",
+        "subtitle": "Crece cada día programado que completas y baja despacio cuando fallas.",
+        "empty": "Añade hábitos para ver su fuerza.",
+        "up": "subiendo",
+        "down": "bajando",
+        "flat": "estable"
+      },
+      "trend": {
+        "title": "Tendencia",
+        "current": "Este periodo",
+        "previous": "Periodo anterior",
+        "noPrevious": "Aún no hay historial suficiente para comparar.",
+        "points": "puntos",
+        "vs": {
+          "week": "vs la semana pasada",
+          "month": "vs el mes pasado",
+          "year": "vs el año pasado"
+        }
+      },
+      "weekday": {
+        "title": "Mejores y peores días",
+        "best": "Mejor: {{day}}",
+        "worst": "Más difícil: {{day}}",
+        "notEnough": "Aún no hay datos suficientes."
+      },
+      "time": {
+        "title": "Tiempo dedicado",
+        "total": "Total",
+        "average": "Por día activo",
+        "bestDay": "Mejor día ({{day}})",
+        "bestDayNone": "Mejor día",
+        "hoursMinutes": "{{h}} h {{m}} min",
+        "minutes": "{{m}} min"
+      },
+      "smart": {
+        "title": "Análisis inteligentes",
+        "locked": "Registra 7 días para desbloquear los análisis",
+        "progress": "{{value}} de {{target}} días",
+        "none": "No hay análisis nuevos por ahora. ¡Sigue registrando!",
+        "strongest": "{{habit}} es tu hábito más fuerte ({{n}}/100).",
+        "slipping": "{{habit}} bajó {{n}} puntos esta semana. Un pequeño paso hoy ayuda.",
+        "weakWeekday": "El {{day}} es tu día más difícil. Prueba a planificar hábitos más ligeros.",
+        "improving": "Tu tasa de cumplimiento subió {{n}} puntos respecto al periodo anterior.",
+        "improvingHabit": "{{habit}} ganó {{n}} puntos esta semana. ¡Bien!"
+      },
+      "correlations": {
+        "title": "Hábitos que van juntos",
+        "item": "Los días con {{a}}, haces {{b}} más a menudo",
+        "detail": "{{b}}: {{withA}} % con él, {{withoutA}} % sin él",
+        "none": "Aún no hay patrones. Aparecen tras unas semanas de registro.",
+        "note": "Patrones, no pruebas."
+      },
+      "locked": {
+        "title": "Desbloquea tus análisis con Pro",
+        "message": "Mira la fuerza de tus hábitos, tendencias, tus mejores días y consejos.",
+        "cta": "Desbloquear Pro",
+        "headline": "Desbloquea tus análisis",
+        "personal": "Hábitos completados: {{n}}. Descubre en qué día eres más constante.",
+        "benefit1": "Ve tus días más fuertes",
+        "benefit2": "Sigue la fuerza de tus hábitos",
+        "benefit3": "Comparte informes semanales",
+        "ctaPro": "Desbloquear con Pro",
+        "ctaA11y": "Desbloquear con Pro. Abre la pantalla de suscripción.",
+        "sample": "Vista de ejemplo",
+        "sampleA11y": "Vista de ejemplo. Estas tarjetas muestran datos de ejemplo, no los tuyos."
+      },
+      "tools": {
+        "title": "Más estadísticas",
+        "heatmap": "Mapa anual",
+        "heatmapHint": "Todo tu año de un vistazo",
+        "report": "Boletín",
+        "reportHint": "Comparte tus resultados semanales o mensuales",
+        "export": "Exportar datos",
+        "exportHint": "Descarga tu historial como archivo CSV"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Racha actual",
+      "longestStreak": "Racha más larga",
+      "completionRate": "Tasa de cumplimiento (90 días)",
+      "totalCount": "Veces completado (90 días)",
+      "totalMinutes": "Minutos (90 días)",
+      "last90": "Últimos 90 días",
+      "error": "No se pudieron cargar las estadísticas de este hábito."
+    },
+    "heatmap": {
+      "title": "Mapa anual",
+      "perfectDays": "Días perfectos: {{days}}",
+      "tooltip": "{{completed}} de {{scheduled}} hechos",
+      "nothing": "Nada programado",
+      "tapHint": "Toca un día para ver el detalle",
+      "less": "Menos",
+      "more": "Más",
+      "error": "No se pudo cargar este año."
+    },
+    "report": {
+      "screenTitle": "Boletín",
+      "title": {
+        "week": "Informe semanal",
+        "month": "Informe mensual"
+      },
+      "toggle": {
+        "week": "Semanal",
+        "month": "Mensual"
+      },
+      "completed": "Completados",
+      "perfectDays": "Días perfectos",
+      "streak": "Días de racha",
+      "proTitle": "Análisis Pro",
+      "bestDay": "Mejor día",
+      "topHabit": "Hábito destacado",
+      "share": "Compartir imagen",
+      "shareTitle": "Mi informe de HabitZest",
+      "proLocked": "Añade la fuerza del hábito, el mejor día, el hábito destacado y la tendencia a tu informe con Pro.",
+      "error": "No se pudo cargar tu informe.",
+      "a11y": "Tasa de cumplimiento {{rate}} %, {{completed}} completados, {{perfect}} días perfectos, racha de {{streak}} días"
+    },
+    "export": {
+      "title": "Exportar datos",
+      "range": "Rango de fechas",
+      "presets": {
+        "7": "7 días",
+        "30": "30 días",
+        "90": "90 días",
+        "year": "Este año",
+        "custom": "Personalizado"
+      },
+      "start": "Desde",
+      "end": "Hasta",
+      "invalid": "La fecha de inicio debe ser anterior a la de fin.",
+      "tooLong": "Elige como máximo {{max}} días.",
+      "formatTitle": "Archivo CSV",
+      "formatHint": "Una fila por hábito y día: date, habit, scheduled, status. Se abre en Excel, Numbers y Hojas de cálculo de Google.",
+      "button": "Exportar CSV",
+      "preparing": "Preparando…",
+      "empty": "No hay hábitos en este rango de fechas.",
+      "error": "La exportación falló. Inténtalo de nuevo.",
+      "shareTitle": "Exportación de datos de HabitZest"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "RESTAURAR",
@@ -711,6 +934,14 @@
     "alerts": {
       "errorTitle": "Error",
       "genericUpdateError": "Error al actualizar la configuración de notificaciones."
+    },
+    "weeklyReport": {
+      "title": "Informe semanal",
+      "description": "Cada domingo por la tarde: tu semana en números.",
+      "pro": "PRO",
+      "pushTitle": "Tu semana en hábitos",
+      "pushBody": "Mira cómo fue tu semana y en qué centrarte después.",
+      "pushBodyStats": "Completaste {{completed}} de {{scheduled}} hábitos ({{rate}} %). Mira tu semana."
     }
   },
   "settings": {
@@ -724,7 +955,7 @@
     "privacyPolicy": "Privacidad y política",
     "rateUs": "Valóranos",
     "shareApp": "Compartir aplicación",
-    "shareMessage": "¡Echa un vistazo a Habitly! Te ayuda a realizar un seguimiento de tus hábitos diarios y alcanzar tus objetivos.\n\n📱 Descargar para Android: {{playStoreUrl}}\n🍏 Descargar para iOS: {{appStoreUrl}}",
+    "shareMessage": "¡Echa un vistazo a HabitZest! Te ayuda a realizar un seguimiento de tus hábitos diarios y alcanzar tus objetivos.\n\n📱 Descargar para Android: {{playStoreUrl}}\n🍏 Descargar para iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Error al actualizar los ajustes. Inténtalo de nuevo.",
       "unexpectedNetwork": "Ocurrió un error de red inesperado.",
@@ -733,5 +964,53 @@
       "whatsapp": "WhatsApp no está instalado o disponible en este dispositivo.",
       "genericLink": "Ocurrió un error inesperado al intentar abrir el enlace."
     }
+  },
+  "widgets": {
+    "settingsRow": "Añadir widget",
+    "settingsRowSubtitle": "Ve los hábitos de hoy en tu pantalla de inicio",
+    "title": "Widgets",
+    "lockedTitle": "Requiere Pro",
+    "lockedSubtitle": "Los widgets son una función de HabitZest Pro.",
+    "benefitProgress": "Ve el progreso de hoy de un vistazo",
+    "benefitStreak": "Protege tu racha cada día",
+    "benefitLockScreen": "Acceso desde la pantalla de bloqueo en dispositivos compatibles",
+    "upgrade": "Mejorar a Pro",
+    "notNow": "Ahora no",
+    "unlocked": "Widgets desbloqueados. Tus widgets se están actualizando.",
+    "proTitle": "Añade un widget de HabitZest",
+    "proSubtitle": "Ten los hábitos de hoy a un vistazo.",
+    "chooseSize": "Elige un tamaño",
+    "sizeSmall": "Pequeño",
+    "sizeMedium": "Mediano",
+    "sizeLarge": "Grande",
+    "addToHome": "Añadir a la pantalla de inicio",
+    "pinRequested": "Confirma en el cuadro de diálogo para colocar el widget.",
+    "pinFailed": "No se pudo añadir el widget automáticamente. Sigue los pasos de abajo.",
+    "manualTitle": "Añádelo desde tu pantalla de inicio",
+    "android1": "Mantén pulsado un espacio vacío de tu pantalla de inicio.",
+    "android2": "Toca Widgets.",
+    "android3": "Busca HabitZest y mantén pulsado un widget.",
+    "android4": "Arrástralo a tu pantalla de inicio y suéltalo.",
+    "androidLockNote": "Los widgets en la pantalla de bloqueo solo están disponibles en algunos dispositivos.",
+    "iosHomeTitle": "Pantalla de inicio",
+    "iosHome1": "Mantén pulsada una zona vacía de la pantalla de inicio hasta que las apps se muevan.",
+    "iosHome2": "Toca Editar y luego Añadir widget (o + en la esquina).",
+    "iosHome3": "Busca HabitZest, elige un tamaño y toca Añadir widget.",
+    "iosLockTitle": "Pantalla de bloqueo",
+    "iosLock1": "Bloquea tu iPhone y mantén pulsada la pantalla de bloqueo.",
+    "iosLock2": "Toca Personalizar y luego Pantalla de bloqueo.",
+    "iosLock3": "Toca la zona bajo el reloj, elige HabitZest y toca OK.",
+    "iosLockOld": "Los widgets de la pantalla de bloqueo requieren iOS 16 o posterior.",
+    "previewLabel": "Vista previa del widget",
+    "previewToday": "Hoy",
+    "previewDone": "{{done}}/{{total}} hechos",
+    "previewUpNext": "Siguiente",
+    "previewHabit1": "Beber agua",
+    "previewHabit2": "Leer 10 páginas",
+    "previewHabit3": "Meditar",
+    "promoTitle": "Añade HabitZest a tu pantalla de inicio",
+    "promoText": "Ve los hábitos de hoy de un vistazo y mantén tu racha.",
+    "promoAdd": "Añadir widget",
+    "promoLater": "Quizás más tarde"
   }
 }

@@ -1,5 +1,6 @@
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RouteProp } from '@react-navigation/native';
+import type { HabitRef } from '../services/stats/types';
 
 export type RootStackParamList = {
   Splash: undefined;
@@ -9,7 +10,7 @@ export type RootStackParamList = {
   ForgotPassword:undefined;
   WakeUpTime:undefined;
   ReflectionTime:undefined;
-  Dashboard: {review?:number}|undefined;
+  Dashboard: undefined;
   CreateHabit: undefined;
   CreateRegularHabit:{ habitName?: string; habitMasterId?:string | number; habitData?:any } | undefined;
   CreateOneTimeHabit: { habitName?: string; habitMasterId?:string | number; habitData?:any } | undefined;
@@ -24,6 +25,7 @@ export type RootStackParamList = {
   Notifications: undefined;
   Settings: undefined;
   Subscription: undefined;
+  AddWidget: undefined;
   HabitDetails: {
    habitData?:any
   };
@@ -31,6 +33,11 @@ export type RootStackParamList = {
   Help: undefined;
   LanguageSelector:undefined;
   SelectLanguage: undefined;
+  // Stats Pro screens (added with the Stats redesign)
+  StatsHabitDetail: { habit: HabitRef };
+  YearHeatmap: undefined;
+  ReportCard: undefined;
+  ExportData: undefined;
 };
 
 export type NavigationProps<T extends keyof RootStackParamList> = {

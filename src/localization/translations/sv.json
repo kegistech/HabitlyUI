@@ -148,6 +148,9 @@
       "networkError": "Ett nätverksfel uppstod."
     }
   },
+  "weekStrip": {
+    "goToTodayA11y": "Gå till i dag"
+  },
   "dashboard": {
       "addHabitA11y": "Lägg till en ny vana",
       "card": {
@@ -305,7 +308,10 @@
     "error": "Fel",
     "success": "Klart",
     "cancel": "Avbryt",
-    "goBack": "Gå tillbaka"
+    "goBack": "Gå tillbaka",
+    "previousMonth": "Föregående månad",
+    "nextMonth": "Nästa månad",
+    "remove": "Ta bort"
   },
   "habitDetails": {
     "currentStreak": "Nuvarande svit",
@@ -368,7 +374,11 @@
     },
     "legend": {
       "allComplete": "Alla slutförda",
-      "someComplete": "Vissa slutförda"
+      "someComplete": "Vissa slutförda",
+      "complete": "Klar",
+      "partial": "Delvis",
+      "missed": "Missad",
+      "vacation": "Semester"
     },
     "quote": "Det första steget är alltid det svåraste, men du klarar det!",
     "currentStreak": "Nuvarande svit",
@@ -382,8 +392,221 @@
     "averagePerDaily": "Genomsnitt per dag",
     "errors": {
       "fetchFailedTitle": "Fel",
+      "invalidDate": "Datumet är ogiltigt.",
+      "invalidRange": "Datumintervallet är ogiltigt.",
+      "rangeTooLong": "Datumintervallet är för långt.",
+      "habitNotFound": "Den här vanan finns inte längre.",
       "fetchFailedMessage": "Det gick inte att hämta vanestatistik."
-    }
+    },
+    "allTime": "Hela tiden",
+    "preview": "Exempeldata",
+    "proOnly": "Endast Pro",
+    "retry": "Försök igen",
+    "dailyAverage": "Dagligt snitt",
+    "prevPeriod": "Föregående period",
+    "nextPeriod": "Nästa period",
+    "periods": {
+      "week": "Vecka",
+      "month": "Månad",
+      "year": "År",
+      "all": "Allt"
+    },
+    "states": {
+      "offline": "Offline · data från {{time}}",
+      "loadFailed": "Det gick inte att ladda din statistik",
+      "emptyTitle": "Ingen statistik än",
+      "emptyMessage": "Slutför din första vana under Idag så visas dina framsteg här.",
+      "emptyAction": "Gå till Idag"
+    },
+    "streak": {
+      "newRecord": "Nytt rekord! Fortsätt så",
+      "startToday": "Slutför dagens vanor för att starta en svit",
+      "toBeatRecord": "{{days}} kvar till ditt rekord"
+    },
+    "chart": {
+      "title": "Slutförda vs planerade",
+      "a11y": "{{completed}} av {{scheduled}} planerade vanor slutförda",
+      "completed": "Slutförda",
+      "scheduled": "Planerade"
+    },
+    "motivation": {
+      "allDoneToday": "Alla vanor klara i dag. Bra jobbat!",
+      "newRecord": "Nytt rekord: {{days}} i rad!",
+      "nearRecord": "Nästan: {{days}} kvar till nytt rekord.",
+      "milestone": "{{days}} i rad! Du bygger en riktig vana.",
+      "comeback": "Välkommen tillbaka! I dag är en nystart.",
+      "newUser": "Varje svit börjar med en dag. Starta din i dag.",
+      "default": "Det första steget är alltid det svåraste, men du klarar det!"
+    },
+    "daySheet": {
+      "close": "Stäng",
+      "error": "Det gick inte att ladda den här dagen.",
+      "empty": "Inga vanor var planerade den här dagen.",
+      "done": "Klar",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Märken",
+      "earned": "Intjänat",
+      "none": "Inga märken än. Fortsätt för att få ditt första!",
+      "next": "Nästa: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "Du har tjänat alla märken!",
+      "streak": "{{n}} dagar i rad",
+      "perfectDays": "{{n}} perfekta dagar",
+      "completions": "{{n}} slutförda"
+    },
+    "sample": {
+      "water": "Dricka vatten",
+      "read": "Läsa",
+      "meditate": "Meditera",
+      "walk": "Promenera"
+    },
+    "insights": {
+      "title": "Insikter",
+      "error": "Det gick inte att ladda dina insikter.",
+      "strength": {
+        "title": "Vanestyrka",
+        "overall": "Total styrka",
+        "subtitle": "Växer varje planerad dag du slutför och sjunker långsamt när du missar.",
+        "empty": "Lägg till vanor för att se deras styrka.",
+        "up": "stigande",
+        "down": "sjunkande",
+        "flat": "stabil"
+      },
+      "trend": {
+        "title": "Trend",
+        "current": "Den här perioden",
+        "previous": "Föregående period",
+        "noPrevious": "Inte tillräckligt med historik för att jämföra än.",
+        "points": "poäng",
+        "vs": {
+          "week": "jämfört med förra veckan",
+          "month": "jämfört med förra månaden",
+          "year": "jämfört med förra året"
+        }
+      },
+      "weekday": {
+        "title": "Bästa och tuffaste dagar",
+        "best": "Bäst: {{day}}",
+        "worst": "Tuffast: {{day}}",
+        "notEnough": "Inte tillräckligt med data än."
+      },
+      "time": {
+        "title": "Tid",
+        "total": "Totalt",
+        "average": "Per aktiv dag",
+        "bestDay": "Bästa dag ({{day}})",
+        "bestDayNone": "Bästa dag",
+        "hoursMinutes": "{{h}} h {{m}} min",
+        "minutes": "{{m}} min"
+      },
+      "smart": {
+        "title": "Smarta insikter",
+        "locked": "Registrera i 7 dagar för att låsa upp insikter",
+        "progress": "{{value}} av {{target}} dagar",
+        "none": "Inga nya insikter just nu. Fortsätt!",
+        "strongest": "{{habit}} är din starkaste vana ({{n}}/100).",
+        "slipping": "{{habit}} sjönk {{n}} poäng den här veckan. Ett litet steg i dag hjälper.",
+        "weakWeekday": "{{day}} är din tuffaste dag. Testa att planera lättare vanor då.",
+        "improving": "Din slutförandegrad har ökat {{n}} poäng från föregående period.",
+        "improvingHabit": "{{habit}} ökade {{n}} poäng den här veckan. Snyggt!"
+      },
+      "correlations": {
+        "title": "Vanor som hör ihop",
+        "item": "Dagar med {{a}} gör du oftare {{b}}",
+        "detail": "{{b}}: {{withA}} % med, {{withoutA}} % utan",
+        "none": "Inga mönster än. De syns efter några veckor.",
+        "note": "Mönster, inte bevis."
+      },
+      "locked": {
+        "title": "Lås upp dina insikter med Pro",
+        "message": "Se vanestyrka, trender, dina bästa dagar och smarta tips.",
+        "cta": "Lås upp Pro",
+        "headline": "Lås upp dina insikter",
+        "personal": "Slutförda vanor: {{n}}. Se vilken dag du är starkast.",
+        "benefit1": "Se dina starkaste dagar",
+        "benefit2": "Följ vanornas styrka",
+        "benefit3": "Dela veckorapporter",
+        "ctaPro": "Lås upp med Pro",
+        "ctaA11y": "Lås upp med Pro. Öppnar prenumerationssidan.",
+        "sample": "Exempelvy",
+        "sampleA11y": "Exempelvy. De här korten visar exempeldata, inte dina."
+      },
+      "tools": {
+        "title": "Mer statistik",
+        "heatmap": "Årskarta",
+        "heatmapHint": "Hela ditt år i en överblick",
+        "report": "Rapportkort",
+        "reportHint": "Dela dina vecko- eller månadsresultat",
+        "export": "Exportera data",
+        "exportHint": "Ladda ner din historik som CSV-fil"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Nuvarande svit",
+      "longestStreak": "Längsta svit",
+      "completionRate": "Slutförandegrad (90 dagar)",
+      "totalCount": "Antal slutförda (90 dagar)",
+      "totalMinutes": "Minuter (90 dagar)",
+      "last90": "Senaste 90 dagarna",
+      "error": "Det gick inte att ladda statistik för den här vanan."
+    },
+    "heatmap": {
+      "title": "Årskarta",
+      "perfectDays": "Perfekta dagar: {{days}}",
+      "tooltip": "{{completed}} av {{scheduled}} klara",
+      "nothing": "Inget planerat",
+      "tapHint": "Tryck på en dag för detaljer",
+      "less": "Mindre",
+      "more": "Mer",
+      "error": "Det gick inte att ladda det här året."
+    },
+    "report": {
+      "screenTitle": "Rapportkort",
+      "title": {
+        "week": "Veckorapport",
+        "month": "Månadsrapport"
+      },
+      "toggle": {
+        "week": "Veckovis",
+        "month": "Månadsvis"
+      },
+      "completed": "Slutförda",
+      "perfectDays": "Perfekta dagar",
+      "streak": "Dagar i rad",
+      "proTitle": "Pro-insikter",
+      "bestDay": "Bästa dag",
+      "topHabit": "Toppvana",
+      "share": "Dela bild",
+      "shareTitle": "Min HabitZest-rapport",
+      "proLocked": "Lägg till vanestyrka, bästa dag, toppvana och trend i rapporten med Pro.",
+      "error": "Det gick inte att ladda din rapport.",
+      "a11y": "Slutförandegrad {{rate}} %, {{completed}} slutförda, {{perfect}} perfekta dagar, {{streak}} dagar i rad"
+    },
+    "export": {
+      "title": "Exportera data",
+      "range": "Datumintervall",
+      "presets": {
+        "7": "7 dagar",
+        "30": "30 dagar",
+        "90": "90 dagar",
+        "year": "I år",
+        "custom": "Anpassat"
+      },
+      "start": "Från",
+      "end": "Till",
+      "invalid": "Startdatumet måste vara före slutdatumet.",
+      "tooLong": "Välj högst {{max}} dagar.",
+      "formatTitle": "CSV-fil",
+      "formatHint": "En rad per vana och dag: date, habit, scheduled, status. Öppnas i Excel, Numbers och Google Kalkylark.",
+      "button": "Exportera CSV",
+      "preparing": "Förbereder…",
+      "empty": "Inga vanor i det här intervallet.",
+      "error": "Exporten misslyckades. Försök igen.",
+      "shareTitle": "HabitZest-dataexport"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "Återställ köp",
@@ -710,6 +933,14 @@
     "alerts": {
       "errorTitle": "Fel",
       "genericUpdateError": "Det gick inte att uppdatera notisinställningarna."
+    },
+    "weeklyReport": {
+      "title": "Veckorapport",
+      "description": "Varje söndagkväll: din vecka i siffror.",
+      "pro": "PRO",
+      "pushTitle": "Din vecka i vanor",
+      "pushBody": "Se hur veckan gick och vad du ska fokusera på härnäst.",
+      "pushBodyStats": "Du klarade {{completed}} av {{scheduled}} vanor ({{rate}} %). Se din vecka."
     }
   },
   "settings": {
@@ -723,7 +954,7 @@
     "privacyPolicy": "Integritetspolicy",
     "rateUs": "Betygsätt oss",
     "shareApp": "Dela appen",
-    "shareMessage": "Kolla in Habitly! Den hjälper dig spåra dina dagliga vanor och nå dina mål.\n\n📱 Ladda ner för Android: {{playStoreUrl}}\n🍏 Ladda ner för iOS: {{appStoreUrl}}",
+    "shareMessage": "Kolla in HabitZest! Den hjälper dig spåra dina dagliga vanor och nå dina mål.\n\n📱 Ladda ner för Android: {{playStoreUrl}}\n🍏 Ladda ner för iOS: {{appStoreUrl}}",
     "errors": {
       "failedUpdate": "Det gick inte att uppdatera inställningarna. Försök igen.",
       "unexpectedNetwork": "Ett oväntat nätverksfel uppstod.",
@@ -732,5 +963,53 @@
       "whatsapp": "WhatsApp är inte installerat eller tillgängligt på denna enhet.",
       "genericLink": "Ett oväntat fel uppstod när länken skulle öppnas."
     }
+  },
+  "widgets": {
+    "settingsRow": "Lägg till widget",
+    "settingsRowSubtitle": "Se dagens vanor på hemskärmen",
+    "title": "Widgetar",
+    "lockedTitle": "Kräver Pro",
+    "lockedSubtitle": "Widgetar är en HabitZest Pro-funktion.",
+    "benefitProgress": "Se dagens framsteg i en blick",
+    "benefitStreak": "Skydda din svit varje dag",
+    "benefitLockScreen": "Åtkomst från låsskärmen på enheter som stöds",
+    "upgrade": "Uppgradera till Pro",
+    "notNow": "Inte nu",
+    "unlocked": "Widgetarna är upplåsta. Dina widgetar uppdateras nu.",
+    "proTitle": "Lägg till en HabitZest-widget",
+    "proSubtitle": "Ha dagens vanor en blick bort.",
+    "chooseSize": "Välj en storlek",
+    "sizeSmall": "Liten",
+    "sizeMedium": "Mellan",
+    "sizeLarge": "Stor",
+    "addToHome": "Lägg till på startskärmen",
+    "pinRequested": "Bekräfta i dialogrutan för att placera widgeten.",
+    "pinFailed": "Widgeten kunde inte läggas till automatiskt. Följ stegen nedan.",
+    "manualTitle": "Lägg till den från startskärmen",
+    "android1": "Tryck och håll på en tom plats på startskärmen.",
+    "android2": "Tryck på Widgetar.",
+    "android3": "Hitta HabitZest och tryck och håll på en widget.",
+    "android4": "Dra den till startskärmen och släpp.",
+    "androidLockNote": "Widgetar på låsskärmen finns bara på vissa enheter.",
+    "iosHomeTitle": "Hemskärm",
+    "iosHome1": "Håll fingret på ett tomt område på hemskärmen tills apparna skakar.",
+    "iosHome2": "Tryck på Redigera och sedan Lägg till widget (eller + i hörnet).",
+    "iosHome3": "Sök efter HabitZest, välj en storlek och tryck på Lägg till widget.",
+    "iosLockTitle": "Låsskärm",
+    "iosLock1": "Lås din iPhone och håll fingret på låsskärmen.",
+    "iosLock2": "Tryck på Anpassa och sedan Låsskärm.",
+    "iosLock3": "Tryck på området under klockan, välj HabitZest och tryck på Klar.",
+    "iosLockOld": "Widgetar på låsskärmen kräver iOS 16 eller senare.",
+    "previewLabel": "Förhandsvisning av widget",
+    "previewToday": "Idag",
+    "previewDone": "{{done}}/{{total}} klara",
+    "previewUpNext": "Härnäst",
+    "previewHabit1": "Drick vatten",
+    "previewHabit2": "Läs 10 sidor",
+    "previewHabit3": "Meditera",
+    "promoTitle": "Lägg till HabitZest på hemskärmen",
+    "promoText": "Se dagens vanor i en blick och håll din svit vid liv.",
+    "promoAdd": "Lägg till widget",
+    "promoLater": "Kanske senare"
   }
 }

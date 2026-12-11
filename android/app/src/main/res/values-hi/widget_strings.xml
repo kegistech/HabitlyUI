@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">आज की आदतें</string>
+    <string name="widget_description">आज की प्रगति, आदतें और स्ट्रीक देखें।</string>
+    <string name="widget_done_format">%1$d/%2$d पूरी</string>
+    <string name="widget_today">आज</string>
+    <string name="widget_up_next">अगला</string>
+    <string name="widget_this_week">इस सप्ताह</string>
+    <string name="widget_all_done">आज की सभी आदतें पूरी</string>
+    <string name="widget_add_first">अपनी पहली आदत जोड़ें</string>
+    <string name="widget_pro_required">Pro ज़रूरी है</string>
+    <string name="widget_tap_to_upgrade">अपग्रेड करने के लिए टैप करें</string>
+    <string name="widget_open_to_update">अपडेट के लिए HabitZest खोलें</string>
+    <string name="widget_open_to_start">शुरू करने के लिए HabitZest खोलें</string>
+    <string name="widget_more_format">+%d और</string>
+    <string name="widget_status_done">पूरी</string>
+    <string name="widget_status_partial">जारी है</string>
+    <string name="widget_status_pending">अभी पूरी नहीं</string>
+    <string name="widget_a11y_progress">%2$d में से %1$d आदतें पूरी</string>
+    <string name="widget_a11y_streak">मौजूदा स्ट्रीक: %d</string>
+    <string name="widget_lock_widget_name">आदत प्रगति</string>
+    <string name="widget_lock_widget_description">आज की प्रगति और अगली आदत लॉक स्क्रीन पर।</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">सब पूरा</string>
+    <string name="widget_add_habit_short">आदत जोड़ें</string>
+    <string name="widget_open_app_short">HabitZest खोलें</string>
+    <string name="widget_left_format">%d बाकी</string>
+</resources>

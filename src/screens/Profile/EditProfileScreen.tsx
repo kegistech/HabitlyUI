@@ -4,19 +4,16 @@ import {
   StyleSheet,
   Text,
   View,
-  TextInput,
-  TouchableOpacity,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
   StatusBar,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, User, Globe, MapPin, Check, ChevronDown } from 'lucide-react-native';
+import { AlertCircle, User, Globe, MapPin, Check, ChevronDown } from 'lucide-react-native';
 import { Dropdown } from 'react-native-element-dropdown';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -24,7 +21,9 @@ import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { getApi, putApi } from '../../services/commonAPIs';
 import { countriesAPI, statesAPI, editProfileAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { AppButton, Loader, ScreenHeader, TextField, ThemedAppModal } from '../../components/common';
+import { palette, radius, sizes, spacing, text as textStyle, typography } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'EditProfile'>;
 
@@ -129,12 +128,16 @@ const showAppModal = (
           }
         },
         (error: any) => {
-          console.error('Error fetching countries:', error);
+          if (__DEV__) {
+            console.error('Error fetching countries:', error);
+          }
           setIsInitialLoading(false);
         }
       );
     } catch (err: any) {
-      console.error('Error loading user profile:', err);
+      if (__DEV__) {
+        console.error('Error loading user profile:', err);
+      }
       setIsInitialLoading(false);
     }
   };
@@ -163,7 +166,9 @@ const showAppModal = (
         }
       },
       (error: any) => {
-        console.error('Error fetching states:', error);
+        if (__DEV__) {
+          console.error('Error fetching states:', error);
+        }
         setIsStatesLoading(false);
         setIsInitialLoading(false);
         setStates([]);
@@ -238,7 +243,7 @@ showAppModal(
 
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-    <AppModal
+      <ThemedAppModal
         visible={modalConfig.visible}
         type={modalConfig.type}
         title={modalConfig.title}
@@ -246,27 +251,13 @@ showAppModal(
         onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
         onConfirm={modalConfig.onConfirm}
       />
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
       {/* Header Bar */}
-      <View style={styles.header}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          style={styles.backButton}
-          onPress={() => navigation.goBack()}
-        >
-          <ArrowLeft size={moderateScale(22)} color="#FFFFFF" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>{t('editProfile.screenTitle')}</Text>
-
-        <View style={styles.headerRightPlaceholder} />
-      </View>
+      <ScreenHeader title={t('editProfile.screenTitle')} onBack={() => navigation.goBack()} />
 
       {isInitialLoading ? (
-        <View style={styles.loadingCenter}>
-          <ActivityIndicator size="large" color="#29B6F6" />
-        </View>
+        <Loader variant="fullscreen" />
       ) : (
         <KeyboardAvoidingView
           style={styles.flexOne}
@@ -279,43 +270,40 @@ showAppModal(
           >
             {/* Error Banner */}
             {errorMessage ? (
-              <View style={styles.errorBanner}>
+              <View style={styles.errorBanner} accessibilityRole="alert" accessibilityLiveRegion="polite">
+                <AlertCircle size={moderateScale(18)} color={palette.danger} />
                 <Text style={styles.errorText}>{errorMessage}</Text>
               </View>
             ) : null}
 
             {/* Form Inputs Container */}
-            <View style={styles.formContainer}>
+            <View>
               {/* Name Input */}
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>{t('editProfile.labels.fullName')}</Text>
-                <View style={styles.inputWrapper}>
-                  <User size={moderateScale(18)} color="#8E93A6" style={styles.inputIcon} />
-                  <TextInput
-                    style={styles.textInput}
-                    value={name}
-                    onChangeText={(text) => {
-                      setName(text);
-                      if (errorMessage) setErrorMessage('');
-                    }}
-                    placeholder={t('editProfile.placeholders.fullName')}
-                    placeholderTextColor="#5C6070"
-                  />
-                </View>
-              </View>
+              <TextField
+                label={t('editProfile.labels.fullName')}
+                value={name}
+                onChangeText={(text) => {
+                  setName(text);
+                  if (errorMessage) setErrorMessage('');
+                }}
+                placeholder={t('editProfile.placeholders.fullName')}
+                left={<User size={moderateScale(18)} color={palette.textSecondary} />}
+                containerStyle={styles.inputGroup}
+              />
 
               {/* Country Dropdown */}
               <View style={styles.inputGroup}>
                 <Text style={styles.inputLabel}>{t('editProfile.labels.country')}</Text>
                 <View style={styles.inputWrapper}>
-                  <Globe size={moderateScale(18)} color="#8E93A6" style={styles.inputIcon} />
+                  <Globe size={moderateScale(18)} color={palette.textSecondary} style={styles.inputIcon} />
                   <Dropdown
                     style={styles.dropdown}
                     placeholderStyle={styles.dropdownPlaceholder}
                     selectedTextStyle={styles.dropdownSelectedText}
                     containerStyle={styles.dropdownContainer}
                     itemTextStyle={styles.dropdownItemText}
-                    activeColor="#2A2E3D"
+                    itemContainerStyle={styles.dropdownItemContainer}
+                    activeColor={palette.elevated}
                     data={countries}
                     labelField="label"
                     valueField="value"
@@ -323,8 +311,9 @@ showAppModal(
                     value={selectedCountryId}
                     onChange={handleCountryChange}
                     renderRightIcon={() => (
-                      <ChevronDown size={moderateScale(18)} color="#8E93A6" />
+                      <ChevronDown size={moderateScale(18)} color={palette.textSecondary} />
                     )}
+                    accessibilityLabel={t('editProfile.labels.country')}
                   />
                 </View>
               </View>
@@ -332,10 +321,10 @@ showAppModal(
               {/* State Dropdown */}
               <View style={styles.inputGroup}>
                 <Text style={styles.inputLabel}>{t('editProfile.labels.state')}</Text>
-                <View style={styles.inputWrapper}>
-                  <MapPin size={moderateScale(18)} color="#8E93A6" style={styles.inputIcon} />
+                <View style={[styles.inputWrapper, !selectedCountryId && styles.inputDisabled]}>
+                  <MapPin size={moderateScale(18)} color={palette.textSecondary} style={styles.inputIcon} />
                   {isStatesLoading ? (
-                    <ActivityIndicator size="small" color="#29B6F6" style={styles.flexOne} />
+                    <ActivityIndicator size="small" color={palette.brandStart} style={styles.flexOne} />
                   ) : (
                     <Dropdown
                       style={styles.dropdown}
@@ -343,7 +332,8 @@ showAppModal(
                       selectedTextStyle={styles.dropdownSelectedText}
                       containerStyle={styles.dropdownContainer}
                       itemTextStyle={styles.dropdownItemText}
-                      activeColor="#2A2E3D"
+                      itemContainerStyle={styles.dropdownItemContainer}
+                      activeColor={palette.elevated}
                       data={states}
                       labelField="label"
                       valueField="value"
@@ -356,8 +346,9 @@ showAppModal(
                       disable={!selectedCountryId}
                       onChange={(item: DropdownItem) => setSelectedStateId(item.value)}
                       renderRightIcon={() => (
-                        <ChevronDown size={moderateScale(18)} color="#8E93A6" />
+                        <ChevronDown size={moderateScale(18)} color={palette.textSecondary} />
                       )}
+                      accessibilityLabel={t('editProfile.labels.state')}
                     />
                   )}
                 </View>
@@ -367,23 +358,13 @@ showAppModal(
 
           {/* Bottom Action Button */}
           <View style={styles.bottomBar}>
-            <TouchableOpacity
-              activeOpacity={0.8}
-              style={[styles.saveButton, isSaving && styles.disabledButton]}
+            <AppButton
+              title={t('editProfile.buttons.saveChanges')}
               onPress={handleSave}
+              loading={isSaving}
               disabled={isSaving}
-            >
-              {isSaving ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <>
-                  <Check size={moderateScale(20)} color="#FFFFFF" />
-                  <Text style={styles.saveButtonText}>
-                    {t('editProfile.buttons.saveChanges')}
-                  </Text>
-                </>
-              )}
-            </TouchableOpacity>
+              icon={<Check size={moderateScale(20)} color={palette.white} />}
+            />
           </View>
         </KeyboardAvoidingView>
       )}
@@ -394,148 +375,102 @@ showAppModal(
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
+    backgroundColor: palette.bg,
   },
   flexOne: {
     flex: 1,
   },
-  loadingCenter: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-
-  /* Header Bar */
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  backButton: {
-    width: scaleWidth(40),
-    height: scaleWidth(40),
-    borderRadius: scaleWidth(20),
-    backgroundColor: '#1E222D',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  headerRightPlaceholder: {
-    width: scaleWidth(40),
-  },
 
   /* Scroll Content */
   scrollContent: {
-    paddingHorizontal: scaleWidth(16),
-    paddingTop: scaleHeight(20),
-    paddingBottom: scaleHeight(20),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.lg),
+    paddingBottom: scaleHeight(spacing.xl),
   },
 
   /* Error Banner */
   errorBanner: {
-    backgroundColor: 'rgba(239, 68, 68, 0.15)',
-    borderRadius: moderateScale(12),
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scaleWidth(spacing.sm),
+    backgroundColor: palette.dangerSoft,
+    borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: 'rgba(239, 68, 68, 0.35)',
-    padding: scaleHeight(12),
-    marginBottom: scaleHeight(16),
+    borderColor: palette.dangerBorder,
+    paddingHorizontal: scaleWidth(spacing.md),
+    paddingVertical: scaleHeight(spacing.md),
+    marginBottom: scaleHeight(spacing.lg),
   },
   errorText: {
-    color: '#F87171',
+    flex: 1,
+    ...textStyle(typography.body, palette.danger),
     fontSize: moderateScale(13),
-    fontWeight: '600',
-    textAlign: 'center',
   },
 
-  /* Form Container */
-  formContainer: {
-    gap: scaleHeight(20),
-  },
+  /* Form */
   inputGroup: {
-    gap: scaleHeight(8),
+    marginBottom: scaleHeight(spacing.lg),
   },
   inputLabel: {
-    fontSize: moderateScale(13),
-    fontWeight: '700',
-    color: '#8E93A6',
-    marginLeft: scaleWidth(4),
+    ...textStyle(typography.label, palette.textMuted),
+    marginBottom: scaleHeight(spacing.sm),
+    paddingHorizontal: scaleWidth(spacing.xxs),
   },
   inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(16),
+    backgroundColor: palette.card,
+    borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.06)',
-    paddingHorizontal: scaleWidth(14),
-    height: scaleHeight(52),
+    borderColor: palette.border,
+    paddingHorizontal: scaleWidth(spacing.md),
+    minHeight: moderateScale(sizes.button),
+  },
+  inputDisabled: {
+    opacity: 0.6,
   },
   inputIcon: {
-    marginRight: scaleWidth(10),
-  },
-  textInput: {
-    flex: 1,
-    fontSize: moderateScale(15),
-    fontWeight: '600',
-    color: '#FFFFFF',
+    marginRight: scaleWidth(spacing.sm),
   },
 
   /* Dropdown Styling */
   dropdown: {
     flex: 1,
+    minHeight: moderateScale(sizes.button - 2),
   },
   dropdownPlaceholder: {
     fontSize: moderateScale(15),
-    color: '#5C6070',
+    color: palette.textMuted,
     fontWeight: '500',
   },
   dropdownSelectedText: {
     fontSize: moderateScale(15),
-    color: '#FFFFFF',
+    color: palette.textPrimary,
     fontWeight: '600',
   },
   dropdownContainer: {
-    backgroundColor: '#1E222D',
-    borderColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: moderateScale(12),
+    backgroundColor: palette.card,
+    borderColor: palette.border,
+    borderRadius: radius.sm,
+    overflow: 'hidden',
+  },
+  dropdownItemContainer: {
+    backgroundColor: palette.card,
   },
   dropdownItemText: {
-    color: '#FFFFFF',
+    color: palette.textPrimary,
     fontSize: moderateScale(14),
+    fontWeight: '600',
   },
 
   /* Bottom Bar */
   bottomBar: {
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(16),
-    backgroundColor: '#161820',
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.md),
+    paddingBottom: scaleHeight(spacing.md),
+    backgroundColor: palette.bg,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  saveButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#29B6F6',
-    borderRadius: moderateScale(16),
-    height: scaleHeight(52),
-    gap: scaleWidth(8),
-  },
-  disabledButton: {
-    opacity: 0.7,
-  },
-  saveButtonText: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
+    borderTopColor: palette.border,
   },
 });
 

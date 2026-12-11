@@ -4,20 +4,14 @@ import {
   StyleSheet,
   Text,
   View,
-  TouchableOpacity,
   ScrollView,
   StatusBar,
-  Platform,
-  ActivityIndicator,
   RefreshControl,
-  Alert,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import {
-  ArrowLeft,
-  Info,
   Laptop,
   Globe,
   BookOpen,
@@ -31,13 +25,16 @@ import {
   Home,
   HeartIcon,
   Flame,
+  SearchX,
 } from 'lucide-react-native';
 
 import { RootStackParamList } from '../../navigation/navigation';
-import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
+import { scaleWidth, scaleHeight } from '../../styles/responsive';
 import { getApi } from '../../services/commonAPIs';
 import { habitsMasterAPI } from '../../services/apiendpoints';
-import { AppModal, ModalType } from '../../components/AppModal';
+import { ModalType } from '../../components/AppModal';
+import { Card, EmptyState, Loader, MenuRow, ScreenHeader, ThemedAppModal } from '../../components/common';
+import { palette, spacing, text, typography } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'CategoryHabitsList'>;
 
@@ -225,13 +222,9 @@ const showAppModal = (
     });
   };
 
-  const handleHabitInfo = (habit: HabitItem) => {
-    // Handle info modal/action
-  };
-
   return (
     <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
-      <AppModal
+      <ThemedAppModal
         visible={modalConfig.visible}
         type={modalConfig.type}
         title={modalConfig.title}
@@ -239,22 +232,10 @@ const showAppModal = (
         onClose={() => setModalConfig((prev) => ({ ...prev, visible: false }))}
         onConfirm={modalConfig.onConfirm}
       />
-      <StatusBar barStyle="light-content" backgroundColor="#161820" />
+      <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
 
-      {/* 1. Header Card with Shadow & Back Button */}
-      <View style={styles.headerShadowContainer}>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={handleBack}
-          style={styles.headerIconButton}
-        >
-          <ArrowLeft size={moderateScale(22)} color="#FFFFFF" />
-        </TouchableOpacity>
-
-        <Text style={styles.headerTitle}>{categoryTitle}</Text>
-
-        <View style={styles.headerRightSpacer} />
-      </View>
+      {/* 1. Header with Back Button */}
+      <ScreenHeader title={categoryTitle} onBack={handleBack} />
 
       <ScrollView
         style={styles.scrollContainer}
@@ -264,64 +245,42 @@ const showAppModal = (
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={() => fetchHabits(true)}
-            tintColor="#29B6F6"
+            tintColor={palette.brandStart}
+            colors={[palette.brandStart]}
+            progressBackgroundColor={palette.card}
           />
         }
       >
         {/* Count Label */}
         <View style={styles.countContainer}>
-          <Text style={styles.countText}>
+          <Text style={text(typography.label, palette.textMuted)}>
             {t('categoryHabits.habitsCount', { count: habits.length })}
           </Text>
         </View>
 
-        {/* 2. Main List Card with Shadow */}
+        {/* 2. Main List Card */}
         {isLoading ? (
-          <View style={styles.loaderContainer}>
-            <ActivityIndicator size="large" color="#29B6F6" />
-          </View>
+          <Loader style={styles.loaderContainer} />
         ) : habits.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            <Text style={styles.emptyText}>{t('categoryHabits.emptyState')}</Text>
-          </View>
+          <EmptyState icon={SearchX} message={t('categoryHabits.emptyState')} />
         ) : (
-          <View style={styles.cardContentContainer}>
+          <Card padding={0}>
             {habits.map((item, index) => {
-              const IconComponent = item.icon;
               const isLast = index === habits.length - 1;
 
               return (
-                <React.Fragment key={item.id}>
-                  <TouchableOpacity
-                    activeOpacity={0.75}
-                    style={styles.habitRow}
-                    onPress={() => handleSelectHabit(item)}
-                  >
-                    <View style={styles.iconContainer}>
-                      <IconComponent size={moderateScale(24)} color={item.iconColor} />
-                    </View>
-
-                    <View style={styles.textContainer}>
-                      <Text style={styles.habitTitle}>{item.title}</Text>
-                      {!!item.subtitle && (
-                        <Text style={styles.habitSubtitle}>{item.subtitle}</Text>
-                      )}
-                    </View>
-
-                    {/* <TouchableOpacity
-                      activeOpacity={0.7}
-                      style={styles.infoButton}
-                      onPress={() => handleHabitInfo(item)}
-                    >
-                      <Info size={moderateScale(18)} color="#161820" fill="#FFC107" />
-                    </TouchableOpacity> */}
-                  </TouchableOpacity>
-
-                  {!isLast && <View style={styles.divider} />}
-                </React.Fragment>
+                <MenuRow
+                  key={item.id}
+                  icon={item.icon}
+                  iconColor={item.iconColor}
+                  title={item.title}
+                  subtitle={item.subtitle || undefined}
+                  onPress={() => handleSelectHabit(item)}
+                  divider={!isLast}
+                />
               );
             })}
-          </View>
+          </Card>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -331,122 +290,22 @@ const showAppModal = (
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#161820',
-  },
-  headerShadowContainer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#1E222D',
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(14),
-    marginHorizontal: scaleWidth(12),
-    marginTop: scaleHeight(8),
-    marginBottom: scaleHeight(8),
-    borderRadius: moderateScale(14),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.35,
-        shadowRadius: 6,
-      },
-      android: {
-        elevation: 6,
-      },
-    }),
-  },
-  headerIconButton: {
-    padding: scaleWidth(2),
-  },
-  headerTitle: {
-    fontSize: moderateScale(18),
-    fontWeight: '800',
-    color: '#FFFFFF',
-  },
-  headerRightSpacer: {
-    width: scaleWidth(24),
+    backgroundColor: palette.bg,
   },
   scrollContainer: {
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: scaleWidth(12),
-    paddingTop: scaleHeight(4),
-    paddingBottom: scaleHeight(24),
+    paddingHorizontal: scaleWidth(spacing.lg),
+    paddingTop: scaleHeight(spacing.sm),
+    paddingBottom: scaleHeight(spacing.xxl),
   },
   countContainer: {
-    marginBottom: scaleHeight(12),
-    paddingHorizontal: scaleWidth(6),
-  },
-  countText: {
-    fontSize: moderateScale(14),
-    fontWeight: '700',
-    color: '#8E93A6',
+    marginBottom: scaleHeight(spacing.md),
+    paddingHorizontal: scaleWidth(spacing.xxs),
   },
   loaderContainer: {
     paddingVertical: scaleHeight(40),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyContainer: {
-    paddingVertical: scaleHeight(40),
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyText: {
-    fontSize: moderateScale(14),
-    color: '#8E93A6',
-  },
-  cardContentContainer: {
-    backgroundColor: '#1E222D',
-    borderRadius: moderateScale(18),
-    paddingHorizontal: scaleWidth(16),
-    paddingVertical: scaleHeight(12),
-    ...Platform.select({
-      ios: {
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: 6 },
-        shadowOpacity: 0.4,
-        shadowRadius: 8,
-      },
-      android: {
-        elevation: 8,
-      },
-    }),
-  },
-  habitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: scaleHeight(12),
-  },
-  iconContainer: {
-    width: scaleWidth(40),
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: scaleWidth(12),
-  },
-  textContainer: {
-    flex: 1,
-    paddingRight: scaleWidth(12),
-  },
-  habitTitle: {
-    fontSize: moderateScale(16),
-    fontWeight: '800',
-    color: '#FFFFFF',
-    marginBottom: scaleHeight(4),
-  },
-  habitSubtitle: {
-    fontSize: moderateScale(13),
-    color: '#8E93A6',
-    lineHeight: moderateScale(17),
-  },
-  infoButton: {
-    padding: scaleWidth(4),
-  },
-  divider: {
-    height: 1,
-    backgroundColor: 'rgba(255, 255, 255, 0.06)',
   },
 });
 

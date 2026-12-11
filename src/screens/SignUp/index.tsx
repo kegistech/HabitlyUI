@@ -5,7 +5,6 @@ import {
   Text,
   View,
   TextInput,
-  TouchableOpacity,
   StatusBar,
   Animated,
   Easing,
@@ -17,7 +16,9 @@ import {
   Linking,
   Modal,
   FlatList,
+  ActivityIndicator,
 } from 'react-native';
+import { Check, ChevronDown, Globe, Lock, Mail, User } from 'lucide-react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -25,10 +26,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 
 import { RootStackParamList } from '../../navigation/navigation';
-import { scaleWidth, scaleHeight, moderateScale, isTablet } from '../../styles/responsive';
+import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { getApi, postApi } from '../../services/commonAPIs';
 import { accessAPI, countriesAPI } from '../../services/apiendpoints';
 import { trackUserActivity } from '../../services/trackingService';
+import { AppButton, ScalePressable } from '../../components/common';
+import { AuthErrorBanner } from '../../components/auth';
+import { authBaseStyles, authGradient } from '../../styles/authTheme';
+import { cardGradient, palette, radius, spacing, text, typography, withAlpha } from '../../styles/designTokens';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'SignUp'>;
 
@@ -113,7 +118,9 @@ const { t } = useTranslation();
       },
       (error: any) => {
         setLoadingCountries(false);
-        console.warn('Failed to fetch countries', error);
+        if (__DEV__) {
+          console.warn('Failed to fetch countries', error);
+        }
       }
     );
   };
@@ -141,7 +148,9 @@ const { t } = useTranslation();
     try {
       timeZoneId = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
     } catch (e) {
-      console.warn('Could not resolve timezone', e);
+      if (__DEV__) {
+        console.warn('Could not resolve timezone', e);
+      }
     }
 
     const payload = {
@@ -170,7 +179,9 @@ const { t } = useTranslation();
               }
             }
           } catch (storageErr) {
-            console.warn('Error storing signup info', storageErr);
+            if (__DEV__) {
+              console.warn('Error storing signup info', storageErr);
+            }
           }
           navigation.replace('SelectLanguage');
         } else {
@@ -190,15 +201,17 @@ const { t } = useTranslation();
   };
 
   const openPrivacy = () => {
-    Linking.openURL('https://www.kegistech.com/habitly-privacy-policy.html').catch((err) =>
-      console.warn('Could not open URL', err)
-    );
+    Linking.openURL('https://www.kegistech.com/habitly-privacy-policy.html').catch((err) => {
+      if (__DEV__) {
+        console.warn('Could not open URL', err);
+      }
+    });
   };
 
   return (
     <LinearGradient
-      colors={['#0F172A', '#1E1B4B', '#312E81']}
-      locations={[0, 0.5, 1]}
+      colors={authGradient.colors}
+      locations={authGradient.locations}
       style={styles.container}
     >
       <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
@@ -212,11 +225,12 @@ const { t } = useTranslation();
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           style={styles.keyboardView}
         >
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
             <ScrollView
               contentContainerStyle={styles.scrollContent}
               showsVerticalScrollIndicator={false}
               bounces={false}
+              keyboardShouldPersistTaps="handled"
             >
               {/* Header Title */}
               <Animated.View
@@ -228,166 +242,170 @@ const { t } = useTranslation();
                   },
                 ]}
               >
-                <View style={styles.badgeContainer}>
-                  <Text style={styles.badgeText}>{t('signUp.badge')}</Text>
+                <View style={styles.tagBadge}>
+                  <Text style={styles.tagBadgeText}>{t('signUp.badge')}</Text>
                 </View>
-                <Text style={styles.welcomeText}>{t('signUp.title')}</Text>
+                <Text style={styles.welcomeText} accessibilityRole="header">{t('signUp.title')}</Text>
                 <Text style={styles.subText}>{t('signUp.subtitle')}</Text>
               </Animated.View>
 
               {/* Error Banner */}
-              {errorMessage ? (
-                <View style={styles.errorBanner}>
-                  <Text style={styles.errorText}>{errorMessage}</Text>
-                </View>
-              ) : null}
+              {errorMessage ? <AuthErrorBanner message={errorMessage} /> : null}
 
               {/* Form Input Card */}
               <Animated.View
                 style={[
-                  styles.formCard,
+                  styles.formCardWrap,
                   {
                     opacity: fadeAnim,
                     transform: [{ translateY: slideAnim }],
                   },
                 ]}
               >
-                {/* Full Name Input */}
-                <View style={styles.inputWrapper}>
-                  <Text style={styles.inputLabel}>{t('signUp.labels.fullName')}</Text>
-                  <View
-                    style={[
-                      styles.inputContainer,
-                      nameFocused && styles.inputFocused,
-                    ]}
-                  >
-                    <TextInput
-                      style={styles.textInput}
-                      placeholder={t('signUp.placeholders.fullName')}
-                      placeholderTextColor="rgba(255, 255, 255, 0.4)"
-                      value={fullName}
-                      onChangeText={setFullName}
-                      autoCapitalize="words"
-                      onFocus={() => setNameFocused(true)}
-                      onBlur={() => setNameFocused(false)}
-                    />
-                  </View>
-                </View>
-
-                {/* Email Address Input */}
-                <View style={styles.inputWrapper}>
-                  <Text style={styles.inputLabel}>{t('signUp.labels.email')}</Text>
-                  <View
-                    style={[
-                      styles.inputContainer,
-                      emailFocused && styles.inputFocused,
-                    ]}
-                  >
-                    <TextInput
-                      style={styles.textInput}
-                      placeholder={t('signUp.placeholders.email')}
-                      placeholderTextColor="rgba(255, 255, 255, 0.4)"
-                      value={email}
-                      onChangeText={setEmail}
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      onFocus={() => setEmailFocused(true)}
-                      onBlur={() => setEmailFocused(false)}
-                    />
-                  </View>
-                </View>
-
-                {/* Password Input */}
-                <View style={styles.inputWrapper}>
-                  <Text style={styles.inputLabel}>{t('signUp.labels.password')}</Text>
-                  <View
-                    style={[
-                      styles.inputContainer,
-                      passwordFocused && styles.inputFocused,
-                    ]}
-                  >
-                    <TextInput
-                      style={styles.textInput}
-                      placeholder={t('signUp.placeholders.password')}
-                      placeholderTextColor="rgba(255, 255, 255, 0.4)"
-                      secureTextEntry={!isPasswordVisible}
-                      value={password}
-                      onChangeText={setPassword}
-                      onFocus={() => setPasswordFocused(true)}
-                      onBlur={() => setPasswordFocused(false)}
-                    />
-                    <TouchableOpacity
-                      onPress={() => setIsPasswordVisible(!isPasswordVisible)}
-                      style={styles.eyeButton}
-                      activeOpacity={0.7}
-                    >
-                      <Text style={styles.eyeButtonText}>
-                        {isPasswordVisible ? t('signUp.hide') : t('signUp.show')}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                {/* Country Dropdown Input */}
-                <View style={styles.inputWrapper}>
-                  <Text style={styles.inputLabel}>{t('signUp.labels.country')}</Text>
-                  <TouchableOpacity
-                    activeOpacity={0.8}
-                    style={styles.inputContainer}
-                    onPress={() => setIsCountryModalVisible(true)}
-                  >
-                    <Text
+                <LinearGradient
+                  colors={cardGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 1 }}
+                  style={styles.formCard}
+                >
+                  {/* Full Name Input */}
+                  <View style={styles.inputWrapper}>
+                    <Text style={styles.inputLabel}>{t('signUp.labels.fullName')}</Text>
+                    <View
                       style={[
-                        styles.textInput,
-                        {
-                          textAlignVertical: 'center',
-                          color: selectedCountry ? '#FFFFFF' : 'rgba(255, 255, 255, 0.4)',
-                        },
+                        styles.inputContainer,
+                        nameFocused && styles.inputFocused,
                       ]}
                     >
-                      {selectedCountry ? selectedCountry.name : t('signUp.placeholders.selectCountry')}
-                    </Text>
-                    <Text style={styles.dropdownChevron}>▼</Text>
-                  </TouchableOpacity>
-                </View>
+                      <User size={moderateScale(18)} color={nameFocused ? palette.brandStart : palette.textSecondary} style={styles.inputIcon} />
+                      <TextInput
+                        style={styles.textInput}
+                        placeholder={t('signUp.placeholders.fullName')}
+                        placeholderTextColor={palette.textMuted}
+                        selectionColor={palette.brandStart}
+                        accessibilityLabel={t('signUp.labels.fullName')}
+                        value={fullName}
+                        onChangeText={setFullName}
+                        autoCapitalize="words"
+                        onFocus={() => setNameFocused(true)}
+                        onBlur={() => setNameFocused(false)}
+                      />
+                    </View>
+                  </View>
 
-                {/* Create Account Action Button */}
-                <TouchableOpacity
-                  activeOpacity={0.85}
-                  style={[styles.signUpButton, isLoading && { opacity: 0.7 }]}
-                  onPress={handleSignUp}
-                  disabled={isLoading}
-                >
-                  <LinearGradient
-                    colors={['#10B981', '#059669']}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 0 }}
-                    style={styles.buttonGradient}
-                  >
-                    <Text style={styles.signUpButtonText}>
-                      {isLoading ? t('signUp.buttons.creatingAccount') : t('signUp.buttons.createAccount')}
-                    </Text>
-                  </LinearGradient>
-                </TouchableOpacity>
+                  {/* Email Address Input */}
+                  <View style={styles.inputWrapper}>
+                    <Text style={styles.inputLabel}>{t('signUp.labels.email')}</Text>
+                    <View
+                      style={[
+                        styles.inputContainer,
+                        emailFocused && styles.inputFocused,
+                      ]}
+                    >
+                      <Mail size={moderateScale(18)} color={emailFocused ? palette.brandStart : palette.textSecondary} style={styles.inputIcon} />
+                      <TextInput
+                        style={styles.textInput}
+                        placeholder={t('signUp.placeholders.email')}
+                        placeholderTextColor={palette.textMuted}
+                        selectionColor={palette.brandStart}
+                        accessibilityLabel={t('signUp.labels.email')}
+                        value={email}
+                        onChangeText={setEmail}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        onFocus={() => setEmailFocused(true)}
+                        onBlur={() => setEmailFocused(false)}
+                      />
+                    </View>
+                  </View>
 
-                {/* Legal Footer */}
-                <View style={styles.legalFooter}>
-                  <Text style={styles.termsText}>
-                    {t('signUp.legal.prefix')}
-                    <Text style={styles.linkText} onPress={openPrivacy}>
-                      {t('signUp.legal.termsAndPrivacy')}
-                    </Text>
-                  </Text>
-                </View>
+                  {/* Password Input */}
+                  <View style={styles.inputWrapper}>
+                    <Text style={styles.inputLabel}>{t('signUp.labels.password')}</Text>
+                    <View
+                      style={[
+                        styles.inputContainer,
+                        passwordFocused && styles.inputFocused,
+                      ]}
+                    >
+                      <Lock size={moderateScale(18)} color={passwordFocused ? palette.brandStart : palette.textSecondary} style={styles.inputIcon} />
+                      <TextInput
+                        style={styles.textInput}
+                        placeholder={t('signUp.placeholders.password')}
+                        placeholderTextColor={palette.textMuted}
+                        selectionColor={palette.brandStart}
+                        accessibilityLabel={t('signUp.labels.password')}
+                        secureTextEntry={!isPasswordVisible}
+                        value={password}
+                        onChangeText={setPassword}
+                        onFocus={() => setPasswordFocused(true)}
+                        onBlur={() => setPasswordFocused(false)}
+                      />
+                      <ScalePressable
+                        onPress={() => setIsPasswordVisible(!isPasswordVisible)}
+                        style={styles.eyeButton}
+                        hitSlop={8}
+                      >
+                        <Text style={styles.eyeButtonText}>
+                          {isPasswordVisible ? t('signUp.hide') : t('signUp.show')}
+                        </Text>
+                      </ScalePressable>
+                    </View>
+                  </View>
 
-                {/* Switch to Login Redirect */}
-                <View style={styles.footerContainer}>
-                  <Text style={styles.footerText}>{t('signUp.footer.alreadyHaveAccount')}</Text>
-                  <TouchableOpacity onPress={handleSignInRedirect} activeOpacity={0.7}>
-                    <Text style={styles.signInText}>{t('signUp.footer.signIn')}</Text>
-                  </TouchableOpacity>
-                </View>
+                  {/* Country Dropdown Input */}
+                  <View style={styles.inputWrapper}>
+                    <Text style={styles.inputLabel}>{t('signUp.labels.country')}</Text>
+                    <ScalePressable
+                      pressedScale={0.98}
+                      style={styles.inputContainer}
+                      onPress={() => setIsCountryModalVisible(true)}
+                      accessibilityLabel={`${t('signUp.labels.country')}, ${selectedCountry ? selectedCountry.name : t('signUp.placeholders.selectCountry')}`}
+                    >
+                      <Globe size={moderateScale(18)} color={palette.textSecondary} style={styles.inputIcon} />
+                      <Text
+                        style={[
+                          styles.textInput,
+                          styles.countryValue,
+                          !selectedCountry && styles.countryPlaceholder,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {selectedCountry ? selectedCountry.name : t('signUp.placeholders.selectCountry')}
+                      </Text>
+                      <ChevronDown size={moderateScale(18)} color={palette.textSecondary} />
+                    </ScalePressable>
+                  </View>
+
+                  {/* Create Account Action Button */}
+                  <View style={[styles.primaryGlow, styles.signUpButton]}>
+                    <AppButton
+                      title={isLoading ? t('signUp.buttons.creatingAccount') : t('signUp.buttons.createAccount')}
+                      onPress={handleSignUp}
+                      disabled={isLoading}
+                      style={styles.primaryButton}
+                    />
+                  </View>
+
+                  {/* Legal Footer */}
+                  <View style={styles.legalFooter}>
+                    <Text style={styles.termsText}>
+                      {t('signUp.legal.prefix')}
+                      <Text style={styles.linkText} onPress={openPrivacy} accessibilityRole="link">
+                        {t('signUp.legal.termsAndPrivacy')}
+                      </Text>
+                    </Text>
+                  </View>
+
+                  {/* Switch to Login Redirect */}
+                  <View style={[styles.footerContainer, styles.footerDivider]}>
+                    <Text style={styles.footerText}>{t('signUp.footer.alreadyHaveAccount')}</Text>
+                    <ScalePressable onPress={handleSignInRedirect} style={styles.linkHit} hitSlop={6}>
+                      <Text style={styles.footerLink}>{t('signUp.footer.signIn')}</Text>
+                    </ScalePressable>
+                  </View>
+                </LinearGradient>
               </Animated.View>
             </ScrollView>
           </TouchableWithoutFeedback>
@@ -402,25 +420,27 @@ const { t } = useTranslation();
         statusBarTranslucent={true}
         onRequestClose={() => setIsCountryModalVisible(false)}
       >
-        <TouchableWithoutFeedback onPress={() => setIsCountryModalVisible(false)}>
+        <TouchableWithoutFeedback onPress={() => setIsCountryModalVisible(false)} accessible={false}>
           <View style={styles.modalOverlay}>
-            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()}>
+            <TouchableWithoutFeedback onPress={(e) => e.stopPropagation()} accessible={false}>
               <View style={styles.modalContent}>
                 <View style={styles.modalPullHandle} />
 
                 <View style={styles.modalHeader}>
-                  <Text style={styles.modalTitle}>{t('signUp.modal.title')}</Text>
-                  <TouchableOpacity
+                  <Text style={styles.modalTitle} accessibilityRole="header">{t('signUp.modal.title')}</Text>
+                  <ScalePressable
                     onPress={() => setIsCountryModalVisible(false)}
-                    activeOpacity={0.7}
+                    style={styles.modalDoneButton}
+                    hitSlop={6}
                   >
                     <Text style={styles.modalCloseText}>{t('signUp.modal.done')}</Text>
-                  </TouchableOpacity>
+                  </ScalePressable>
                 </View>
 
                 {loadingCountries ? (
                   <View style={styles.modalLoadingContainer}>
-                    <Text style={{ color: '#FFFFFF', fontSize: moderateScale(14) }}>
+                    <ActivityIndicator size="small" color={palette.brandStart} />
+                    <Text style={styles.modalLoadingText}>
                       {t('signUp.loadingCountries')}
                     </Text>
                   </View>
@@ -431,12 +451,15 @@ const { t } = useTranslation();
                     renderItem={({ item }) => {
                       const isSelected = selectedCountry?.id === item.id;
                       return (
-                        <TouchableOpacity
+                        <ScalePressable
                           style={[
                             styles.countryRow,
                             isSelected && styles.selectedCountryRow,
                           ]}
-                          activeOpacity={0.7}
+                          pressedScale={0.98}
+                          accessibilityRole="radio"
+                          accessibilityState={{ selected: isSelected }}
+                          accessibilityLabel={item.name}
                           onPress={() => {
                             setSelectedCountry(item);
                             setIsCountryModalVisible(false);
@@ -447,16 +470,20 @@ const { t } = useTranslation();
                               styles.countryRowText,
                               isSelected && styles.selectedCountryRowText,
                             ]}
+                            numberOfLines={2}
                           >
                             {item.name}
                           </Text>
                           {item.codeOrSubTitle ? (
                             <Text style={styles.countrySubText}>{item.codeOrSubTitle}</Text>
                           ) : null}
-                        </TouchableOpacity>
+                          {isSelected ? (
+                            <Check size={moderateScale(18)} color={palette.success} style={styles.countryCheck} />
+                          ) : null}
+                        </ScalePressable>
                       );
                     }}
-                    contentContainerStyle={{ paddingBottom: scaleHeight(24) }}
+                    contentContainerStyle={styles.countryListContent}
                     showsVerticalScrollIndicator={false}
                   />
                 )}
@@ -470,20 +497,12 @@ const { t } = useTranslation();
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  safeArea: {
-    flex: 1,
-  },
-  keyboardView: {
-    flex: 1,
-  },
+  ...authBaseStyles,
   scrollContent: {
     flexGrow: 1,
-    paddingHorizontal: scaleWidth(20),
+    paddingHorizontal: scaleWidth(spacing.xl),
     justifyContent: 'center',
-    paddingVertical: scaleHeight(24),
+    paddingVertical: scaleHeight(spacing.xxl),
   },
   ambientLightTop: {
     position: 'absolute',
@@ -492,7 +511,7 @@ const styles = StyleSheet.create({
     width: scaleWidth(280),
     height: scaleWidth(280),
     borderRadius: 1000,
-    backgroundColor: 'rgba(99, 102, 241, 0.18)',
+    backgroundColor: withAlpha(palette.defaultAccent, 0.12),
   },
   ambientLightBottom: {
     position: 'absolute',
@@ -501,249 +520,156 @@ const styles = StyleSheet.create({
     width: scaleWidth(280),
     height: scaleWidth(280),
     borderRadius: 1000,
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: withAlpha(palette.brandStart, 0.12),
   },
 
   // Header
   headerContainer: {
     marginBottom: scaleHeight(22),
-    paddingHorizontal: scaleWidth(4),
-  },
-  badgeContainer: {
-    alignSelf: 'flex-start',
-    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-    borderWidth: 1,
-    borderColor: 'rgba(16, 185, 129, 0.35)',
-    borderRadius: moderateScale(20),
-    paddingHorizontal: scaleWidth(12),
-    paddingVertical: scaleHeight(4),
-    marginBottom: scaleHeight(12),
-  },
-  badgeText: {
-    color: '#34D399',
-    fontSize: moderateScale(10),
-    fontWeight: '900',
-    letterSpacing: 1.5,
-  },
-  welcomeText: {
-    fontSize: moderateScale(isTablet ? 38 : 30),
-    fontWeight: '900',
-    color: '#FFFFFF',
-    marginBottom: scaleHeight(6),
-    letterSpacing: 0.3,
-  },
-  subText: {
-    fontSize: moderateScale(isTablet ? 18 : 14),
-    color: 'rgba(226, 232, 240, 0.75)',
-    lineHeight: moderateScale(20),
+    paddingHorizontal: scaleWidth(spacing.xxs),
   },
 
   // Form Container Card
-  formCard: {
+  formCardWrap: {
     width: '100%',
-    backgroundColor: 'rgba(30, 41, 59, 0.65)',
-    borderRadius: moderateScale(24),
-    padding: scaleWidth(20),
+  },
+  formCard: {
+    borderRadius: radius.xxl,
+    padding: scaleWidth(spacing.xl),
     borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-  },
-
-  // Error Banner
-  errorBanner: {
-    backgroundColor: 'rgba(248, 113, 113, 0.15)',
-    borderRadius: moderateScale(14),
-    borderWidth: 1,
-    borderColor: 'rgba(248, 113, 113, 0.35)',
-    padding: scaleHeight(12),
-    marginBottom: scaleHeight(16),
-  },
-  errorText: {
-    color: '#FCA5A5',
-    fontSize: moderateScale(13),
-    fontWeight: '600',
-    textAlign: 'center',
-  },
-
-  // Form Fields
-  inputWrapper: {
-    marginBottom: scaleHeight(16),
-  },
-  inputLabel: {
-    color: 'rgba(226, 232, 240, 0.65)',
-    fontSize: moderateScale(11),
-    fontWeight: '800',
-    letterSpacing: 1.2,
-    marginBottom: scaleHeight(8),
+    borderColor: palette.border,
   },
   inputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'rgba(15, 23, 42, 0.5)',
-    borderRadius: moderateScale(16),
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.12)',
-    paddingHorizontal: scaleWidth(16),
-    height: scaleHeight(52),
+    ...authBaseStyles.inputContainer,
+    backgroundColor: withAlpha(palette.bg, 0.7),
   },
-  inputFocused: {
-    borderColor: '#34D399',
-    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+  inputIcon: {
+    marginRight: scaleWidth(spacing.sm + 2),
   },
-  textInput: {
-    flex: 1,
-    color: '#FFFFFF',
-    fontSize: moderateScale(15),
-    fontWeight: '500',
+  countryValue: {
+    textAlignVertical: 'center',
   },
-  eyeButton: {
-    paddingLeft: scaleWidth(10),
-    paddingVertical: scaleHeight(8),
-  },
-  eyeButtonText: {
-    color: '#34D399',
-    fontSize: moderateScale(11),
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  dropdownChevron: {
-    color: 'rgba(226, 232, 240, 0.5)',
-    fontSize: moderateScale(10),
-    marginLeft: scaleWidth(8),
+  countryPlaceholder: {
+    color: palette.textMuted,
   },
 
   // Action Button
   signUpButton: {
-    width: '100%',
-    height: scaleHeight(54),
-    borderRadius: moderateScale(16),
-    overflow: 'hidden',
-    marginTop: scaleHeight(8),
-    marginBottom: scaleHeight(16),
-    shadowColor: '#10B981',
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 8,
-  },
-  buttonGradient: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  signUpButtonText: {
-    color: '#FFFFFF',
-    fontSize: moderateScale(15),
-    fontWeight: '900',
-    letterSpacing: 1.2,
+    marginTop: scaleHeight(spacing.sm),
+    marginBottom: scaleHeight(spacing.lg),
   },
 
   // Footer & Legal
   legalFooter: {
-    marginBottom: scaleHeight(16),
+    marginBottom: scaleHeight(spacing.md),
   },
   termsText: {
-    color: 'rgba(226, 232, 240, 0.5)',
-    fontSize: moderateScale(11),
+    color: palette.textMuted,
+    fontSize: moderateScale(12),
     textAlign: 'center',
-    lineHeight: moderateScale(16),
+    lineHeight: moderateScale(17),
   },
   linkText: {
-    color: '#34D399',
+    color: palette.brandStart,
     fontWeight: '700',
     textDecorationLine: 'underline',
   },
-  footerContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingTop: scaleHeight(12),
+  footerDivider: {
+    paddingTop: scaleHeight(spacing.sm),
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  footerText: {
-    color: 'rgba(226, 232, 240, 0.7)',
-    fontSize: moderateScale(14),
-  },
-  signInText: {
-    color: '#34D399',
-    fontSize: moderateScale(14),
-    fontWeight: '800',
+    borderTopColor: palette.border,
   },
 
-  // Modal Styles
+  // Modal Styles (bottom sheet)
   modalOverlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
+    backgroundColor: palette.scrim,
   },
   modalContent: {
-    backgroundColor: '#1E293B',
-    borderTopLeftRadius: moderateScale(28),
-    borderTopRightRadius: moderateScale(28),
+    backgroundColor: palette.card,
+    borderTopLeftRadius: radius.xxl + 4,
+    borderTopRightRadius: radius.xxl + 4,
     height: '65%',
-    paddingHorizontal: scaleWidth(20),
-    paddingTop: scaleHeight(12),
-    paddingBottom: Platform.OS === 'ios' ? scaleHeight(30) : scaleHeight(16),
+    paddingHorizontal: scaleWidth(spacing.xl),
+    paddingTop: scaleHeight(spacing.md),
+    paddingBottom: Platform.OS === 'ios' ? scaleHeight(30) : scaleHeight(spacing.lg),
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255, 255, 255, 0.15)',
+    borderTopColor: palette.modalBorder,
   },
   modalPullHandle: {
     width: scaleWidth(40),
-    height: scaleHeight(4),
-    backgroundColor: 'rgba(255, 255, 255, 0.25)',
+    height: 4,
+    backgroundColor: palette.elevated,
     borderRadius: 2,
     alignSelf: 'center',
-    marginBottom: scaleHeight(12),
+    marginBottom: scaleHeight(spacing.md),
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: scaleHeight(16),
-    paddingBottom: scaleHeight(12),
+    marginBottom: scaleHeight(spacing.md),
+    paddingBottom: scaleHeight(spacing.sm),
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.1)',
+    borderBottomColor: palette.border,
   },
   modalTitle: {
-    color: '#FFFFFF',
-    fontSize: moderateScale(18),
-    fontWeight: '800',
+    ...text(typography.modalTitle),
+    flex: 1,
+    marginRight: scaleWidth(spacing.md),
+  },
+  modalDoneButton: {
+    minHeight: moderateScale(36),
+    paddingHorizontal: scaleWidth(spacing.card),
+    borderRadius: radius.pill,
+    backgroundColor: palette.brandSoft,
+    justifyContent: 'center',
   },
   modalCloseText: {
-    color: '#34D399',
-    fontSize: moderateScale(15),
+    color: palette.brandStart,
+    fontSize: moderateScale(14),
     fontWeight: '800',
   },
   modalLoadingContainer: {
     paddingVertical: scaleHeight(40),
     alignItems: 'center',
+    gap: scaleHeight(spacing.sm),
+  },
+  modalLoadingText: {
+    ...text(typography.body, palette.textSecondary),
+  },
+  countryListContent: {
+    paddingBottom: scaleHeight(spacing.xxl),
   },
   countryRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: scaleHeight(14),
-    paddingHorizontal: scaleWidth(12),
-    borderRadius: moderateScale(12),
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(255, 255, 255, 0.05)',
+    minHeight: moderateScale(48),
+    paddingVertical: scaleHeight(spacing.md),
+    paddingHorizontal: scaleWidth(spacing.md),
+    borderRadius: radius.sm,
+    marginBottom: scaleHeight(2),
   },
   selectedCountryRow: {
-    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+    backgroundColor: palette.successSoft,
   },
   countryRowText: {
-    color: '#FFFFFF',
+    flex: 1,
+    color: palette.textPrimary,
     fontSize: moderateScale(15),
-    fontWeight: '500',
+    fontWeight: '600',
+    marginRight: scaleWidth(spacing.sm),
   },
   selectedCountryRowText: {
-    color: '#34D399',
+    color: palette.success,
     fontWeight: '800',
   },
   countrySubText: {
-    color: 'rgba(226, 232, 240, 0.5)',
-    fontSize: moderateScale(13),
+    ...text(typography.secondary, palette.textSecondary),
+  },
+  countryCheck: {
+    marginLeft: scaleWidth(spacing.sm),
   },
 });
 

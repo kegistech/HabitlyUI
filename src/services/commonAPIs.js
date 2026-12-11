@@ -23,7 +23,9 @@ export const clearAuthToken = async () => {
 
     return true;
   } catch (error) {
-    console.error('Error clearing auth token:', error);
+    if (__DEV__) {
+      console.error('Error clearing auth token:', error);
+    }
     throw error;
   }
 };
@@ -33,7 +35,9 @@ export const setAuthToken = async (token)=> {
       await AsyncStorage.setItem('Token', token);
     }
   } catch (error) {
-    console.error('Error saving auth token:', error);
+    if (__DEV__) {
+      console.error('Error saving auth token:', error);
+    }
   }
 };
 
@@ -253,4 +257,28 @@ export const appendFile = (file) => {
     type: file.type || "image/jpeg", // Will be 'application/pdf' for PDFs
     name: file.name || file.fileName || `file_${Date.now()}.${file.type === 'application/pdf' ? 'pdf' : 'jpg'}`,
   };
+};
+
+/**
+ * New export (widgets). Lets other modules observe successful API responses without changing
+ * any function above: it only adds a pass-through response interceptor that returns the
+ * response untouched. Errors in a listener are caught, so they can never affect a request.
+ * Returns a function that removes the listener.
+ */
+export const addApiResponseListener = (listener) => {
+  const id = instance.interceptors.response.use((response) => {
+    try {
+      listener({
+        method: String(response?.config?.method || '').toLowerCase(),
+        url: String(response?.config?.url || ''),
+        data: response?.data,
+      });
+    } catch (e) {
+      if (__DEV__) {
+        console.warn('API response listener failed:', e);
+      }
+    }
+    return response;
+  });
+  return () => instance.interceptors.response.eject(id);
 };

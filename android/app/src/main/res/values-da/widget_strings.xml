@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from the widget string table (same texts as the iOS widget). Do not edit by hand. -->
+<resources>
+    <string name="widget_name">Dagens vaner</string>
+    <string name="widget_description">Se dagens fremskridt, vaner og stime.</string>
+    <string name="widget_done_format">%1$d/%2$d udført</string>
+    <string name="widget_today">I dag</string>
+    <string name="widget_up_next">Næste</string>
+    <string name="widget_this_week">Denne uge</string>
+    <string name="widget_all_done">Alle vaner udført i dag</string>
+    <string name="widget_add_first">Tilføj din første vane</string>
+    <string name="widget_pro_required">Kræver Pro</string>
+    <string name="widget_tap_to_upgrade">Tryk for at opgradere</string>
+    <string name="widget_open_to_update">Åbn HabitZest for at opdatere</string>
+    <string name="widget_open_to_start">Åbn HabitZest for at komme i gang</string>
+    <string name="widget_more_format">+%d mere</string>
+    <string name="widget_status_done">Udført</string>
+    <string name="widget_status_partial">I gang</string>
+    <string name="widget_status_pending">Ikke udført endnu</string>
+    <string name="widget_a11y_progress">%1$d af %2$d vaner udført</string>
+    <string name="widget_a11y_streak">Nuværende stime: %d</string>
+    <string name="widget_lock_widget_name">Vanefremskridt</string>
+    <string name="widget_lock_widget_description">Dagens fremskridt og næste vane på din låseskærm.</string>
+    <string name="widget_pro_short">Pro</string>
+    <string name="widget_all_done_short">Alt udført</string>
+    <string name="widget_add_habit_short">Tilføj en vane</string>
+    <string name="widget_open_app_short">Åbn HabitZest</string>
+    <string name="widget_left_format">%d tilbage</string>
+</resources>
