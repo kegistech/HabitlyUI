@@ -375,7 +375,11 @@
     },
     "legend": {
       "allComplete": "Tutti completati",
-      "someComplete": "Alcuni completati"
+      "someComplete": "Alcuni completati",
+      "complete": "Completo",
+      "partial": "Parziale",
+      "missed": "Mancato",
+      "vacation": "Vacanza"
     },
     "quote": "Il primo passo è sempre il più difficile. Puoi farcela!",
     "currentStreak": "Serie attuale",
@@ -389,8 +393,221 @@
     "averagePerDaily": "Media giornaliera",
     "errors": {
       "fetchFailedTitle": "Errore",
+      "invalidDate": "Questa data non è valida.",
+      "invalidRange": "Questo intervallo di date non è valido.",
+      "rangeTooLong": "Questo intervallo di date è troppo lungo.",
+      "habitNotFound": "Questa abitudine non esiste più.",
       "fetchFailedMessage": "Impossibile caricare le statistiche dell'abitudine."
-    }
+    },
+    "allTime": "Da sempre",
+    "preview": "Dati di esempio",
+    "proOnly": "Solo Pro",
+    "retry": "Riprova",
+    "dailyAverage": "Media giornaliera",
+    "prevPeriod": "Periodo precedente",
+    "nextPeriod": "Periodo successivo",
+    "periods": {
+      "week": "Settimana",
+      "month": "Mese",
+      "year": "Anno",
+      "all": "Tutto"
+    },
+    "states": {
+      "offline": "Offline · dati delle {{time}}",
+      "loadFailed": "Impossibile caricare le statistiche",
+      "emptyTitle": "Ancora nessuna statistica",
+      "emptyMessage": "Completa la tua prima abitudine in Oggi e i tuoi progressi appariranno qui.",
+      "emptyAction": "Vai a Oggi"
+    },
+    "streak": {
+      "newRecord": "Nuovo record! Continua così",
+      "startToday": "Completa le abitudini di oggi per iniziare una serie",
+      "toBeatRecord": "Mancano {{days}} per battere il tuo record"
+    },
+    "chart": {
+      "title": "Completate vs programmate",
+      "a11y": "{{completed}} di {{scheduled}} abitudini programmate completate",
+      "completed": "Completate",
+      "scheduled": "Programmate"
+    },
+    "motivation": {
+      "allDoneToday": "Tutte le abitudini fatte oggi. Ottimo lavoro!",
+      "newRecord": "Nuovo record: {{days}} di fila!",
+      "nearRecord": "Ci sei quasi: mancano {{days}} per un nuovo record.",
+      "milestone": "Serie di {{days}}! Stai costruendo una vera abitudine.",
+      "comeback": "Bentornato! Oggi è un nuovo inizio.",
+      "newUser": "Ogni serie inizia con un giorno. Inizia la tua oggi.",
+      "default": "Il primo passo è sempre il più difficile. Puoi farcela!"
+    },
+    "daySheet": {
+      "close": "Chiudi",
+      "error": "Impossibile caricare questo giorno.",
+      "empty": "Nessuna abitudine era programmata in questo giorno.",
+      "done": "Fatto",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Badge",
+      "earned": "Ottenuto",
+      "none": "Ancora nessun badge. Continua per ottenere il primo!",
+      "next": "Prossimo: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "Hai ottenuto tutti i badge!",
+      "streak": "Serie di {{n}} giorni",
+      "perfectDays": "{{n}} giorni perfetti",
+      "completions": "{{n}} completamenti"
+    },
+    "sample": {
+      "water": "Bere acqua",
+      "read": "Leggere",
+      "meditate": "Meditare",
+      "walk": "Camminare"
+    },
+    "insights": {
+      "title": "Approfondimenti",
+      "error": "Impossibile caricare gli approfondimenti.",
+      "strength": {
+        "title": "Forza dell'abitudine",
+        "overall": "Forza complessiva",
+        "subtitle": "Cresce a ogni giorno programmato completato e cala lentamente quando salti.",
+        "empty": "Aggiungi abitudini per vederne la forza.",
+        "up": "in crescita",
+        "down": "in calo",
+        "flat": "stabile"
+      },
+      "trend": {
+        "title": "Tendenza",
+        "current": "Questo periodo",
+        "previous": "Periodo precedente",
+        "noPrevious": "Storico non ancora sufficiente per un confronto.",
+        "points": "punti",
+        "vs": {
+          "week": "rispetto alla settimana scorsa",
+          "month": "rispetto al mese scorso",
+          "year": "rispetto all'anno scorso"
+        }
+      },
+      "weekday": {
+        "title": "Giorni migliori e più difficili",
+        "best": "Migliore: {{day}}",
+        "worst": "Più difficile: {{day}}",
+        "notEnough": "Dati non ancora sufficienti."
+      },
+      "time": {
+        "title": "Tempo dedicato",
+        "total": "Totale",
+        "average": "Per giorno attivo",
+        "bestDay": "Giorno migliore ({{day}})",
+        "bestDayNone": "Giorno migliore",
+        "hoursMinutes": "{{h}} h {{m}} min",
+        "minutes": "{{m}} min"
+      },
+      "smart": {
+        "title": "Approfondimenti smart",
+        "locked": "Registra 7 giorni per sbloccare gli approfondimenti",
+        "progress": "{{value}} di {{target}} giorni",
+        "none": "Nessun nuovo approfondimento per ora. Continua!",
+        "strongest": "{{habit}} è la tua abitudine più forte ({{n}}/100).",
+        "slipping": "{{habit}} ha perso {{n}} punti questa settimana. Un piccolo passo oggi aiuta.",
+        "weakWeekday": "{{day}} è il tuo giorno più difficile. Prova a pianificare abitudini più leggere.",
+        "improving": "Il tuo tasso di completamento è salito di {{n}} punti rispetto al periodo precedente.",
+        "improvingHabit": "{{habit}} ha guadagnato {{n}} punti questa settimana. Ottimo!"
+      },
+      "correlations": {
+        "title": "Abitudini che vanno insieme",
+        "item": "Nei giorni con {{a}}, fai più spesso {{b}}",
+        "detail": "{{b}}: {{withA}}% con, {{withoutA}}% senza",
+        "none": "Ancora nessuno schema. Appaiono dopo qualche settimana.",
+        "note": "Schemi, non prove."
+      },
+      "locked": {
+        "title": "Sblocca i tuoi approfondimenti con Pro",
+        "message": "Scopri forza delle abitudini, tendenze, i tuoi giorni migliori e consigli smart.",
+        "cta": "Sblocca Pro",
+        "headline": "Sblocca le tue analisi",
+        "personal": "Abitudini completate: {{n}}. Scopri in quale giorno sei più forte.",
+        "benefit1": "Scopri i tuoi giorni migliori",
+        "benefit2": "Segui la forza delle abitudini",
+        "benefit3": "Condividi i report settimanali",
+        "ctaPro": "Sblocca con Pro",
+        "ctaA11y": "Sblocca con Pro. Apre la schermata dell’abbonamento.",
+        "sample": "Anteprima di esempio",
+        "sampleA11y": "Anteprima di esempio. Queste schede mostrano dati di esempio, non i tuoi."
+      },
+      "tools": {
+        "title": "Altre statistiche",
+        "heatmap": "Mappa annuale",
+        "heatmapHint": "Tutto il tuo anno in un colpo d'occhio",
+        "report": "Pagella",
+        "reportHint": "Condividi i risultati della settimana o del mese",
+        "export": "Esporta dati",
+        "exportHint": "Scarica la tua cronologia come file CSV"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Serie attuale",
+      "longestStreak": "Serie più lunga",
+      "completionRate": "Tasso di completamento (90 giorni)",
+      "totalCount": "Volte completata (90 giorni)",
+      "totalMinutes": "Minuti (90 giorni)",
+      "last90": "Ultimi 90 giorni",
+      "error": "Impossibile caricare le statistiche di questa abitudine."
+    },
+    "heatmap": {
+      "title": "Mappa annuale",
+      "perfectDays": "Giorni perfetti: {{days}}",
+      "tooltip": "{{completed}} di {{scheduled}} fatte",
+      "nothing": "Niente in programma",
+      "tapHint": "Tocca un giorno per i dettagli",
+      "less": "Meno",
+      "more": "Più",
+      "error": "Impossibile caricare questo anno."
+    },
+    "report": {
+      "screenTitle": "Pagella",
+      "title": {
+        "week": "Resoconto settimanale",
+        "month": "Resoconto mensile"
+      },
+      "toggle": {
+        "week": "Settimanale",
+        "month": "Mensile"
+      },
+      "completed": "Completate",
+      "perfectDays": "Giorni perfetti",
+      "streak": "Giorni di serie",
+      "proTitle": "Approfondimenti Pro",
+      "bestDay": "Giorno migliore",
+      "topHabit": "Abitudine top",
+      "share": "Condividi immagine",
+      "shareTitle": "Il mio resoconto HabitZest",
+      "proLocked": "Con Pro aggiungi al resoconto forza dell'abitudine, giorno migliore, abitudine top e tendenza.",
+      "error": "Impossibile caricare il resoconto.",
+      "a11y": "Tasso di completamento {{rate}}%, {{completed}} completate, {{perfect}} giorni perfetti, serie di {{streak}} giorni"
+    },
+    "export": {
+      "title": "Esporta dati",
+      "range": "Intervallo di date",
+      "presets": {
+        "7": "7 giorni",
+        "30": "30 giorni",
+        "90": "90 giorni",
+        "year": "Quest'anno",
+        "custom": "Personalizzato"
+      },
+      "start": "Dal",
+      "end": "Al",
+      "invalid": "La data di inizio deve precedere quella di fine.",
+      "tooLong": "Scegli al massimo {{max}} giorni.",
+      "formatTitle": "File CSV",
+      "formatHint": "Una riga per abitudine al giorno: date, habit, scheduled, status. Si apre in Excel, Numbers e Fogli Google.",
+      "button": "Esporta CSV",
+      "preparing": "Preparazione…",
+      "empty": "Nessuna abitudine in questo intervallo.",
+      "error": "Esportazione non riuscita. Riprova.",
+      "shareTitle": "Esportazione dati HabitZest"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "RIPRISTINA",
@@ -717,6 +934,14 @@
     "alerts": {
       "errorTitle": "Errore",
       "genericUpdateError": "Impossibile aggiornare le impostazioni delle notifiche."
+    },
+    "weeklyReport": {
+      "title": "Resoconto settimanale",
+      "description": "Ogni domenica sera: la tua settimana in numeri.",
+      "pro": "PRO",
+      "pushTitle": "La tua settimana di abitudini",
+      "pushBody": "Scopri com'è andata la settimana e su cosa concentrarti dopo.",
+      "pushBodyStats": "Hai completato {{completed}} abitudini su {{scheduled}} ({{rate}}%). Guarda la tua settimana."
     }
   },
   "settings": {

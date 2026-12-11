@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files the Stats screens share (report card PNG, CSV export); see share/HabitlyShareModule.kt -->
+<paths>
+    <cache-path name="habitly_share" path="habitly_share/" />
+</paths>

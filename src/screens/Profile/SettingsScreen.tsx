@@ -27,6 +27,7 @@ import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight } from '../../styles/responsive';
 import { putApi } from '../../services/commonAPIs';
 import { settingUserAPI } from '../../services/apiendpoints';
+import { dayKey } from '../../services/stats/statsMath';
 import { ModalType } from '../../components/AppModal';
 import { Card, Loader, MenuRow, ScreenHeader, ThemedAppModal, Toggle } from '../../components/common';
 import { accents, palette, spacing, text, typography } from '../../styles/designTokens';
@@ -182,6 +183,8 @@ const showAppModal = (
     const payload = {
       soundOn: nextSound,
       vacationModeOn: nextVacation,
+      // the user's local date, so the server records the vacation day correctly
+      ...(field === 'vacation' ? { today: dayKey(new Date()) } : {}),
     };
 
     try {

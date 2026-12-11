@@ -375,7 +375,11 @@
     },
     "legend": {
       "allComplete": "Wszystko ukończone",
-      "someComplete": "Częściowo ukończone"
+      "someComplete": "Częściowo ukończone",
+      "complete": "Wykonane",
+      "partial": "Częściowo",
+      "missed": "Pominięte",
+      "vacation": "Urlop"
     },
     "quote": "Pierwszy krok jest zawsze najtrudniejszy, ale dasz radę!",
     "currentStreak": "Aktualna seria",
@@ -389,8 +393,221 @@
     "averagePerDaily": "Średnio na dzień",
     "errors": {
       "fetchFailedTitle": "Błąd",
+      "invalidDate": "Ta data jest nieprawidłowa.",
+      "invalidRange": "Ten zakres dat jest nieprawidłowy.",
+      "rangeTooLong": "Ten zakres dat jest zbyt długi.",
+      "habitNotFound": "Ten nawyk już nie istnieje.",
       "fetchFailedMessage": "Nie udało się pobrać statystyk nawyków."
-    }
+    },
+    "allTime": "Cały okres",
+    "preview": "Dane przykładowe",
+    "proOnly": "Tylko Pro",
+    "retry": "Spróbuj ponownie",
+    "dailyAverage": "Średnia dzienna",
+    "prevPeriod": "Poprzedni okres",
+    "nextPeriod": "Następny okres",
+    "periods": {
+      "week": "Tydzień",
+      "month": "Miesiąc",
+      "year": "Rok",
+      "all": "Wszystko"
+    },
+    "states": {
+      "offline": "Offline · dane z {{time}}",
+      "loadFailed": "Nie udało się wczytać statystyk",
+      "emptyTitle": "Brak statystyk",
+      "emptyMessage": "Wykonaj pierwszy nawyk w zakładce Dziś, a tu pojawią się Twoje postępy.",
+      "emptyAction": "Przejdź do Dziś"
+    },
+    "streak": {
+      "newRecord": "Nowy rekord! Tak trzymaj",
+      "startToday": "Wykonaj dzisiejsze nawyki, aby zacząć serię",
+      "toBeatRecord": "Jeszcze {{days}} do pobicia rekordu"
+    },
+    "chart": {
+      "title": "Wykonane a zaplanowane",
+      "a11y": "Wykonano {{completed}} z {{scheduled}} zaplanowanych nawyków",
+      "completed": "Wykonane",
+      "scheduled": "Zaplanowane"
+    },
+    "motivation": {
+      "allDoneToday": "Wszystkie nawyki na dziś wykonane. Świetna robota!",
+      "newRecord": "Nowy rekord: {{days}} z rzędu!",
+      "nearRecord": "Już blisko: jeszcze {{days}} do nowego rekordu.",
+      "milestone": "Seria: {{days}}! Budujesz prawdziwy nawyk.",
+      "comeback": "Witaj ponownie! Dziś nowy start.",
+      "newUser": "Każda seria zaczyna się od jednego dnia. Zacznij swoją dziś.",
+      "default": "Pierwszy krok jest zawsze najtrudniejszy, ale dasz radę!"
+    },
+    "daySheet": {
+      "close": "Zamknij",
+      "error": "Nie udało się wczytać tego dnia.",
+      "empty": "Tego dnia nie zaplanowano żadnych nawyków.",
+      "done": "Gotowe",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Odznaki",
+      "earned": "Zdobyta",
+      "none": "Brak odznak. Działaj dalej, aby zdobyć pierwszą!",
+      "next": "Następna: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "Masz wszystkie odznaki!",
+      "streak": "Seria {{n}} dni",
+      "perfectDays": "Idealne dni: {{n}}",
+      "completions": "Wykonania: {{n}}"
+    },
+    "sample": {
+      "water": "Pij wodę",
+      "read": "Czytaj",
+      "meditate": "Medytuj",
+      "walk": "Spaceruj"
+    },
+    "insights": {
+      "title": "Analizy",
+      "error": "Nie udało się wczytać analiz.",
+      "strength": {
+        "title": "Siła nawyku",
+        "overall": "Siła ogólna",
+        "subtitle": "Rośnie z każdym wykonanym zaplanowanym dniem i powoli spada, gdy go pomijasz.",
+        "empty": "Dodaj nawyki, aby zobaczyć ich siłę.",
+        "up": "rośnie",
+        "down": "spada",
+        "flat": "stabilna"
+      },
+      "trend": {
+        "title": "Trend",
+        "current": "Ten okres",
+        "previous": "Poprzedni okres",
+        "noPrevious": "Za mało historii, aby porównać.",
+        "points": "pkt",
+        "vs": {
+          "week": "względem zeszłego tygodnia",
+          "month": "względem zeszłego miesiąca",
+          "year": "względem zeszłego roku"
+        }
+      },
+      "weekday": {
+        "title": "Najlepsze i najtrudniejsze dni",
+        "best": "Najlepszy: {{day}}",
+        "worst": "Najtrudniejszy: {{day}}",
+        "notEnough": "Za mało danych."
+      },
+      "time": {
+        "title": "Poświęcony czas",
+        "total": "Łącznie",
+        "average": "Na aktywny dzień",
+        "bestDay": "Najlepszy dzień ({{day}})",
+        "bestDayNone": "Najlepszy dzień",
+        "hoursMinutes": "{{h}} godz. {{m}} min",
+        "minutes": "{{m}} min"
+      },
+      "smart": {
+        "title": "Inteligentne analizy",
+        "locked": "Notuj przez 7 dni, aby odblokować analizy",
+        "progress": "{{value}} z {{target}} dni",
+        "none": "Brak nowych analiz. Notuj dalej!",
+        "strongest": "{{habit}} to Twój najsilniejszy nawyk ({{n}}/100).",
+        "slipping": "{{habit}} spadł o {{n}} pkt w tym tygodniu. Mały krok dziś pomoże.",
+        "weakWeekday": "{{day}} to Twój najtrudniejszy dzień. Zaplanuj na niego lżejsze nawyki.",
+        "improving": "Twój wskaźnik wykonania wzrósł o {{n}} pkt względem poprzedniego okresu.",
+        "improvingHabit": "{{habit}} zyskał {{n}} pkt w tym tygodniu. Brawo!"
+      },
+      "correlations": {
+        "title": "Nawyki, które idą w parze",
+        "item": "W dni z {{a}} częściej robisz {{b}}",
+        "detail": "{{b}}: {{withA}}% z nim, {{withoutA}}% bez",
+        "none": "Brak wzorców. Pojawią się po kilku tygodniach.",
+        "note": "Wzorce, nie dowody."
+      },
+      "locked": {
+        "title": "Odblokuj analizy z Pro",
+        "message": "Zobacz siłę nawyków, trendy, najlepsze dni i inteligentne wskazówki.",
+        "cta": "Odblokuj Pro",
+        "headline": "Odblokuj swoje statystyki",
+        "personal": "Wykonane nawyki: {{n}}. Sprawdź, w który dzień jesteś najsilniejszy.",
+        "benefit1": "Zobacz swoje najlepsze dni",
+        "benefit2": "Śledź siłę nawyków",
+        "benefit3": "Udostępniaj raporty tygodniowe",
+        "ctaPro": "Odblokuj z Pro",
+        "ctaA11y": "Odblokuj z Pro. Otwiera ekran subskrypcji.",
+        "sample": "Podgląd przykładowy",
+        "sampleA11y": "Podgląd przykładowy. Te karty pokazują przykładowe dane, nie Twoje."
+      },
+      "tools": {
+        "title": "Więcej statystyk",
+        "heatmap": "Mapa roku",
+        "heatmapHint": "Cały rok w jednym spojrzeniu",
+        "report": "Świadectwo",
+        "reportHint": "Udostępnij wyniki tygodnia lub miesiąca",
+        "export": "Eksportuj dane",
+        "exportHint": "Pobierz historię jako plik CSV"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Obecna seria",
+      "longestStreak": "Najdłuższa seria",
+      "completionRate": "Wskaźnik wykonania (90 dni)",
+      "totalCount": "Liczba wykonań (90 dni)",
+      "totalMinutes": "Minuty (90 dni)",
+      "last90": "Ostatnie 90 dni",
+      "error": "Nie udało się wczytać statystyk tego nawyku."
+    },
+    "heatmap": {
+      "title": "Mapa roku",
+      "perfectDays": "Idealne dni: {{days}}",
+      "tooltip": "Wykonano {{completed}} z {{scheduled}}",
+      "nothing": "Nic nie zaplanowano",
+      "tapHint": "Dotknij dnia, aby zobaczyć szczegóły",
+      "less": "Mniej",
+      "more": "Więcej",
+      "error": "Nie udało się wczytać tego roku."
+    },
+    "report": {
+      "screenTitle": "Świadectwo",
+      "title": {
+        "week": "Raport tygodniowy",
+        "month": "Raport miesięczny"
+      },
+      "toggle": {
+        "week": "Tygodniowy",
+        "month": "Miesięczny"
+      },
+      "completed": "Wykonane",
+      "perfectDays": "Idealne dni",
+      "streak": "Dni serii",
+      "proTitle": "Analizy Pro",
+      "bestDay": "Najlepszy dzień",
+      "topHabit": "Główny nawyk",
+      "share": "Udostępnij obraz",
+      "shareTitle": "Mój raport HabitZest",
+      "proLocked": "Z Pro dodasz do raportu siłę nawyku, najlepszy dzień, główny nawyk i trend.",
+      "error": "Nie udało się wczytać raportu.",
+      "a11y": "Wskaźnik wykonania {{rate}}%, wykonane: {{completed}}, idealne dni: {{perfect}}, seria: {{streak}} dni"
+    },
+    "export": {
+      "title": "Eksportuj dane",
+      "range": "Zakres dat",
+      "presets": {
+        "7": "7 dni",
+        "30": "30 dni",
+        "90": "90 dni",
+        "year": "Ten rok",
+        "custom": "Własny"
+      },
+      "start": "Od",
+      "end": "Do",
+      "invalid": "Data początkowa musi być przed końcową.",
+      "tooLong": "Wybierz maksymalnie {{max}} dni.",
+      "formatTitle": "Plik CSV",
+      "formatHint": "Jeden wiersz na nawyk dziennie: date, habit, scheduled, status. Otwiera się w Excelu, Numbers i Arkuszach Google.",
+      "button": "Eksportuj CSV",
+      "preparing": "Przygotowywanie…",
+      "empty": "Brak nawyków w tym zakresie.",
+      "error": "Eksport nie powiódł się. Spróbuj ponownie.",
+      "shareTitle": "Eksport danych HabitZest"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "Przywróć zakupy",
@@ -717,6 +934,14 @@
     "alerts": {
       "errorTitle": "Błąd",
       "genericUpdateError": "Nie udało się zaktualizować ustawień powiadomień."
+    },
+    "weeklyReport": {
+      "title": "Raport tygodniowy",
+      "description": "Co niedzielę wieczorem: Twój tydzień w liczbach.",
+      "pro": "PRO",
+      "pushTitle": "Twój tydzień w nawykach",
+      "pushBody": "Zobacz, jak minął tydzień i na czym się skupić dalej.",
+      "pushBodyStats": "Ukończone nawyki: {{completed}} z {{scheduled}} ({{rate}}%). Zobacz swój tydzień."
     }
   },
   "settings": {

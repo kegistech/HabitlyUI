@@ -22,6 +22,7 @@ import { putApi } from '../../services/commonAPIs';
 import { notificationsUserAPI } from '../../services/apiendpoints';
 import { Card, Loader, ScalePressable, ScreenHeader, Toggle } from '../../components/common';
 import { palette, radius, spacing, text, typography, withAlpha } from '../../styles/designTokens';
+import WeeklyReportToggleCard from '../../components/stats/WeeklyReportToggleCard';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Notifications'>;
 
@@ -381,6 +382,8 @@ const NotificationsScreen: React.FC<Props> = ({ navigation }) => {
                 )}
               </Card>
             ))}
+            {/* Weekly report push (Pro, local notification, stored on the phone only) */}
+            <WeeklyReportToggleCard onUnlock={() => navigation.navigate('Subscription')} />
           </View>
 
           <Text style={styles.bottomNoticeText}>{t('notifications.bottomNotice')}</Text>

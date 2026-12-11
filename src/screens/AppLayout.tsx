@@ -20,6 +20,8 @@ interface AppLayoutProps {
   title?: string;
   showBack?: boolean;
   onBack?: () => void;
+  /** Hides the header "TRY PRO" button (Stats). Default false: the button shows as before. */
+  hideProButton?: boolean;
 }
 
 const AppLayout: React.FC<AppLayoutProps> = ({
@@ -29,6 +31,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
   title,
   showBack,
   onBack,
+  hideProButton = false,
 }) => {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation();
@@ -82,6 +85,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
         </View>
 
         {/* PRO Yellow Button (Right Side) */}
+        {!hideProButton && (
         <TouchableOpacity
           style={styles.proBadgeBtn}
           activeOpacity={0.8}
@@ -90,6 +94,7 @@ const AppLayout: React.FC<AppLayoutProps> = ({
           <Crown size={15} color="#FFD700" style={styles.crownIcon} />
           <Text style={styles.proText}>{t('appLayout.tryPro')}</Text>
         </TouchableOpacity>
+        )}
       </View>
 
       {/* MAIN CONTENT AREA */}

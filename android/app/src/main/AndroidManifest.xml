@@ -120,5 +120,15 @@
             android:name="android.appwidget.provider"
             android:resource="@xml/habitly_widget_large_info" />
       </receiver>
+      <!-- Share sheet for the Stats report card and CSV export (share/HabitlyShareModule.kt) -->
+      <provider
+        android:name=".share.HabitlyShareFileProvider"
+        android:authorities="${applicationId}.habitly.share"
+        android:exported="false"
+        android:grantUriPermissions="true">
+        <meta-data
+            android:name="android.support.FILE_PROVIDER_PATHS"
+            android:resource="@xml/habitly_share_paths" />
+      </provider>
     </application>
 </manifest>

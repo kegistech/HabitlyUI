@@ -7,6 +7,7 @@ describe('widget deep links', () => {
   it('maps the widget links to screens', () => {
     expect(parseWidgetLink('habitly://today')).toBe('Dashboard');
     expect(parseWidgetLink('habitly://subscription')).toBe('Subscription');
+    expect(parseWidgetLink('habitly://stats')).toBe('Stats');
     expect(parseWidgetLink('HABITLY://Today?x=1')).toBe('Dashboard');
   });
 

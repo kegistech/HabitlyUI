@@ -375,7 +375,11 @@
     },
     "legend": {
       "allComplete": "Alle fuldført",
-      "someComplete": "Nogle fuldført"
+      "someComplete": "Nogle fuldført",
+      "complete": "Fuldført",
+      "partial": "Delvis",
+      "missed": "Misset",
+      "vacation": "Ferie"
     },
     "quote": "Det første skridt er det sværeste. Ingen tøven — du kan klare det.",
     "currentStreak": "Din nuværende stime",
@@ -389,8 +393,221 @@
     "averagePerDaily": "Gennemsnit pr. dag",
     "errors": {
       "fetchFailedTitle": "Fejl",
+      "invalidDate": "Datoen er ugyldig.",
+      "invalidRange": "Datointervallet er ugyldigt.",
+      "rangeTooLong": "Datointervallet er for langt.",
+      "habitNotFound": "Denne vane findes ikke længere.",
       "fetchFailedMessage": "Kunne ikke indlæse vanestatistik."
-    }
+    },
+    "allTime": "Hele perioden",
+    "preview": "Eksempeldata",
+    "proOnly": "Kun Pro",
+    "retry": "Prøv igen",
+    "dailyAverage": "Dagligt gennemsnit",
+    "prevPeriod": "Forrige periode",
+    "nextPeriod": "Næste periode",
+    "periods": {
+      "week": "Uge",
+      "month": "Måned",
+      "year": "År",
+      "all": "Alt"
+    },
+    "states": {
+      "offline": "Offline · data fra {{time}}",
+      "loadFailed": "Kunne ikke indlæse din statistik",
+      "emptyTitle": "Ingen statistik endnu",
+      "emptyMessage": "Fuldfør din første vane under I dag, så vises dine fremskridt her.",
+      "emptyAction": "Gå til I dag"
+    },
+    "streak": {
+      "newRecord": "Ny rekord! Bliv ved",
+      "startToday": "Fuldfør dagens vaner for at starte en stime",
+      "toBeatRecord": "{{days}} til at slå din rekord"
+    },
+    "chart": {
+      "title": "Fuldført vs planlagt",
+      "a11y": "{{completed}} af {{scheduled}} planlagte vaner fuldført",
+      "completed": "Fuldført",
+      "scheduled": "Planlagt"
+    },
+    "motivation": {
+      "allDoneToday": "Alle vaner klaret i dag. Godt gået!",
+      "newRecord": "Ny rekord: {{days}} i træk!",
+      "nearRecord": "Næsten: {{days}} til ny rekord.",
+      "milestone": "{{days}} i træk! Du bygger en ægte vane.",
+      "comeback": "Velkommen tilbage! I dag er en ny start.",
+      "newUser": "Hver stime starter med én dag. Start din i dag.",
+      "default": "Det første skridt er det sværeste. Ingen tøven — du kan klare det."
+    },
+    "daySheet": {
+      "close": "Luk",
+      "error": "Kunne ikke indlæse denne dag.",
+      "empty": "Ingen vaner var planlagt denne dag.",
+      "done": "Klaret",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Badges",
+      "earned": "Optjent",
+      "none": "Ingen badges endnu. Bliv ved for at få dit første!",
+      "next": "Næste: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "Du har optjent alle badges!",
+      "streak": "{{n}} dage i træk",
+      "perfectDays": "{{n}} perfekte dage",
+      "completions": "{{n}} fuldførelser"
+    },
+    "sample": {
+      "water": "Drik vand",
+      "read": "Læs",
+      "meditate": "Meditér",
+      "walk": "Gå en tur"
+    },
+    "insights": {
+      "title": "Indsigt",
+      "error": "Kunne ikke indlæse din indsigt.",
+      "strength": {
+        "title": "Vanestyrke",
+        "overall": "Samlet styrke",
+        "subtitle": "Vokser hver planlagt dag, du fuldfører, og falder langsomt, når du springer over.",
+        "empty": "Tilføj vaner for at se deres styrke.",
+        "up": "stigende",
+        "down": "faldende",
+        "flat": "stabil"
+      },
+      "trend": {
+        "title": "Tendens",
+        "current": "Denne periode",
+        "previous": "Forrige periode",
+        "noPrevious": "Ikke nok historik til at sammenligne endnu.",
+        "points": "point",
+        "vs": {
+          "week": "ift. sidste uge",
+          "month": "ift. sidste måned",
+          "year": "ift. sidste år"
+        }
+      },
+      "weekday": {
+        "title": "Bedste og sværeste dage",
+        "best": "Bedst: {{day}}",
+        "worst": "Sværest: {{day}}",
+        "notEnough": "Ikke nok data endnu."
+      },
+      "time": {
+        "title": "Brugt tid",
+        "total": "I alt",
+        "average": "Pr. aktiv dag",
+        "bestDay": "Bedste dag ({{day}})",
+        "bestDayNone": "Bedste dag",
+        "hoursMinutes": "{{h}} t {{m}} min",
+        "minutes": "{{m}} min"
+      },
+      "smart": {
+        "title": "Smart indsigt",
+        "locked": "Registrér i 7 dage for at låse op for indsigt",
+        "progress": "{{value}} af {{target}} dage",
+        "none": "Ingen ny indsigt lige nu. Bliv ved!",
+        "strongest": "{{habit}} er din stærkeste vane ({{n}}/100).",
+        "slipping": "{{habit}} faldt {{n}} point i denne uge. Et lille skridt i dag hjælper.",
+        "weakWeekday": "{{day}} er din sværeste dag. Prøv at planlægge lettere vaner den dag.",
+        "improving": "Din fuldførelsesrate er steget {{n}} point fra forrige periode.",
+        "improvingHabit": "{{habit}} steg {{n}} point i denne uge. Flot!"
+      },
+      "correlations": {
+        "title": "Vaner, der hænger sammen",
+        "item": "På dage med {{a}} gør du oftere {{b}}",
+        "detail": "{{b}}: {{withA}} % med, {{withoutA}} % uden",
+        "none": "Ingen mønstre endnu. De viser sig efter nogle uger.",
+        "note": "Mønstre, ikke beviser."
+      },
+      "locked": {
+        "title": "Lås op for din indsigt med Pro",
+        "message": "Se vanestyrke, tendenser, dine bedste dage og smarte tips.",
+        "cta": "Lås op for Pro",
+        "headline": "Lås op for din indsigt",
+        "personal": "Fuldførte vaner: {{n}}. Se hvilken dag du er stærkest.",
+        "benefit1": "Se dine stærkeste dage",
+        "benefit2": "Følg vanernes styrke",
+        "benefit3": "Del ugerapporter",
+        "ctaPro": "Lås op med Pro",
+        "ctaA11y": "Lås op med Pro. Åbner abonnementssiden.",
+        "sample": "Eksempelvisning",
+        "sampleA11y": "Eksempelvisning. Disse kort viser eksempeldata, ikke dine."
+      },
+      "tools": {
+        "title": "Mere statistik",
+        "heatmap": "Årskort",
+        "heatmapHint": "Hele dit år på ét blik",
+        "report": "Rapportkort",
+        "reportHint": "Del dine ugentlige eller månedlige resultater",
+        "export": "Eksportér data",
+        "exportHint": "Download din historik som CSV-fil"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Nuværende stime",
+      "longestStreak": "Længste stime",
+      "completionRate": "Fuldførelsesrate (90 dage)",
+      "totalCount": "Antal fuldført (90 dage)",
+      "totalMinutes": "Minutter (90 dage)",
+      "last90": "Sidste 90 dage",
+      "error": "Kunne ikke indlæse statistik for denne vane."
+    },
+    "heatmap": {
+      "title": "Årskort",
+      "perfectDays": "Perfekte dage: {{days}}",
+      "tooltip": "{{completed}} af {{scheduled}} klaret",
+      "nothing": "Intet planlagt",
+      "tapHint": "Tryk på en dag for detaljer",
+      "less": "Mindre",
+      "more": "Mere",
+      "error": "Kunne ikke indlæse dette år."
+    },
+    "report": {
+      "screenTitle": "Rapportkort",
+      "title": {
+        "week": "Ugerapport",
+        "month": "Månedsrapport"
+      },
+      "toggle": {
+        "week": "Ugentlig",
+        "month": "Månedlig"
+      },
+      "completed": "Fuldført",
+      "perfectDays": "Perfekte dage",
+      "streak": "Dage i træk",
+      "proTitle": "Pro-indsigt",
+      "bestDay": "Bedste dag",
+      "topHabit": "Topvane",
+      "share": "Del billede",
+      "shareTitle": "Min HabitZest-rapport",
+      "proLocked": "Tilføj vanestyrke, bedste dag, topvane og tendens til din rapport med Pro.",
+      "error": "Kunne ikke indlæse din rapport.",
+      "a11y": "Fuldførelsesrate {{rate}} %, {{completed}} fuldført, {{perfect}} perfekte dage, {{streak}} dage i træk"
+    },
+    "export": {
+      "title": "Eksportér data",
+      "range": "Datointerval",
+      "presets": {
+        "7": "7 dage",
+        "30": "30 dage",
+        "90": "90 dage",
+        "year": "I år",
+        "custom": "Tilpasset"
+      },
+      "start": "Fra",
+      "end": "Til",
+      "invalid": "Startdatoen skal være før slutdatoen.",
+      "tooLong": "Vælg højst {{max}} dage.",
+      "formatTitle": "CSV-fil",
+      "formatHint": "Én række pr. vane pr. dag: date, habit, scheduled, status. Åbner i Excel, Numbers og Google Sheets.",
+      "button": "Eksportér CSV",
+      "preparing": "Forbereder…",
+      "empty": "Ingen vaner i dette interval.",
+      "error": "Eksporten mislykkedes. Prøv igen.",
+      "shareTitle": "HabitZest-dataeksport"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "GENDAN",
@@ -717,6 +934,14 @@
     "alerts": {
       "errorTitle": "Fejl",
       "genericUpdateError": "Kunne ikke opdatere notifikationsindstillinger."
+    },
+    "weeklyReport": {
+      "title": "Ugerapport",
+      "description": "Hver søndag aften: din uge i tal.",
+      "pro": "PRO",
+      "pushTitle": "Din uge i vaner",
+      "pushBody": "Se, hvordan din uge gik, og hvad du skal fokusere på nu.",
+      "pushBodyStats": "Du gennemførte {{completed}} ud af {{scheduled}} vaner ({{rate}}%). Se din uge."
     }
   },
   "settings": {

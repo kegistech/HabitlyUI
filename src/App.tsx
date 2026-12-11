@@ -20,6 +20,8 @@ import { notifyWidgetRouteChange, startWidgetSync } from './services/widgets/wid
 import { notifyDeepLinkRouteChange, startDeepLinks } from './services/deepLinks';
 import { notifyReviewRouteChange, registerReviewDevMenu } from './services/review/reviewPrompt';
 import { startReviewMoments } from './services/review/reviewMoments';
+import WeeklyReportHost from './components/stats/WeeklyReportHost';
+import { openInitialNotificationLink } from './services/stats/weeklyReport';
 
 // Create Navigation Reference
 export const navigationRef = createNavigationContainerRef();
@@ -154,6 +156,8 @@ const App = (): React.JSX.Element => {
             notifyWidgetRouteChange(currentRoute?.name);
             notifyReviewRouteChange(currentRoute?.name);
             startDeepLinks(navigationRef);
+            // Weekly report notification tapped while the app was closed -> Stats
+            openInitialNotificationLink();
             }
           }}
           onStateChange={handleNavigationStateChange}
@@ -163,6 +167,8 @@ const App = (): React.JSX.Element => {
           </SafeAreaView>
           {/* Day 2 widget promo sheet (over Today; Today's own files are unchanged) */}
           {isReady && <WidgetPromoHost navigationRef={navigationRef} />}
+          {/* Weekly report setting (Pro), sent to the server at start and on Pro changes */}
+          {isReady && <WeeklyReportHost />}
         </NavigationContainer>
       </SubscriptionProvider>
     </SafeAreaProvider>

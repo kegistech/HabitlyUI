@@ -28,6 +28,10 @@ import ChangePasswordScreen from '../screens/Profile/ChangePasswordScreen';
 import HelpScreen from '../screens/Profile/HelpScreen';
 import LanguageSelectorScreen from '../screens/Profile/LanguageSelectorScreen';
 import SelectLanguageScreen from '../screens/SelectLanguage';
+import StatsHabitDetailScreen from '../screens/Stats/StatsHabitDetailScreen';
+import YearHeatmapScreen from '../screens/Stats/YearHeatmapScreen';
+import ReportCardScreen from '../screens/Stats/ReportCardScreen';
+import ExportDataScreen from '../screens/Stats/ExportDataScreen';
 
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -67,6 +71,10 @@ const RootNavigator: React.FC = () => {
       <Stack.Screen name='Help' component={HelpScreen}/>
       <Stack.Screen name='LanguageSelector' component={LanguageSelectorScreen}/>
       <Stack.Screen name='SelectLanguage' component={SelectLanguageScreen}/>
+      <Stack.Screen name='StatsHabitDetail' component={StatsHabitDetailScreen} />
+      <Stack.Screen name='YearHeatmap' component={YearHeatmapScreen} />
+      <Stack.Screen name='ReportCard' component={ReportCardScreen} />
+      <Stack.Screen name='ExportData' component={ExportDataScreen} />
     </Stack.Navigator>
   );
 };

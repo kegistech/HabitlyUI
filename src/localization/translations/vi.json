@@ -374,7 +374,11 @@
     },
     "legend": {
       "allComplete": "Hoàn thành tất cả",
-      "someComplete": "Hoàn thành một phần"
+      "someComplete": "Hoàn thành một phần",
+      "complete": "Hoàn thành",
+      "partial": "Một phần",
+      "missed": "Bỏ lỡ",
+      "vacation": "Kỳ nghỉ"
     },
     "quote": "Bước đầu tiên luôn là bước khó khăn nhất, nhưng bạn chắc chắn làm được!",
     "currentStreak": "Chuỗi hiện tại",
@@ -388,8 +392,221 @@
     "averagePerDaily": "Trung bình hàng ngày",
     "errors": {
       "fetchFailedTitle": "Lỗi",
+      "invalidDate": "Ngày đó không hợp lệ.",
+      "invalidRange": "Khoảng ngày đó không hợp lệ.",
+      "rangeTooLong": "Khoảng ngày đó quá dài.",
+      "habitNotFound": "Thói quen này không còn nữa.",
       "fetchFailedMessage": "Không thể tải thống kê thói quen."
-    }
+    },
+    "allTime": "Toàn thời gian",
+    "preview": "Dữ liệu mẫu",
+    "proOnly": "Chỉ Pro",
+    "retry": "Thử lại",
+    "dailyAverage": "Trung bình mỗi ngày",
+    "prevPeriod": "Kỳ trước",
+    "nextPeriod": "Kỳ sau",
+    "periods": {
+      "week": "Tuần",
+      "month": "Tháng",
+      "year": "Năm",
+      "all": "Tất cả"
+    },
+    "states": {
+      "offline": "Ngoại tuyến · dữ liệu lúc {{time}}",
+      "loadFailed": "Không tải được thống kê",
+      "emptyTitle": "Chưa có thống kê",
+      "emptyMessage": "Hoàn thành thói quen đầu tiên ở Hôm nay và tiến độ của bạn sẽ hiện ở đây.",
+      "emptyAction": "Đến Hôm nay"
+    },
+    "streak": {
+      "newRecord": "Kỷ lục mới! Tiếp tục nhé",
+      "startToday": "Hoàn thành thói quen hôm nay để bắt đầu chuỗi",
+      "toBeatRecord": "Còn {{days}} để phá kỷ lục"
+    },
+    "chart": {
+      "title": "Đã xong so với đã lên lịch",
+      "a11y": "Đã xong {{completed}}/{{scheduled}} thói quen đã lên lịch",
+      "completed": "Đã xong",
+      "scheduled": "Đã lên lịch"
+    },
+    "motivation": {
+      "allDoneToday": "Đã xong mọi thói quen hôm nay. Tuyệt vời!",
+      "newRecord": "Kỷ lục mới: {{days}} liên tiếp!",
+      "nearRecord": "Sắp rồi: còn {{days}} đến kỷ lục mới.",
+      "milestone": "Chuỗi {{days}}! Bạn đang xây dựng thói quen thật sự.",
+      "comeback": "Chào mừng trở lại! Hôm nay là khởi đầu mới.",
+      "newUser": "Mọi chuỗi đều bắt đầu từ một ngày. Bắt đầu chuỗi của bạn hôm nay.",
+      "default": "Bước đầu tiên luôn là bước khó khăn nhất, nhưng bạn chắc chắn làm được!"
+    },
+    "daySheet": {
+      "close": "Đóng",
+      "error": "Không tải được ngày này.",
+      "empty": "Không có thói quen nào được lên lịch vào ngày này.",
+      "done": "Xong",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Huy hiệu",
+      "earned": "Đã đạt",
+      "none": "Chưa có huy hiệu. Tiếp tục để nhận huy hiệu đầu tiên!",
+      "next": "Tiếp theo: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "Bạn đã đạt mọi huy hiệu!",
+      "streak": "Chuỗi {{n}} ngày",
+      "perfectDays": "{{n}} ngày hoàn hảo",
+      "completions": "{{n}} lần hoàn thành"
+    },
+    "sample": {
+      "water": "Uống nước",
+      "read": "Đọc sách",
+      "meditate": "Thiền",
+      "walk": "Đi bộ"
+    },
+    "insights": {
+      "title": "Phân tích",
+      "error": "Không tải được phân tích.",
+      "strength": {
+        "title": "Độ bền thói quen",
+        "overall": "Độ bền tổng",
+        "subtitle": "Tăng mỗi ngày đã lên lịch bạn hoàn thành và giảm dần khi bỏ lỡ.",
+        "empty": "Thêm thói quen để xem độ bền.",
+        "up": "đang tăng",
+        "down": "đang giảm",
+        "flat": "ổn định"
+      },
+      "trend": {
+        "title": "Xu hướng",
+        "current": "Kỳ này",
+        "previous": "Kỳ trước",
+        "noPrevious": "Chưa đủ lịch sử để so sánh.",
+        "points": "điểm",
+        "vs": {
+          "week": "so với tuần trước",
+          "month": "so với tháng trước",
+          "year": "so với năm trước"
+        }
+      },
+      "weekday": {
+        "title": "Ngày tốt nhất và khó nhất",
+        "best": "Tốt nhất: {{day}}",
+        "worst": "Khó nhất: {{day}}",
+        "notEnough": "Chưa đủ dữ liệu."
+      },
+      "time": {
+        "title": "Thời gian đã dành",
+        "total": "Tổng",
+        "average": "Mỗi ngày hoạt động",
+        "bestDay": "Ngày tốt nhất ({{day}})",
+        "bestDayNone": "Ngày tốt nhất",
+        "hoursMinutes": "{{h}} giờ {{m}} phút",
+        "minutes": "{{m}} phút"
+      },
+      "smart": {
+        "title": "Phân tích thông minh",
+        "locked": "Theo dõi 7 ngày để mở khóa phân tích",
+        "progress": "{{value}}/{{target}} ngày",
+        "none": "Chưa có phân tích mới. Hãy tiếp tục!",
+        "strongest": "{{habit}} là thói quen bền nhất của bạn ({{n}}/100).",
+        "slipping": "{{habit}} giảm {{n}} điểm tuần này. Một bước nhỏ hôm nay sẽ giúp ích.",
+        "weakWeekday": "{{day}} là ngày khó nhất của bạn. Hãy thử lên kế hoạch thói quen nhẹ hơn.",
+        "improving": "Tỷ lệ hoàn thành của bạn tăng {{n}} điểm so với kỳ trước.",
+        "improvingHabit": "{{habit}} tăng {{n}} điểm tuần này. Tuyệt!"
+      },
+      "correlations": {
+        "title": "Thói quen đi cùng nhau",
+        "item": "Vào ngày có {{a}}, bạn làm {{b}} thường xuyên hơn",
+        "detail": "{{b}}: {{withA}}% khi có, {{withoutA}}% khi không",
+        "none": "Chưa có quy luật. Chúng xuất hiện sau vài tuần.",
+        "note": "Quy luật, không phải bằng chứng."
+      },
+      "locked": {
+        "title": "Mở khóa phân tích với Pro",
+        "message": "Xem độ bền thói quen, xu hướng, ngày tốt nhất và mẹo thông minh.",
+        "cta": "Mở khóa Pro",
+        "headline": "Mở khóa phân tích của bạn",
+        "personal": "Thói quen đã hoàn thành: {{n}}. Xem ngày bạn mạnh nhất.",
+        "benefit1": "Xem những ngày mạnh nhất",
+        "benefit2": "Theo dõi độ bền thói quen",
+        "benefit3": "Chia sẻ báo cáo tuần",
+        "ctaPro": "Mở khóa với Pro",
+        "ctaA11y": "Mở khóa với Pro. Mở màn hình đăng ký.",
+        "sample": "Bản xem trước mẫu",
+        "sampleA11y": "Bản xem trước mẫu. Các thẻ này hiển thị dữ liệu mẫu, không phải của bạn."
+      },
+      "tools": {
+        "title": "Thêm thống kê",
+        "heatmap": "Bản đồ nhiệt năm",
+        "heatmapHint": "Cả năm của bạn trong nháy mắt",
+        "report": "Phiếu kết quả",
+        "reportHint": "Chia sẻ kết quả tuần hoặc tháng",
+        "export": "Xuất dữ liệu",
+        "exportHint": "Tải lịch sử dưới dạng tệp CSV"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Chuỗi hiện tại",
+      "longestStreak": "Chuỗi dài nhất",
+      "completionRate": "Tỷ lệ hoàn thành (90 ngày)",
+      "totalCount": "Số lần hoàn thành (90 ngày)",
+      "totalMinutes": "Phút (90 ngày)",
+      "last90": "90 ngày qua",
+      "error": "Không tải được thống kê của thói quen này."
+    },
+    "heatmap": {
+      "title": "Bản đồ nhiệt năm",
+      "perfectDays": "Ngày hoàn hảo: {{days}}",
+      "tooltip": "Đã xong {{completed}}/{{scheduled}}",
+      "nothing": "Không có lịch",
+      "tapHint": "Chạm vào một ngày để xem chi tiết",
+      "less": "Ít",
+      "more": "Nhiều",
+      "error": "Không tải được năm này."
+    },
+    "report": {
+      "screenTitle": "Phiếu kết quả",
+      "title": {
+        "week": "Báo cáo tuần",
+        "month": "Báo cáo tháng"
+      },
+      "toggle": {
+        "week": "Hằng tuần",
+        "month": "Hằng tháng"
+      },
+      "completed": "Đã xong",
+      "perfectDays": "Ngày hoàn hảo",
+      "streak": "Ngày liên tiếp",
+      "proTitle": "Phân tích Pro",
+      "bestDay": "Ngày tốt nhất",
+      "topHabit": "Thói quen hàng đầu",
+      "share": "Chia sẻ ảnh",
+      "shareTitle": "Báo cáo HabitZest của tôi",
+      "proLocked": "Thêm độ bền thói quen, ngày tốt nhất, thói quen hàng đầu và xu hướng vào báo cáo với Pro.",
+      "error": "Không tải được báo cáo.",
+      "a11y": "Tỷ lệ hoàn thành {{rate}}%, {{completed}} đã xong, {{perfect}} ngày hoàn hảo, chuỗi {{streak}} ngày"
+    },
+    "export": {
+      "title": "Xuất dữ liệu",
+      "range": "Khoảng ngày",
+      "presets": {
+        "7": "7 ngày",
+        "30": "30 ngày",
+        "90": "90 ngày",
+        "year": "Năm nay",
+        "custom": "Tùy chọn"
+      },
+      "start": "Từ",
+      "end": "Đến",
+      "invalid": "Ngày bắt đầu phải trước ngày kết thúc.",
+      "tooLong": "Chọn tối đa {{max}} ngày.",
+      "formatTitle": "Tệp CSV",
+      "formatHint": "Mỗi thói quen mỗi ngày một dòng: date, habit, scheduled, status. Mở được bằng Excel, Numbers và Google Trang tính.",
+      "button": "Xuất CSV",
+      "preparing": "Đang chuẩn bị…",
+      "empty": "Không có thói quen trong khoảng này.",
+      "error": "Xuất thất bại. Vui lòng thử lại.",
+      "shareTitle": "Xuất dữ liệu HabitZest"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "Khôi phục đăng ký",
@@ -716,6 +933,14 @@
     "alerts": {
       "errorTitle": "Lỗi",
       "genericUpdateError": "Không thể cập nhật tùy chỉnh thông báo."
+    },
+    "weeklyReport": {
+      "title": "Báo cáo tuần",
+      "description": "Mỗi tối Chủ nhật: tuần của bạn qua các con số.",
+      "pro": "PRO",
+      "pushTitle": "Tuần của bạn qua thói quen",
+      "pushBody": "Xem tuần qua thế nào và nên tập trung vào điều gì tiếp theo.",
+      "pushBodyStats": "Bạn đã hoàn thành {{completed}}/{{scheduled}} thói quen ({{rate}}%). Xem tuần của bạn."
     }
   },
   "settings": {

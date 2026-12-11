@@ -92,7 +92,7 @@ npx tsc --noEmit          # type-check
 
 Lint has pre-existing `react-hooks/exhaustive-deps` errors in `Dashboard/index.tsx` (protected; leave them). React Native 0.86 has no `StyleSheet.absoluteFillObject`, so use explicit `position: 'absolute'` with zero insets.
 
-Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts`, `widgetAccess.test.ts`, `deepLinks.test.ts` (widget logic), `reviewPrompt.test.ts` (rating rules) and `weekPager.test.ts` (Today week strip dates), all pass. The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
+Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts`, `widgetAccess.test.ts`, `deepLinks.test.ts` (widget logic), `reviewPrompt.test.ts` (rating rules), `weekPager.test.ts` (Today week strip dates), `statsMath.test.ts` (Stats calculations), `statsPaywall.test.ts` (Stats paywall analytics), `statsRepository.test.ts` (API response mapping) and `weeklyReport.test.ts` (weekly report setting and push text), all pass. The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
 
 Changes to `.env` or native dependencies need a full native rebuild. Reloading Metro is not enough.
 
@@ -119,7 +119,8 @@ Changes to `.env` or native dependencies need a full native rebuild. Reloading M
   - `WakeUpTime → ReflectionTime → Dashboard` exists, but **no screen navigates to WakeUpTime** at the moment. Keep it anyway.
   - Saving a habit → `Dashboard` (no params). The save screens call `queueReviewAfterSave()` first, which may show the store rating popup (see Store rating below). The old `{ review: 1 }` param and Dashboard's star modal were removed.
   - Settings → `AddWidget` (widget Pro gate or add instructions). The Day 2 promo sheet also opens `AddWidget`.
-  - Deep links `habitly://today` → Dashboard and `habitly://subscription` → Subscription (widget taps). See Widgets below.
+  - Deep links `habitly://today` → Dashboard and `habitly://subscription` → Subscription (widget taps), `habitly://stats` → Stats (weekly report push). See Widgets below.
+  - Stats → `StatsHabitDetail { habit }`, `YearHeatmap`, `ReportCard`, `ExportData` (Stats Pro screens). See Stats below.
 
 ### API layer (`src/services/`)
 - Endpoint paths are constants in `apiendpoints.ts`. Add new ones there.
@@ -136,6 +137,8 @@ Changes to `.env` or native dependencies need a full native rebuild. Reloading M
   - `last_paywall_prompt_date`: the Dashboard's daily paywall prompt.
   - `widget_first_open_day`, `widget_promo_shown`: the Day 2 widget promo (`services/widgets/widgetPromo.ts`).
   - `review_first_seen_day`, `review_prompt_count`, `review_last_prompt_day`: the store rating prompt (`services/review/reviewPrompt.ts`).
+  - `stats_cache_v1:<id>`: offline copy of the Stats API responses, one entry per user (`services/stats/statsCache.ts`).
+  - `weekly_report_enabled`: weekly report push toggle, `'false'` = off, missing = on (`services/stats/weeklyReport.ts`).
 - `trackingService.ts` → `trackUserActivity(screenName)` posts screen visits to the backend. Several screens call it on mount.
 
 ### Subscriptions and ads
@@ -240,6 +243,25 @@ Taps: Pro → `habitly://today`, locked → `habitly://subscription`.
 - The stores decide whether the popup appears (Apple: at most 3 times in 365 days, never in TestFlight; Google: quota, only for apps installed from Play) and never report it. Each request is counted as an ask.
 - No star screen of our own before the popup: both stores forbid filtering users before asking for a review. The old Dashboard star modal, the `review` route param and the `Users/update-rating` call were removed at the owner's request (2026-12-08). `updateRatingAPI` stays in `apiendpoints.ts` and `isRateGiven` in the profile data, unused.
 - Settings → "Rate us" opens the store: iOS straight on "Write a Review", Android the Play Store page. The manifest `<queries>` (https, market, whatsapp) is needed for `Linking.canOpenURL` on Android 11+.
+
+### Stats (redesign)
+Field-by-field contract for the API step: `STATS_UI_HANDOFF.md`.
+- **Data:** every number comes from `src/services/stats/statsRepository.ts`. It calls the `Stats/*` endpoints (every call sends `today`, the local date) plus `Habit/list-by-date` for the day sheet; only the motivation state and badge list are computed on the phone (`statsMath.ts`). `sampleData.ts` is only for the locked preview. Server errors carry a message key (`statsErrors.ts`). Shapes are in `types.ts`.
+  - A full month shows the API metrics as returned (same numbers as `Habit/stats`); other periods show the rate as a whole percent.
+  - Streaks always come from the API, never recomputed.
+  - Responses are cached in memory (60 s for current data, 30 min for past periods) and saved per user for offline use (`statsCache.ts`).
+- **Access:** `src/hooks/useStatsAccess.ts` = the `'Habitly Pro'` entitlement (SubscriptionContext `isProUser`, overridden by RevenueCat customer-info updates from `services/stats/proEntitlement.ts`, so purchase, restore and expiry apply without a restart) OR `STATS_ALLOWLIST_USER_IDS` in `src/config/statsAccess.ts` (`[1, 5]`, `TODO(API)`). It is read-only.
+  - Free: the Week and Month tabs, streak, metrics, chart, motivation, calendar with day sheet, badges, the basic report card.
+  - Pro: the Year and All tabs, Insights (`components/stats/insights/`), the habit detail, year heatmap and CSV export screens (`src/screens/Stats/`), the Pro part of the report card, the weekly report push.
+- **Locked view:** `LockedInsights` shows static sample cards only, never real data, with PRO badges, a crown watermark, a 35% scrim (no blur library is installed), a "Sample preview" label and an unlock panel personalised with the user's free completions count. Every Stats paywall opens through `openStatsPaywall` (`services/stats/statsPaywall.ts`, analytics source `stats_locked`).
+- **Stats tab:** uses `AppLayout hideProButton` (new optional prop, default false, so other screens are unchanged).
+- **Sharing:** `services/stats/shareFile.ts` writes into the cache folder with react-native-blob-util.
+  - Android shares through the app's own native module `share/HabitlyShareModule.kt`. It uses its own FileProvider, authority `${applicationId}.habitly.share`, defined in `res/xml/habitly_share_paths.xml`.
+  - iOS uses RN `Share` with the file URL.
+- **Weekly report:** a server push (the API's weekly job). The app only sends `PUT Stats/weekly-report-settings` (`enabled` = Pro and toggle on, `timeZoneId`) at start, on Pro changes and on the toggle, and cancels the old local `weekly_report` notification.
+  - Kept in sync by `components/stats/WeeklyReportHost.tsx` (mounted in `App.tsx`) and by the toggle card on the Notifications screen.
+  - Foreground pushes are translated from `titleKey` / `bodyKey` / `args` in `notificationService`, which also handles taps from background and closed states (`onNotificationOpenedApp`, `getInitialNotification`).
+- **Analytics:** `Stats_*` events through `trackUserActivity` (list in the handoff file).
 
 ### Notifications
 `src/services/notificationService.ts` handles all push logic: permissions through `react-native-permissions` (including Android 13+ POST_NOTIFICATIONS), Notifee channels with a custom sound, FCM foreground and token-refresh listeners, and token registration (`Users/register-token`). The custom sound file must stay in place in the native projects (`android/app/src/main/res/raw/notification_sound.wav`, `ios/HabitlyUI/notification_sound.wav`).

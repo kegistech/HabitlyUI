@@ -375,7 +375,11 @@
     },
     "legend": {
       "allComplete": "전체 완료",
-      "someComplete": "일부 완료"
+      "someComplete": "일부 완료",
+      "complete": "완료",
+      "partial": "일부",
+      "missed": "놓침",
+      "vacation": "휴가"
     },
     "quote": "첫 걸음이 가장 어려운 법입니다. 당신은 할 수 있습니다!",
     "currentStreak": "현재 연속 달성",
@@ -389,8 +393,221 @@
     "averagePerDaily": "일평균 달성",
     "errors": {
       "fetchFailedTitle": "오류",
+      "invalidDate": "올바르지 않은 날짜입니다.",
+      "invalidRange": "올바르지 않은 기간입니다.",
+      "rangeTooLong": "기간이 너무 깁니다.",
+      "habitNotFound": "이 습관은 더 이상 없습니다.",
       "fetchFailedMessage": "습관 통계를 불러오지 못했습니다."
-    }
+    },
+    "allTime": "전체 기간",
+    "preview": "샘플 데이터",
+    "proOnly": "Pro 전용",
+    "retry": "다시 시도",
+    "dailyAverage": "일일 평균",
+    "prevPeriod": "이전 기간",
+    "nextPeriod": "다음 기간",
+    "periods": {
+      "week": "주",
+      "month": "월",
+      "year": "년",
+      "all": "전체"
+    },
+    "states": {
+      "offline": "오프라인 · {{time}} 기준 데이터",
+      "loadFailed": "통계를 불러오지 못했어요",
+      "emptyTitle": "아직 통계가 없어요",
+      "emptyMessage": "오늘 탭에서 첫 습관을 완료하면 여기에 진행 상황이 표시돼요.",
+      "emptyAction": "오늘로 이동"
+    },
+    "streak": {
+      "newRecord": "신기록! 계속 이어가세요",
+      "startToday": "오늘의 습관을 완료해 연속 기록을 시작하세요",
+      "toBeatRecord": "기록 경신까지 {{days}} 남음"
+    },
+    "chart": {
+      "title": "완료 vs 예정",
+      "a11y": "예정된 습관 {{scheduled}}개 중 {{completed}}개 완료",
+      "completed": "완료",
+      "scheduled": "예정"
+    },
+    "motivation": {
+      "allDoneToday": "오늘 습관을 모두 완료했어요. 멋져요!",
+      "newRecord": "신기록: {{days}} 연속!",
+      "nearRecord": "거의 다 왔어요: 신기록까지 {{days}}.",
+      "milestone": "{{days}} 연속! 진짜 습관을 만들고 있어요.",
+      "comeback": "돌아온 걸 환영해요! 오늘이 새로운 시작이에요.",
+      "newUser": "모든 연속 기록은 하루에서 시작해요. 오늘 시작하세요.",
+      "default": "첫 걸음이 가장 어려운 법입니다. 당신은 할 수 있습니다!"
+    },
+    "daySheet": {
+      "close": "닫기",
+      "error": "이 날을 불러오지 못했어요.",
+      "empty": "이 날에는 예정된 습관이 없었어요.",
+      "done": "완료",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "배지",
+      "earned": "획득",
+      "none": "아직 배지가 없어요. 계속해서 첫 배지를 얻어 보세요!",
+      "next": "다음: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "모든 배지를 획득했어요!",
+      "streak": "{{n}}일 연속",
+      "perfectDays": "완벽한 날 {{n}}일",
+      "completions": "{{n}}회 완료"
+    },
+    "sample": {
+      "water": "물 마시기",
+      "read": "독서",
+      "meditate": "명상",
+      "walk": "걷기"
+    },
+    "insights": {
+      "title": "인사이트",
+      "error": "인사이트를 불러오지 못했어요.",
+      "strength": {
+        "title": "습관 강도",
+        "overall": "전체 강도",
+        "subtitle": "예정된 날을 완료할 때마다 오르고, 놓치면 천천히 내려가요.",
+        "empty": "습관을 추가하면 강도를 볼 수 있어요.",
+        "up": "상승",
+        "down": "하락",
+        "flat": "유지"
+      },
+      "trend": {
+        "title": "추세",
+        "current": "이번 기간",
+        "previous": "이전 기간",
+        "noPrevious": "비교할 기록이 아직 부족해요.",
+        "points": "포인트",
+        "vs": {
+          "week": "지난주 대비",
+          "month": "지난달 대비",
+          "year": "작년 대비"
+        }
+      },
+      "weekday": {
+        "title": "가장 좋은 요일과 힘든 요일",
+        "best": "최고: {{day}}",
+        "worst": "가장 힘든 날: {{day}}",
+        "notEnough": "데이터가 아직 부족해요."
+      },
+      "time": {
+        "title": "사용한 시간",
+        "total": "합계",
+        "average": "활동한 날 평균",
+        "bestDay": "최고의 날({{day}})",
+        "bestDayNone": "최고의 날",
+        "hoursMinutes": "{{h}}시간 {{m}}분",
+        "minutes": "{{m}}분"
+      },
+      "smart": {
+        "title": "스마트 인사이트",
+        "locked": "7일 동안 기록하면 인사이트가 열려요",
+        "progress": "{{target}}일 중 {{value}}일",
+        "none": "지금은 새 인사이트가 없어요. 계속 기록하세요!",
+        "strongest": "{{habit}}이(가) 가장 강한 습관이에요({{n}}/100).",
+        "slipping": "{{habit}}이(가) 이번 주 {{n}}포인트 내려갔어요. 오늘 작은 한 걸음이 도움이 돼요.",
+        "weakWeekday": "{{day}}이(가) 가장 힘든 요일이에요. 가벼운 습관을 계획해 보세요.",
+        "improving": "완료율이 이전 기간보다 {{n}}포인트 올랐어요.",
+        "improvingHabit": "{{habit}}이(가) 이번 주 {{n}}포인트 올랐어요. 좋아요!"
+      },
+      "correlations": {
+        "title": "함께 가는 습관",
+        "item": "{{a}}을(를) 한 날에는 {{b}}을(를) 더 자주 해요",
+        "detail": "{{b}}: 함께할 때 {{withA}}%, 없을 때 {{withoutA}}%",
+        "none": "아직 패턴이 없어요. 몇 주 기록하면 나타나요.",
+        "note": "패턴일 뿐, 증거는 아니에요."
+      },
+      "locked": {
+        "title": "Pro로 인사이트를 잠금 해제하세요",
+        "message": "습관 강도, 추세, 가장 좋은 요일과 스마트 팁을 확인하세요.",
+        "cta": "Pro 잠금 해제",
+        "headline": "인사이트 잠금 해제",
+        "personal": "완료한 습관: {{n}}. 가장 강한 요일을 확인하세요.",
+        "benefit1": "가장 강한 요일 보기",
+        "benefit2": "습관 강도 추적",
+        "benefit3": "주간 리포트 공유",
+        "ctaPro": "Pro로 잠금 해제",
+        "ctaA11y": "Pro로 잠금 해제. 구독 화면이 열립니다.",
+        "sample": "샘플 미리보기",
+        "sampleA11y": "샘플 미리보기. 이 카드는 내 데이터가 아닌 샘플 데이터를 보여줍니다."
+      },
+      "tools": {
+        "title": "더 많은 통계",
+        "heatmap": "연간 히트맵",
+        "heatmapHint": "한 해를 한눈에",
+        "report": "리포트 카드",
+        "reportHint": "주간 또는 월간 결과 공유",
+        "export": "데이터 내보내기",
+        "exportHint": "기록을 CSV 파일로 다운로드"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "현재 연속 기록",
+      "longestStreak": "최장 연속 기록",
+      "completionRate": "완료율(90일)",
+      "totalCount": "완료 횟수(90일)",
+      "totalMinutes": "분(90일)",
+      "last90": "최근 90일",
+      "error": "이 습관의 통계를 불러오지 못했어요."
+    },
+    "heatmap": {
+      "title": "연간 히트맵",
+      "perfectDays": "완벽한 날: {{days}}",
+      "tooltip": "{{scheduled}}개 중 {{completed}}개 완료",
+      "nothing": "예정 없음",
+      "tapHint": "날짜를 탭하면 자세히 볼 수 있어요",
+      "less": "적음",
+      "more": "많음",
+      "error": "이 연도를 불러오지 못했어요."
+    },
+    "report": {
+      "screenTitle": "리포트 카드",
+      "title": {
+        "week": "주간 리포트",
+        "month": "월간 리포트"
+      },
+      "toggle": {
+        "week": "주간",
+        "month": "월간"
+      },
+      "completed": "완료",
+      "perfectDays": "완벽한 날",
+      "streak": "연속 일수",
+      "proTitle": "Pro 인사이트",
+      "bestDay": "최고의 요일",
+      "topHabit": "최고의 습관",
+      "share": "이미지 공유",
+      "shareTitle": "나의 HabitZest 리포트",
+      "proLocked": "Pro로 습관 강도, 최고의 요일, 최고의 습관, 추세를 리포트에 추가하세요.",
+      "error": "리포트를 불러오지 못했어요.",
+      "a11y": "완료율 {{rate}}%, {{completed}}개 완료, 완벽한 날 {{perfect}}일, {{streak}}일 연속"
+    },
+    "export": {
+      "title": "데이터 내보내기",
+      "range": "기간",
+      "presets": {
+        "7": "7일",
+        "30": "30일",
+        "90": "90일",
+        "year": "올해",
+        "custom": "직접 설정"
+      },
+      "start": "시작",
+      "end": "종료",
+      "invalid": "시작일은 종료일보다 앞서야 해요.",
+      "tooLong": "최대 {{max}}일까지 선택하세요.",
+      "formatTitle": "CSV 파일",
+      "formatHint": "습관별·날짜별 한 줄: date, habit, scheduled, status. Excel, Numbers, Google 스프레드시트에서 열 수 있어요.",
+      "button": "CSV 내보내기",
+      "preparing": "준비 중…",
+      "empty": "이 기간에는 습관이 없어요.",
+      "error": "내보내기에 실패했어요. 다시 시도해 주세요.",
+      "shareTitle": "HabitZest 데이터 내보내기"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "구매 복원",
@@ -717,6 +934,14 @@
     "alerts": {
       "errorTitle": "오류",
       "genericUpdateError": "알림 설정을 업데이트하지 못했습니다."
+    },
+    "weeklyReport": {
+      "title": "주간 리포트",
+      "description": "매주 일요일 저녁: 한 주를 숫자로.",
+      "pro": "PRO",
+      "pushTitle": "습관으로 본 이번 주",
+      "pushBody": "이번 주가 어땠는지, 다음엔 무엇에 집중할지 확인하세요.",
+      "pushBodyStats": "습관 {{scheduled}}개 중 {{completed}}개를 완료했어요({{rate}}%). 이번 주를 확인해 보세요."
     }
   },
   "settings": {

@@ -3,10 +3,13 @@ import {
   getToken,
   onTokenRefresh,
   onMessage,
+  onNotificationOpenedApp,
+  getInitialNotification,
   registerDeviceForRemoteMessages,
   isDeviceRegisteredForRemoteMessages,
 } from '@react-native-firebase/messaging';
 import notifee, { AndroidImportance } from '@notifee/react-native';
+import { handleNotifeeEvent, openNotificationLink, weeklyReportPushText } from './stats/weeklyReport';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
@@ -172,10 +175,11 @@ export const setupNotificationListeners = () => {
   const unsubscribeForeground = onMessage(messagingInstance, async (remoteMessage) => {
     const { notification, data } = remoteMessage;
     const isPersonalized = data?.type === 'personalized';
+    const weekly = weeklyReportPushText(data);
 
     await notifee.displayNotification({
-      title: notification?.title || 'Habit Reminder',
-      body: notification?.body || '',
+      title: weekly?.title || notification?.title || 'Habit Reminder',
+      body: weekly?.body || notification?.body || '',
       android: {
         channelId: isPersonalized ? 'personalized_habits' : 'common_announcements',
         sound: isPersonalized ? 'notification_sound' : 'default',
@@ -190,13 +194,21 @@ export const setupNotificationListeners = () => {
   });
 
   // Handle Push Interactions (User clicks on notification banner)
-  const unsubscribePress = notifee.onForegroundEvent(() => {
-    // No extra handling needed when a notification is pressed in the foreground.
+  // Only presses on notifications carrying a habitly:// link (the weekly report) navigate.
+  const unsubscribePress = notifee.onForegroundEvent(handleNotifeeEvent);
+
+  // Tap on a push the system showed (app in the background or closed): open its habitly:// link.
+  const unsubscribeOpened = onNotificationOpenedApp(messagingInstance, (remoteMessage) => {
+    openNotificationLink(remoteMessage);
   });
+  getInitialNotification(messagingInstance)
+    .then((remoteMessage) => openNotificationLink(remoteMessage ?? undefined))
+    .catch(() => {});
 
   return () => {
     unsubscribeToken();
     unsubscribeForeground();
+    unsubscribeOpened();
     unsubscribePress();
   };
 };

@@ -1,5 +1,6 @@
 /**
  * Widget deep links: `habitly://today` (Today screen) and `habitly://subscription` (paywall).
+ * Also `habitly://stats` (Stats tab), opened by the weekly report notification.
  *
  * Links are handled by hand instead of React Navigation's automatic `linking`, so the normal
  * start-up flow is never skipped: a link waits until Splash has finished its login check, and is
@@ -9,7 +10,7 @@
 import { Linking } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-type LinkTarget = 'Dashboard' | 'Subscription';
+type LinkTarget = 'Dashboard' | 'Subscription' | 'Stats';
 
 interface NavRef {
   isReady(): boolean;
@@ -20,6 +21,7 @@ interface NavRef {
 const TARGETS: Record<string, LinkTarget> = {
   today: 'Dashboard',
   subscription: 'Subscription',
+  stats: 'Stats',
 };
 /** Screens shown only when nobody is signed in. */
 const SIGNED_OUT_ROUTES = new Set(['Auth', 'Login', 'SignUp', 'ForgotPassword']);
@@ -60,6 +62,9 @@ const handleUrl = (url?: string | null) => {
     tryOpenPending().catch(() => {});
   }
 };
+
+/** Opens a `habitly://` link from inside the app (e.g. a notification tap); waits for sign-in like widget links. */
+export const openAppLink = (url?: string | null) => handleUrl(url);
 
 /** Starts listening for widget links (cold start and while running). Call once. */
 export const startDeepLinks = (ref: NavRef) => {

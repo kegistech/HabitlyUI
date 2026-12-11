@@ -374,7 +374,11 @@
     },
     "legend": {
       "allComplete": "Tümü Tamamlandı",
-      "someComplete": "Kısmen Tamamlandı"
+      "someComplete": "Kısmen Tamamlandı",
+      "complete": "Tamamlandı",
+      "partial": "Kısmen",
+      "missed": "Kaçırıldı",
+      "vacation": "Tatil"
     },
     "quote": "İlk adım her zaman en zorudur, ama bunu başarabilirsin!",
     "currentStreak": "Mevcut Seri",
@@ -388,8 +392,221 @@
     "averagePerDaily": "Günlük Ortalama",
     "errors": {
       "fetchFailedTitle": "Hata",
+      "invalidDate": "Bu tarih geçerli değil.",
+      "invalidRange": "Bu tarih aralığı geçerli değil.",
+      "rangeTooLong": "Bu tarih aralığı çok uzun.",
+      "habitNotFound": "Bu alışkanlık artık yok.",
       "fetchFailedMessage": "Alışkanlık istatistikleri yüklenemedi."
-    }
+    },
+    "allTime": "Tüm zamanlar",
+    "preview": "Örnek veri",
+    "proOnly": "Yalnızca Pro",
+    "retry": "Tekrar dene",
+    "dailyAverage": "Günlük ortalama",
+    "prevPeriod": "Önceki dönem",
+    "nextPeriod": "Sonraki dönem",
+    "periods": {
+      "week": "Hafta",
+      "month": "Ay",
+      "year": "Yıl",
+      "all": "Tümü"
+    },
+    "states": {
+      "offline": "Çevrimdışı · {{time}} verileri gösteriliyor",
+      "loadFailed": "İstatistikler yüklenemedi",
+      "emptyTitle": "Henüz istatistik yok",
+      "emptyMessage": "Bugün ekranında ilk alışkanlığını tamamla, ilerlemen burada görünsün.",
+      "emptyAction": "Bugün'e git"
+    },
+    "streak": {
+      "newRecord": "Yeni rekor! Böyle devam",
+      "startToday": "Seri başlatmak için bugünün alışkanlıklarını tamamla",
+      "toBeatRecord": "Rekoru kırmana {{days}} kaldı"
+    },
+    "chart": {
+      "title": "Tamamlanan / planlanan",
+      "a11y": "Planlanan {{scheduled}} alışkanlığın {{completed}} tanesi tamamlandı",
+      "completed": "Tamamlanan",
+      "scheduled": "Planlanan"
+    },
+    "motivation": {
+      "allDoneToday": "Bugün tüm alışkanlıklar tamam. Harika iş!",
+      "newRecord": "Yeni rekor: üst üste {{days}}!",
+      "nearRecord": "Az kaldı: yeni rekora {{days}}.",
+      "milestone": "{{days}} seri! Gerçek bir alışkanlık kuruyorsun.",
+      "comeback": "Tekrar hoş geldin! Bugün yeni bir başlangıç.",
+      "newUser": "Her seri bir günle başlar. Seninkini bugün başlat.",
+      "default": "İlk adım her zaman en zorudur, ama bunu başarabilirsin!"
+    },
+    "daySheet": {
+      "close": "Kapat",
+      "error": "Bu gün yüklenemedi.",
+      "empty": "Bu gün için planlanmış alışkanlık yoktu.",
+      "done": "Tamam",
+      "progress": "{{done}} / {{target}} {{unit}}"
+    },
+    "badges": {
+      "title": "Rozetler",
+      "earned": "Kazanıldı",
+      "none": "Henüz rozet yok. İlkini kazanmak için devam et!",
+      "next": "Sıradaki: {{name}}",
+      "progress": "{{value}} / {{target}}",
+      "allEarned": "Tüm rozetleri kazandın!",
+      "streak": "{{n}} günlük seri",
+      "perfectDays": "{{n}} mükemmel gün",
+      "completions": "{{n}} tamamlama"
+    },
+    "sample": {
+      "water": "Su iç",
+      "read": "Oku",
+      "meditate": "Meditasyon yap",
+      "walk": "Yürü"
+    },
+    "insights": {
+      "title": "İçgörüler",
+      "error": "İçgörüler yüklenemedi.",
+      "strength": {
+        "title": "Alışkanlık gücü",
+        "overall": "Genel güç",
+        "subtitle": "Tamamladığın her planlı günde artar, kaçırdığında yavaşça azalır.",
+        "empty": "Güçlerini görmek için alışkanlık ekle.",
+        "up": "yükseliyor",
+        "down": "düşüyor",
+        "flat": "sabit"
+      },
+      "trend": {
+        "title": "Eğilim",
+        "current": "Bu dönem",
+        "previous": "Önceki dönem",
+        "noPrevious": "Karşılaştırmak için henüz yeterli geçmiş yok.",
+        "points": "puan",
+        "vs": {
+          "week": "geçen haftaya göre",
+          "month": "geçen aya göre",
+          "year": "geçen yıla göre"
+        }
+      },
+      "weekday": {
+        "title": "En iyi ve en zor günler",
+        "best": "En iyi: {{day}}",
+        "worst": "En zor: {{day}}",
+        "notEnough": "Henüz yeterli veri yok."
+      },
+      "time": {
+        "title": "Harcanan süre",
+        "total": "Toplam",
+        "average": "Aktif gün başına",
+        "bestDay": "En iyi gün ({{day}})",
+        "bestDayNone": "En iyi gün",
+        "hoursMinutes": "{{h}} sa {{m}} dk",
+        "minutes": "{{m}} dk"
+      },
+      "smart": {
+        "title": "Akıllı içgörüler",
+        "locked": "İçgörüleri açmak için 7 gün takip et",
+        "progress": "{{value}} / {{target}} gün",
+        "none": "Şu an yeni içgörü yok. Takibe devam!",
+        "strongest": "{{habit}} en güçlü alışkanlığın ({{n}}/100).",
+        "slipping": "{{habit}} bu hafta {{n}} puan düştü. Bugün küçük bir adım yardımcı olur.",
+        "weakWeekday": "{{day}} en zor günün. O gün için daha hafif alışkanlıklar planla.",
+        "improving": "Tamamlama oranın önceki döneme göre {{n}} puan arttı.",
+        "improvingHabit": "{{habit}} bu hafta {{n}} puan kazandı. Süper!"
+      },
+      "correlations": {
+        "title": "Birlikte giden alışkanlıklar",
+        "item": "{{a}} yaptığın günlerde {{b}} daha sık oluyor",
+        "detail": "{{b}}: onunla %{{withA}}, onsuz %{{withoutA}}",
+        "none": "Henüz örüntü yok. Birkaç haftalık takipten sonra görünür.",
+        "note": "Örüntü, kanıt değil."
+      },
+      "locked": {
+        "title": "İçgörülerinin kilidini Pro ile aç",
+        "message": "Alışkanlık gücünü, eğilimleri, en iyi günlerini ve akıllı ipuçlarını gör.",
+        "cta": "Pro'yu aç",
+        "headline": "İçgörülerinin kilidini aç",
+        "personal": "Tamamlanan alışkanlık: {{n}}. En güçlü olduğun günü gör.",
+        "benefit1": "En güçlü günlerini gör",
+        "benefit2": "Alışkanlık gücünü takip et",
+        "benefit3": "Haftalık raporları paylaş",
+        "ctaPro": "Pro ile aç",
+        "ctaA11y": "Pro ile aç. Abonelik ekranını açar.",
+        "sample": "Örnek önizleme",
+        "sampleA11y": "Örnek önizleme. Bu kartlar senin değil, örnek verileri gösterir."
+      },
+      "tools": {
+        "title": "Daha fazla istatistik",
+        "heatmap": "Yıllık ısı haritası",
+        "heatmapHint": "Tüm yılın tek bakışta",
+        "report": "Karne",
+        "reportHint": "Haftalık veya aylık sonuçlarını paylaş",
+        "export": "Verileri dışa aktar",
+        "exportHint": "Geçmişini CSV dosyası olarak indir"
+      }
+    },
+    "habitDetail": {
+      "currentStreak": "Mevcut seri",
+      "longestStreak": "En uzun seri",
+      "completionRate": "Tamamlama oranı (90 gün)",
+      "totalCount": "Tamamlanma sayısı (90 gün)",
+      "totalMinutes": "Dakika (90 gün)",
+      "last90": "Son 90 gün",
+      "error": "Bu alışkanlığın istatistikleri yüklenemedi."
+    },
+    "heatmap": {
+      "title": "Yıllık ısı haritası",
+      "perfectDays": "Mükemmel günler: {{days}}",
+      "tooltip": "{{scheduled}} içinden {{completed}} tamam",
+      "nothing": "Planlanan bir şey yok",
+      "tapHint": "Ayrıntılar için bir güne dokun",
+      "less": "Az",
+      "more": "Çok",
+      "error": "Bu yıl yüklenemedi."
+    },
+    "report": {
+      "screenTitle": "Karne",
+      "title": {
+        "week": "Haftalık rapor",
+        "month": "Aylık rapor"
+      },
+      "toggle": {
+        "week": "Haftalık",
+        "month": "Aylık"
+      },
+      "completed": "Tamamlanan",
+      "perfectDays": "Mükemmel gün",
+      "streak": "Günlük seri",
+      "proTitle": "Pro içgörüler",
+      "bestDay": "En iyi gün",
+      "topHabit": "En iyi alışkanlık",
+      "share": "Görseli paylaş",
+      "shareTitle": "HabitZest raporum",
+      "proLocked": "Pro ile raporuna alışkanlık gücü, en iyi gün, en iyi alışkanlık ve eğilim ekle.",
+      "error": "Rapor yüklenemedi.",
+      "a11y": "Tamamlama oranı %{{rate}}, {{completed}} tamamlanan, {{perfect}} mükemmel gün, {{streak}} günlük seri"
+    },
+    "export": {
+      "title": "Verileri dışa aktar",
+      "range": "Tarih aralığı",
+      "presets": {
+        "7": "7 gün",
+        "30": "30 gün",
+        "90": "90 gün",
+        "year": "Bu yıl",
+        "custom": "Özel"
+      },
+      "start": "Başlangıç",
+      "end": "Bitiş",
+      "invalid": "Başlangıç tarihi bitiş tarihinden önce olmalı.",
+      "tooLong": "En fazla {{max}} gün seç.",
+      "formatTitle": "CSV dosyası",
+      "formatHint": "Her gün her alışkanlık için bir satır: date, habit, scheduled, status. Excel, Numbers ve Google E-Tablolar'da açılır.",
+      "button": "CSV dışa aktar",
+      "preparing": "Hazırlanıyor…",
+      "empty": "Bu aralıkta alışkanlık yok.",
+      "error": "Dışa aktarma başarısız. Lütfen tekrar dene.",
+      "shareTitle": "HabitZest veri dışa aktarımı"
+    },
+    "proBadge": "PRO"
   },
   "subscription": {
     "restore": "Satın Almaları Geri Yükle",
@@ -716,6 +933,14 @@
     "alerts": {
       "errorTitle": "Hata",
       "genericUpdateError": "Bildirim tercihleri güncellenemedi."
+    },
+    "weeklyReport": {
+      "title": "Haftalık rapor",
+      "description": "Her pazar akşamı: haftan rakamlarla.",
+      "pro": "PRO",
+      "pushTitle": "Alışkanlıklarla haftan",
+      "pushBody": "Haftanın nasıl geçtiğini ve sırada neye odaklanacağını gör.",
+      "pushBodyStats": "{{scheduled}} alışkanlıktan {{completed}} tanesini tamamladın (%{{rate}}). Haftana göz at."
     }
   },
   "settings": {

@@ -26,3 +26,14 @@ export const userProfileSummaryAPI = 'Users/profile-summary';
 export const updateRegisterTokenAPI='Users/register-token';
 export const updateLanguageAPI = 'Users/update-language';
 export const userScreenTrackingAPI = 'UserScreenTracking';
+
+// Stats (all need the normal login; `today` is the user's local date, yyyy-MM-dd)
+export const statsOverviewAPI = 'Stats/overview';
+export const statsCalendarAPI = 'Stats/calendar';
+export const statsBadgesAPI = 'Stats/badges';
+export const statsInsightsAPI = 'Stats/insights';
+export const statsHabitsAPI = 'Stats/habits';
+export const statsHeatmapAPI = 'Stats/heatmap';
+export const statsReportAPI = 'Stats/report';
+export const statsExportAPI = 'Stats/export';
+export const statsWeeklyReportSettingsAPI = 'Stats/weekly-report-settings';
