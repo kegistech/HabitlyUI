@@ -1,6 +1,35 @@
 import React from 'react';
+import { Platform } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { SafeAreaInsetsContext, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootStackParamList } from './navigation';
+import { APP_LAYOUT_ROUTES } from './appLayoutRoutes';
+
+// iOS: App.tsx's root SafeAreaView already pads the top inset, and AppLayout
+// adds its own top spacer from useSafeAreaInsets(), so the AppLayout screens
+// got the status-bar space twice. Inside the root padding the remaining top
+// inset is 0, so tell these screens that. Other screens are unchanged.
+const RootTopInsetConsumed: React.FC<{ children: React.ReactElement }> = ({ children }) => {
+  const insets = useSafeAreaInsets();
+  return (
+    <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
+      {children}
+    </SafeAreaInsetsContext.Provider>
+  );
+};
+
+const renderScreenLayout = ({
+  route,
+  children,
+}: {
+  route: { name: string };
+  children: React.ReactElement;
+}): React.ReactElement =>
+  Platform.OS === 'ios' && APP_LAYOUT_ROUTES.has(route.name) ? (
+    <RootTopInsetConsumed>{children}</RootTopInsetConsumed>
+  ) : (
+    children
+  );
 
 // Screen Imports
 import SplashScreen from '../screens/Splash';
@@ -40,6 +69,7 @@ const RootNavigator: React.FC = () => {
   return (
     <Stack.Navigator
       initialRouteName="Splash"
+      screenLayout={renderScreenLayout}
       screenOptions={{
         headerShown: false,
         animation: 'slide_from_right',

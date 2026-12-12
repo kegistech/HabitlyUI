@@ -1,10 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { StatusBar, StyleSheet, AppState, AppStateStatus } from 'react-native';
+import { StatusBar, StyleSheet, AppState, AppStateStatus, Platform } from 'react-native';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import Purchases from 'react-native-purchases';
 import './localization/i18n';
 import RootNavigator from './navigation/RootNavigator';
+import { APP_LAYOUT_ROUTES } from './navigation/appLayoutRoutes';
 import WidgetPromoHost from './components/widgetPromo/WidgetPromoHost';
 import { SubscriptionProvider } from './context/SubscriptionContext';
 import { API_KEY } from './constants/revenuecat';
@@ -30,6 +31,8 @@ const App = (): React.JSX.Element => {
   const [isReady, setIsReady] = useState(false);
   const cleanupRef = useRef<(() => void) | null>(null);
   const routeNameRef = useRef<string | undefined>(undefined);
+  // Only for the root background colour below (iOS status-bar strip)
+  const [visibleRouteName, setVisibleRouteName] = useState<string | undefined>(undefined);
 
   /**
    * Helper to sync User ID & FCM Token across RevenueCat and Backend
@@ -67,6 +70,7 @@ const App = (): React.JSX.Element => {
 
     if (previousRouteName !== currentRouteName) {
       routeNameRef.current = currentRouteName;
+      setVisibleRouteName(currentRouteName);
       // Home/lock screen widgets: clear on sign-out, refresh after sign-in
       notifyWidgetRouteChange(currentRouteName);
       // Widget taps (habitly://...) open once Splash has finished
@@ -153,6 +157,7 @@ const App = (): React.JSX.Element => {
             if (navigationRef.isReady()) {
            const currentRoute = navigationRef.getCurrentRoute() as { name: string } | undefined;
             routeNameRef.current = currentRoute?.name;
+            setVisibleRouteName(currentRoute?.name);
             notifyWidgetRouteChange(currentRoute?.name);
             notifyReviewRouteChange(currentRoute?.name);
             startDeepLinks(navigationRef);
@@ -162,7 +167,18 @@ const App = (): React.JSX.Element => {
           }}
           onStateChange={handleNavigationStateChange}
         >
-          <SafeAreaView style={styles.safeAreaContainer} edges={['top', 'left', 'right']}>
+          <SafeAreaView
+            style={[
+              styles.safeAreaContainer,
+              // iOS: the AppLayout screens (Today, Stats, Profile, HabitDetails) are navy
+              // up to the top edge; the white strip only stays on the other screens.
+              Platform.OS === 'ios' &&
+                visibleRouteName !== undefined &&
+                APP_LAYOUT_ROUTES.has(visibleRouteName) &&
+                styles.safeAreaContainerAppLayout,
+            ]}
+            edges={['top', 'left', 'right']}
+          >
             {isReady && <RootNavigator />}
           </SafeAreaView>
           {/* Day 2 widget promo sheet (over Today; Today's own files are unchanged) */}
@@ -177,6 +193,7 @@ const App = (): React.JSX.Element => {
 
 const styles = StyleSheet.create({
   safeAreaContainer: { flex: 1, backgroundColor: '#FFFFFF' },
+  safeAreaContainerAppLayout: { backgroundColor: '#0F172A' },
 });
 
 export default App;

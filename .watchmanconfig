@@ -1,1 +1,4 @@
-{}
+{
+  "watcher": "kqueue",
+  "ignore_dirs": ["ios/Pods", "ios/build", "android/build", "android/app/build"]
+}

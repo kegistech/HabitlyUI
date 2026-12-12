@@ -12,6 +12,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
   var reactNativeDelegate: ReactNativeDelegate?
   var reactNativeFactory: RCTReactNativeFactory?
+  // Kept for SceneDelegate, which starts React Native once the window scene exists
+  var launchOptions: [UIApplication.LaunchOptionsKey: Any]?
 
   func application(
     _ application: UIApplication,
@@ -43,16 +45,25 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 
     reactNativeDelegate = delegate
     reactNativeFactory = factory
+    self.launchOptions = launchOptions
 
-    window = UIWindow(frame: UIScreen.main.bounds)
-
-    factory.startReactNative(
-      withModuleName: "HabitlyUI",
-      in: window,
-      launchOptions: launchOptions
-    )
+    // The window and React Native are started in SceneDelegate (UIScene life cycle,
+    // required by the iOS 27 SDK; apps without it fail to launch).
 
     return true
+  }
+
+  // ============================================
+  // UIScene life cycle: one window scene, handled by SceneDelegate
+  // ============================================
+  func application(
+    _ application: UIApplication,
+    configurationForConnecting connectingSceneSession: UISceneSession,
+    options: UIScene.ConnectionOptions
+  ) -> UISceneConfiguration {
+    let configuration = UISceneConfiguration(name: "Default Configuration", sessionRole: connectingSceneSession.role)
+    configuration.delegateClass = SceneDelegate.self
+    return configuration
   }
 
   // ============================================
@@ -103,6 +114,47 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
   ) {
     // Allow notifications to display while app is in foreground
     completionHandler([.banner, .sound, .badge])
+  }
+}
+
+// ============================================
+// Scene Delegate (creates the window and starts React Native)
+// ============================================
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+  var window: UIWindow?
+
+  func scene(
+    _ scene: UIScene,
+    willConnectTo session: UISceneSession,
+    options connectionOptions: UIScene.ConnectionOptions
+  ) {
+    guard let windowScene = scene as? UIWindowScene,
+          let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+          let factory = appDelegate.reactNativeFactory else { return }
+
+    let window = UIWindow(windowScene: windowScene)
+    self.window = window
+    appDelegate.window = window
+
+    // With scenes, a link that cold-starts the app (habitly://today, habitly://subscription,
+    // habitly://stats) arrives here instead of in launchOptions. Put it back under the
+    // launch-options URL key so React Native's Linking.getInitialURL() still returns it.
+    var launchOptions = appDelegate.launchOptions ?? [:]
+    if let url = connectionOptions.urlContexts.first?.url {
+      launchOptions[.url] = url
+    }
+
+    factory.startReactNative(
+      withModuleName: "HabitlyUI",
+      in: window,
+      launchOptions: launchOptions
+    )
+  }
+
+  // Links opened while the app is running (widget taps) arrive here with scenes.
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    guard let url = URLContexts.first?.url else { return }
+    _ = RCTLinkingManager.application(UIApplication.shared, open: url, options: [:])
   }
 }
 
