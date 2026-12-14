@@ -38,6 +38,12 @@ export type RootStackParamList = {
   YearHeatmap: undefined;
   ReportCard: undefined;
   ExportData: undefined;
+  // Challenges (entry: Profile)
+  Challenges: undefined;
+  ChallengeDetail: { id: number; name?: string };
+  ChallengeForm: { id?: number };
+  ChallengeStats: { id: number; name: string };
+  ChallengeParticipants: { id: number; name: string };
 };
 
 export type NavigationProps<T extends keyof RootStackParamList> = {
