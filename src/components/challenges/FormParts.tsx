@@ -3,6 +3,7 @@ import React, { memo, useEffect, useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import LinearGradient from 'react-native-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar, ChevronDown, ChevronUp, Plus, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -167,13 +168,22 @@ const IconButton: React.FC<{ icon: typeof Trash2; label: string; onPress: () => 
 // region FAB and dialogs
 
 /** Floating "+" in the Today FAB style. */
-export const Fab: React.FC<{ onPress: () => void; label: string }> = ({ onPress, label }) => (
-  <ScalePressable onPress={onPress} style={styles.fab} accessibilityRole="button" accessibilityLabel={label}>
-    <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fabInner}>
-      <Plus size={moderateScale(28)} color={palette.white} />
-    </LinearGradient>
-  </ScalePressable>
-);
+export const Fab: React.FC<{ onPress: () => void; label: string }> = ({ onPress, label }) => {
+  // Absolute children ignore the parent's safe-area padding, so add the bottom inset here.
+  const insets = useSafeAreaInsets();
+  return (
+    <ScalePressable
+      onPress={onPress}
+      style={[styles.fab, { bottom: scaleHeight(spacing.xxl) + insets.bottom }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      <LinearGradient colors={brandGradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.fabInner}>
+        <Plus size={moderateScale(28)} color={palette.white} />
+      </LinearGradient>
+    </ScalePressable>
+  );
+};
 
 /** Admin reject dialog with a required reason (max 300 characters, as the API). */
 export const RejectDialog: React.FC<{ visible: boolean; busy: boolean; onCancel: () => void; onSubmit: (reason: string) => void }> = ({
@@ -279,7 +289,6 @@ const styles = StyleSheet.create({
   fab: {
     position: 'absolute',
     right: scaleWidth(spacing.xl),
-    bottom: scaleHeight(spacing.xxl),
     width: moderateScale(sizes.fab),
     height: moderateScale(sizes.fab),
     borderRadius: moderateScale(sizes.fab / 2),

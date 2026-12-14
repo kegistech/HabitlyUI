@@ -4,7 +4,7 @@
  */
 import React, { memo, useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CloudOff, Search, Users } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -20,6 +20,7 @@ import { palette, spacing, text, typography } from '../../styles/designTokens';
 import { moderateScale, scaleHeight, scaleWidth } from '../../styles/responsive';
 
 const ChallengeParticipantsScreen: React.FC<NavigationProps<'ChallengeParticipants'>> = ({ navigation, route }) => {
+  const insets = useSafeAreaInsets();
   const { id, name } = route.params;
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
@@ -44,7 +45,7 @@ const ChallengeParticipantsScreen: React.FC<NavigationProps<'ChallengeParticipan
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
       <ScreenHeader title={t('challenges.participants.title')} onBack={() => navigation.goBack()} />
       <View style={styles.searchWrap}>
@@ -65,7 +66,7 @@ const ChallengeParticipantsScreen: React.FC<NavigationProps<'ChallengeParticipan
         data={list.loading || list.error ? [] : list.items}
         keyExtractor={item => String(item.userId)}
         renderItem={renderItem}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: scaleHeight(40) + insets.bottom }]}
         ListEmptyComponent={empty}
         onEndReached={list.loadMore}
         onEndReachedThreshold={0.4}

@@ -6,7 +6,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Lock, Plus } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 
@@ -38,6 +38,7 @@ const SUGGESTIONS: { key: string; value: number; valueTypeId: TaskValueType }[] 
 const FREQUENCIES: ChallengeFrequency[] = [1, 2, 3];
 
 const ChallengeFormScreen: React.FC<NavigationProps<'ChallengeForm'>> = ({ navigation, route }) => {
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const editId = route.params?.id;
   const { isAdmin } = useChallengeAdmin();
@@ -296,11 +297,11 @@ const ChallengeFormScreen: React.FC<NavigationProps<'ChallengeForm'>> = ({ navig
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
       <ScreenHeader title={title} onBack={() => navigation.goBack()} backIcon="close" />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView contentContainerStyle={[styles.content, { paddingBottom: scaleHeight(48) + insets.bottom }]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {body}
         </ScrollView>
       </KeyboardAvoidingView>

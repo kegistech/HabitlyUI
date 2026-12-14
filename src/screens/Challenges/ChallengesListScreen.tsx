@@ -5,7 +5,7 @@
  */
 import React, { useCallback, useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StatusBar, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { CloudOff, Trophy } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +30,7 @@ const USER_TABS: ChallengeTab[] = ['live', 'upcoming', 'joined', 'mine'];
 const ADMIN_TABS: ChallengeTab[] = [...USER_TABS, 'pending', 'all'];
 
 const ChallengesListScreen: React.FC<NavigationProps<'Challenges'>> = ({ navigation }) => {
+  const insets = useSafeAreaInsets();
   const { t } = useTranslation();
   const { isAdmin } = useChallengeAdmin();
   const { isPro } = useStatsAccess();
@@ -151,7 +152,7 @@ const ChallengesListScreen: React.FC<NavigationProps<'Challenges'>> = ({ navigat
   }, [list.loading, list.error, list.retry, tab, t]);
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'left', 'right', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
       <StatusBar barStyle="light-content" backgroundColor={palette.bg} />
       <ScreenHeader title={t('challenges.title')} onBack={() => navigation.goBack()} />
       <View>
@@ -161,7 +162,7 @@ const ChallengesListScreen: React.FC<NavigationProps<'Challenges'>> = ({ navigat
         data={list.loading || list.error ? [] : list.items}
         keyExtractor={item => String(item.id)}
         renderItem={renderItem}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: scaleHeight(spacing.fabClearance) + insets.bottom }]}
         ListEmptyComponent={empty}
         onEndReached={list.loadMore}
         onEndReachedThreshold={0.4}
