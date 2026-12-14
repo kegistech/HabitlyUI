@@ -37,3 +37,6 @@ export const statsHeatmapAPI = 'Stats/heatmap';
 export const statsReportAPI = 'Stats/report';
 export const statsExportAPI = 'Stats/export';
 export const statsWeeklyReportSettingsAPI = 'Stats/weekly-report-settings';
+
+// Challenges (`api/challenges`, normal login; `today` is the user's local date, yyyy-MM-dd)
+export const challengesAPI = 'challenges';

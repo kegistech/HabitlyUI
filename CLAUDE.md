@@ -92,7 +92,7 @@ npx tsc --noEmit          # type-check
 
 Lint has pre-existing `react-hooks/exhaustive-deps` errors in `Dashboard/index.tsx` (protected; leave them). React Native 0.86 has no `StyleSheet.absoluteFillObject`, so use explicit `position: 'absolute'` with zero insets.
 
-Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts`, `widgetAccess.test.ts`, `deepLinks.test.ts` (widget logic), `reviewPrompt.test.ts` (rating rules), `weekPager.test.ts` (Today week strip dates), `statsMath.test.ts` (Stats calculations), `statsPaywall.test.ts` (Stats paywall analytics), `statsRepository.test.ts` (API response mapping) and `weeklyReport.test.ts` (weekly report setting and push text), all pass. The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
+Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts`, `widgetAccess.test.ts`, `deepLinks.test.ts` (widget logic), `reviewPrompt.test.ts` (rating rules), `weekPager.test.ts` (Today week strip dates), `statsMath.test.ts` (Stats calculations), `statsPaywall.test.ts` (Stats paywall analytics), `statsRepository.test.ts` (API response mapping), `weeklyReport.test.ts` (weekly report setting and push text) and `challenges.test.ts` (Challenges validation, tracking rules, request URLs and bodies), all pass. The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
 
 Changes to `.env` or native dependencies need a full native rebuild. Reloading Metro is not enough.
 
@@ -262,6 +262,19 @@ Field-by-field contract for the API step: `STATS_UI_HANDOFF.md`.
   - Kept in sync by `components/stats/WeeklyReportHost.tsx` (mounted in `App.tsx`) and by the toggle card on the Notifications screen.
   - Foreground pushes are translated from `titleKey` / `bodyKey` / `args` in `notificationService`, which also handles taps from background and closed states (`onNotificationOpenedApp`, `getInitialNotification`).
 - **Analytics:** `Stats_*` events through `trackUserActivity` (list in the handoff file).
+
+### Challenges
+Community challenges on the API's `/api/challenges` endpoints (constant `challengesAPI` in `apiendpoints.ts`).
+- **Entry points:** a "Challenges" row on the Profile screen, and a small muted sticky pill on Today (`components/challenges/ChallengesShortcut.tsx`, bottom-left opposite the FAB). The owner approved this one addition to the protected Today screen (2026-12-14): one import and one `<ChallengesShortcut />` line in `Dashboard/index.tsx`, nothing else. Keep it low-key, because Challenges is a secondary feature. `AppLayout`'s tab bar is protected, so there is no tab.
+- **Routes:** `Challenges` (list), `ChallengeDetail { id, name? }`, `ChallengeForm { id? }` (create when no id), `ChallengeStats { id, name }`, `ChallengeParticipants { id, name }` (admin). Screens are in `src/screens/Challenges/`, parts in `src/components/challenges/`.
+- **Data:** `src/services/challenges/challengeRepository.ts` only makes API calls, and every call sends `today` (the local date). Shapes are in `types.ts`. Rules the UI needs (form validation with the API's limits and error keys, whether tracking is allowed, history cell states) are in `challengeLogic.ts`. Server errors are message keys shown through `challenges.errors.<KEY>` (`challengeErrors.ts`). No response = `OFFLINE`. Nothing is queued offline.
+- **Hooks:** `src/hooks/challenges/` (`useResource` / `usePagedList` and one hook per screen). Tracking is optimistic, one request per task, and only that task rolls back on error.
+- **Access:** admin = user IDs in `CHALLENGE_ADMIN_USER_IDS` (`[5]`) in `src/config/statsAccess.ts`. Viewing and joining need no Pro. `CHALLENGE_CREATE_REQUIRES_PRO` (`false`): when true, non-admins without Pro see the paywall before the create form.
+- **Tabs:** Live, Upcoming (the API's live tab leaves out challenges that have not started), Joined, Mine. Admins also get Pending (with a count badge; approve / reject there) and All.
+- **Tracking:** today's value per task is upserted (`POST {id}/track`, 0 = undo). Step: 5 for minutes, 1 for times. Daily challenges track on scheduled days. **TODO(API):** Weekly / Monthly tracking needs the API to send `todayValue` per task (detail `myProgress.currentPeriodTasks` and the track response). Until then those controls are disabled with a note (`checklist.blocked.todayUnknown`).
+- **Edit:** shown to admins (unless cancelled) and to the creator while Pending or Rejected. Once someone has joined, only name, description and a later end date can change (the API returns `CHALLENGE_LOCKED` otherwise).
+- Never show emails (participants show name only). Analytics through `trackUserActivity`: `Challenges_List`, `Challenges_Detail`, `Challenges_Stats`, `Paywall_Open_challenges_create`.
+- Texts are under the `challenges.*` keys, plus `profile.challenges` / `profile.challengesSubtitle`.
 
 ### Notifications
 `src/services/notificationService.ts` handles all push logic: permissions through `react-native-permissions` (including Android 13+ POST_NOTIFICATIONS), Notifee channels with a custom sound, FCM foreground and token-refresh listeners, and token registration (`Users/register-token`). The custom sound file must stay in place in the native projects (`android/app/src/main/res/raw/notification_sound.wav`, `ios/HabitlyUI/notification_sound.wav`).

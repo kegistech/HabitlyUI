@@ -19,6 +19,7 @@ import {
   LogOut,
   Pencil,
   RefreshCw,
+  Trophy,
 } from 'lucide-react-native';
 
 import AppLayout from '../AppLayout';
@@ -132,6 +133,17 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
               </Text>
             </ScalePressable>
           </View>
+        </Card>
+
+        {/* Challenges (entry point; AppLayout's tab bar is protected, so no new tab) */}
+        <Card padding={0} style={styles.menuCard}>
+          <MenuRow
+            icon={Trophy}
+            iconColor={palette.success}
+            title={t('profile.challenges')}
+            subtitle={t('profile.challengesSubtitle')}
+            onPress={() => navigation.navigate('Challenges')}
+          />
         </Card>
 
         {/* 2. Menu Options List */}

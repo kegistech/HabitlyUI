@@ -30,6 +30,7 @@ import HabitCard from './HabitCard';
 import SuggestedHabits from './SuggestedHabits';
 import WeekPager from './WeekPager';
 import { trackUserActivity } from '../../services/trackingService';
+import ChallengesShortcut from '../../components/challenges/ChallengesShortcut';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
 
@@ -521,6 +522,8 @@ const showAppModal = (
       </ScrollView>
 
       <Toast message={toastMessage} showKey={toastKey} bottom={scaleHeight(96)} />
+
+      <ChallengesShortcut />
 
       {/* Floating Action Button (FAB) */}
       <ScalePressable

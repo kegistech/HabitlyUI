@@ -61,6 +61,11 @@ import StatsHabitDetailScreen from '../screens/Stats/StatsHabitDetailScreen';
 import YearHeatmapScreen from '../screens/Stats/YearHeatmapScreen';
 import ReportCardScreen from '../screens/Stats/ReportCardScreen';
 import ExportDataScreen from '../screens/Stats/ExportDataScreen';
+import ChallengesListScreen from '../screens/Challenges/ChallengesListScreen';
+import ChallengeDetailScreen from '../screens/Challenges/ChallengeDetailScreen';
+import ChallengeFormScreen from '../screens/Challenges/ChallengeFormScreen';
+import ChallengeStatsScreen from '../screens/Challenges/ChallengeStatsScreen';
+import ChallengeParticipantsScreen from '../screens/Challenges/ChallengeParticipantsScreen';
 
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -105,6 +110,11 @@ const RootNavigator: React.FC = () => {
       <Stack.Screen name='YearHeatmap' component={YearHeatmapScreen} />
       <Stack.Screen name='ReportCard' component={ReportCardScreen} />
       <Stack.Screen name='ExportData' component={ExportDataScreen} />
+      <Stack.Screen name='Challenges' component={ChallengesListScreen} />
+      <Stack.Screen name='ChallengeDetail' component={ChallengeDetailScreen} />
+      <Stack.Screen name='ChallengeForm' component={ChallengeFormScreen} />
+      <Stack.Screen name='ChallengeStats' component={ChallengeStatsScreen} />
+      <Stack.Screen name='ChallengeParticipants' component={ChallengeParticipantsScreen} />
     </Stack.Navigator>
   );
 };
