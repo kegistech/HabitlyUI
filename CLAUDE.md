@@ -247,7 +247,7 @@ Taps: Pro → `habitly://today`, locked → `habitly://subscription`.
 ### Stats (redesign)
 Field-by-field contract for the API step: `STATS_UI_HANDOFF.md`.
 - **Data:** every number comes from `src/services/stats/statsRepository.ts`. It calls the `Stats/*` endpoints (every call sends `today`, the local date) plus `Habit/list-by-date` for the day sheet; only the motivation state and badge list are computed on the phone (`statsMath.ts`). `sampleData.ts` is only for the locked preview. Server errors carry a message key (`statsErrors.ts`). Shapes are in `types.ts`.
-  - A full month shows the API metrics as returned (same numbers as `Habit/stats`); other periods show the rate as a whole percent.
+  - Every period shows the API metrics for exactly its range (the API stopped copying the whole-history `Habit/stats` numbers for a calendar month, 2026-12-15). The completion rate is shown as a whole percent for every period, including the report card.
   - Streaks always come from the API, never recomputed.
   - Responses are cached in memory (60 s for current data, 30 min for past periods) and saved per user for offline use (`statsCache.ts`).
 - **Access:** `src/hooks/useStatsAccess.ts` = the `'Habitly Pro'` entitlement (SubscriptionContext `isProUser`, overridden by RevenueCat customer-info updates from `services/stats/proEntitlement.ts`, so purchase, restore and expiry apply without a restart) OR `STATS_ALLOWLIST_USER_IDS` in `src/config/statsAccess.ts` (`[1, 5]`, `TODO(API)`). It is read-only.

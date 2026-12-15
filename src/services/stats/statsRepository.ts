@@ -134,11 +134,8 @@ const getOverview = (from: DayKey, to: DayKey, group: 'day' | 'month', cacheKey 
 
 const getAccountBadges = () => cached('badges', CURRENT_TTL, () => fetchData<ApiBadges>(withToday(statsBadgesAPI)));
 
-/**
- * A full calendar month is shown exactly as the API returns it (the same numbers as before).
- * Other ranges are shown as whole percents, as before.
- */
-const rateFor = (period: Period, rate: number) => (period === 'month' ? rate : Math.round(rate));
+/** Completion rates are shown as whole percents for every period (the API sends one decimal). */
+const rateFor = (_period: Period, rate: number) => Math.round(rate);
 
 /** SOURCE: API — `Stats/calendar`: the month's days (up to today) and its vacation days. */
 export const getMonth = async (year: number, month: number): Promise<Loaded<MonthStats>> => {

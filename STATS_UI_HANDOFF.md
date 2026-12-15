@@ -94,7 +94,7 @@ interface StreakInfo {
 | | |
 |---|---|
 | Data | Perfect days, total completed, completion rate, daily average |
-| Source | **API**: `metrics` from `Stats/overview`. A full month shows the same numbers as `Habit/stats`; other periods show the rate as a whole percent. |
+| Source | **API**: `metrics` from `Stats/overview`. Every period shows the metrics of its own range; the rate is shown as a whole percent. |
 | Shape | see below |
 | Rules | <ul><li>The rate is shown as `N%` and the daily average with one decimal.</li><li>The label "Average per daily" is now "Daily average" (`stats.dailyAverage`); the old key stays in the files.</li><li>In development, a warning is logged if the computed Month numbers differ from the API numbers.</li></ul> |
 

@@ -24,10 +24,10 @@ const overview = {
 describe('statsRepository', () => {
   beforeEach(() => jest.clearAllMocks());
 
-  it('keeps month rates as returned, rounds other periods, and sends today', async () => {
+  it('rounds rates to whole percents for every period, and sends today', async () => {
     answer(overview);
     const month = await getPeriodStats('month', 0, null);
-    expect(month.data.metrics.completionRate).toBe(66.7);
+    expect(month.data.metrics.completionRate).toBe(67);
     expect(lastUrl()).toContain('Stats/overview?');
     expect(lastUrl()).toContain('group=day');
     expect(lastUrl()).toContain(`today=${dayKey(new Date())}`);
