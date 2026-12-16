@@ -20,6 +20,7 @@ import {
   Pencil,
   RefreshCw,
   Trophy,
+  BarChart3,
 } from 'lucide-react-native';
 
 import AppLayout from '../AppLayout';
@@ -27,12 +28,14 @@ import { RootStackParamList } from '../../navigation/navigation';
 import { scaleWidth, scaleHeight, moderateScale } from '../../styles/responsive';
 import { clearAuthToken } from '../../services/commonAPIs';
 import { Card, Chip, MenuRow, ScalePressable } from '../../components/common';
-import { palette, radius, spacing, text, typography, withAlpha } from '../../styles/designTokens';
+import { accents, palette, radius, spacing, text, typography, withAlpha } from '../../styles/designTokens';
+import { useIsAdminStatsUser } from '../../hooks/adminStats/useAdminStats';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 const ProfileScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
+  const showAdminStats = useIsAdminStatsUser();
 
   // State for dynamic user profile data
   const [userName, setUserName] = useState('User');
@@ -194,6 +197,19 @@ const ProfileScreen: React.FC<Props> = ({ navigation }) => {
             right={<Chip label={t('profile.pro')} color={palette.gold} />}
           />
         </Card>
+
+        {/* Admin Stats (admin ids only; English, like the other admin tools) */}
+        {showAdminStats ? (
+          <Card padding={0} style={styles.menuCard}>
+            <MenuRow
+              icon={BarChart3}
+              iconColor={accents.learning}
+              title="Admin Stats"
+              subtitle="Users, activity and platforms (7 days)"
+              onPress={() => navigation.navigate('AdminStats')}
+            />
+          </Card>
+        ) : null}
 
         {/* Sign Out */}
         <Card padding={0}>

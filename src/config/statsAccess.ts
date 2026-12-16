@@ -22,3 +22,12 @@ export const isChallengeAdmin = (id: unknown): boolean =>
  * Viewing and joining are always free.
  */
 export const CHALLENGE_CREATE_REQUIRES_PRO = false;
+
+/**
+ * Admin Stats (growth analytics): user ids that see the "Admin Stats" row on Profile.
+ * Same list as the API (`AdminStatsAccess.UserIds`), which enforces it with 403; this only hides the entry.
+ */
+export const ADMIN_STATS_USER_IDS: readonly number[] = [5];
+
+export const isAdminStatsUser = (id: unknown): boolean =>
+  id !== null && id !== undefined && id !== '' && ADMIN_STATS_USER_IDS.includes(Number(id));

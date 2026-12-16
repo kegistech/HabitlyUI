@@ -92,7 +92,7 @@ npx tsc --noEmit          # type-check
 
 Lint has pre-existing `react-hooks/exhaustive-deps` errors in `Dashboard/index.tsx` (protected; leave them). React Native 0.86 has no `StyleSheet.absoluteFillObject`, so use explicit `position: 'absolute'` with zero insets.
 
-Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts`, `widgetAccess.test.ts`, `deepLinks.test.ts` (widget logic), `reviewPrompt.test.ts` (rating rules), `weekPager.test.ts` (Today week strip dates), `statsMath.test.ts` (Stats calculations), `statsPaywall.test.ts` (Stats paywall analytics), `statsRepository.test.ts` (API response mapping), `weeklyReport.test.ts` (weekly report setting and push text) and `challenges.test.ts` (Challenges validation, tracking rules, request URLs and bodies), all pass. The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
+Tests: `__tests__/widgetSnapshot.test.ts`, `widgetPromo.test.ts`, `widgetAccess.test.ts`, `deepLinks.test.ts` (widget logic), `reviewPrompt.test.ts` (rating rules), `weekPager.test.ts` (Today week strip dates), `statsMath.test.ts` (Stats calculations), `statsPaywall.test.ts` (Stats paywall analytics), `statsRepository.test.ts` (API response mapping), `weeklyReport.test.ts` (weekly report setting and push text), `challenges.test.ts` (Challenges validation, tracking rules, request URLs and bodies) and `adminStats.test.ts` (Admin Stats request params and errors, daily activity ping), all pass. The template render test `__tests__/App.test.tsx` fails: native modules (Firebase, RevenueCat, Notifee, AdMob, FBSDK) and the ESM `@react-navigation` packages are not mocked or transformed.
 
 Changes to `.env` or native dependencies need a full native rebuild. Reloading Metro is not enough.
 
@@ -139,6 +139,7 @@ Changes to `.env` or native dependencies need a full native rebuild. Reloading M
   - `review_first_seen_day`, `review_prompt_count`, `review_last_prompt_day`: the store rating prompt (`services/review/reviewPrompt.ts`).
   - `stats_cache_v1:<id>`: offline copy of the Stats API responses, one entry per user (`services/stats/statsCache.ts`).
   - `weekly_report_enabled`: weekly report push toggle, `'false'` = off, missing = on (`services/stats/weeklyReport.ts`).
+  - `activity_ping_last`: `<userId>|<yyyy-MM-dd>` of the last successful daily activity ping (`services/activity/activityPing.ts`).
 - `trackingService.ts` → `trackUserActivity(screenName)` posts screen visits to the backend. Several screens call it on mount.
 
 ### Subscriptions and ads
@@ -275,6 +276,19 @@ Community challenges on the API's `/api/challenges` endpoints (constant `challen
 - **Edit:** shown to admins (unless cancelled) and to the creator while Pending or Rejected. Once someone has joined, only name, description and a later end date can change (the API returns `CHALLENGE_LOCKED` otherwise).
 - Never show emails (participants show name only). Analytics through `trackUserActivity`: `Challenges_List`, `Challenges_Detail`, `Challenges_Stats`, `Paywall_Open_challenges_create`.
 - Texts are under the `challenges.*` keys, plus `profile.challenges` / `profile.challengesSubtitle`.
+
+### Admin Stats
+Growth analytics for the admin, from `GET api/admin/stats/overview` (constant `adminStatsOverviewAPI`).
+- **Access:** `ADMIN_STATS_USER_IDS` (`[5]`) in `src/config/statsAccess.ts`, the same list as the API's `AdminStatsAccess.UserIds`. The app only hides the entry; the API answers 403 `FORBIDDEN` to anyone else, and the screen then shows "Not allowed". Separate from the Challenges admin list. No Pro check.
+- **Entry point:** an admin-only "Admin Stats" row on Profile, in its own card just above Sign out (non-admins see no change). Route `AdminStats` (`src/screens/AdminStats/AdminStatsScreen.tsx`).
+- **Data:** `src/services/adminStats/adminStatsRepository.ts` (API calls only) sends `days=7`, `today` (local yyyy-MM-dd) and `tzOffsetMinutes` (minutes ahead of UTC, clamped to ±840). The API returns the overview object itself, **not** the `{ succeeded, data }` envelope (the repository accepts both); errors use the envelope with `messageKey`. Shapes in `types.ts`. Hook `src/hooks/adminStats/useAdminStats.ts` (reuses `hooks/challenges/useResource`); `useIsAdminStatsUser` reads the stored `id`. The API caches each answer for 5 minutes.
+- **UI** (`src/components/adminStats/`, react-native-svg like the Stats charts): `StatCard`, `ChangeBadge`, `DayBarChart` (one or grouped series, value on top, tap a day for the exact date and values), `DayLineChart`, `PlatformChart` (Registered | Active, iOS/Android grouped bars, unknown only as a grey note, split bar from `platform.totals`), `HabitStatsTable` (today highlighted), `ChartSection` (title + expandable day-wise value list as the text alternative), `Segmented`, `AdminStatsSkeleton`. iOS is always sky blue (`accents.default`), Android green (`palette.success`). "New users today" and its change come from the last two `registrations` days. Today = the response's `to`.
+- **English only**, no i18n (admin tool). Analytics: `trackUserActivity('AdminStats')`.
+
+### Activity ping and platform
+- `src/hooks/useActivityPing.ts`, called once in `App.tsx`: on start, when the app becomes active and on route changes it calls `pingActivityIfNeeded()` (`src/services/activity/activityPing.ts`), which sends `POST api/activity/ping { platform: Platform.OS, appVersion, today }` at most once per local day per user (only when signed in). A failed ping is not remembered, so it is retried later; it never throws or blocks the UI.
+- `appVersion` comes from `src/config/appVersion.ts` (no device-info library is installed). **Keep it in sync** with Android `versionName` and iOS `MARKETING_VERSION` when releasing.
+- Signup (`Auth/signup`) also sends `platform: Platform.OS`. `Users/register-token` already sent it. Nothing else in registration changed.
 
 ### Notifications
 `src/services/notificationService.ts` handles all push logic: permissions through `react-native-permissions` (including Android 13+ POST_NOTIFICATIONS), Notifee channels with a custom sound, FCM foreground and token-refresh listeners, and token registration (`Users/register-token`). The custom sound file must stay in place in the native projects (`android/app/src/main/res/raw/notification_sound.wav`, `ios/HabitlyUI/notification_sound.wav`).

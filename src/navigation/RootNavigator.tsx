@@ -66,6 +66,7 @@ import ChallengeDetailScreen from '../screens/Challenges/ChallengeDetailScreen';
 import ChallengeFormScreen from '../screens/Challenges/ChallengeFormScreen';
 import ChallengeStatsScreen from '../screens/Challenges/ChallengeStatsScreen';
 import ChallengeParticipantsScreen from '../screens/Challenges/ChallengeParticipantsScreen';
+import AdminStatsScreen from '../screens/AdminStats/AdminStatsScreen';
 
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -115,6 +116,7 @@ const RootNavigator: React.FC = () => {
       <Stack.Screen name='ChallengeForm' component={ChallengeFormScreen} />
       <Stack.Screen name='ChallengeStats' component={ChallengeStatsScreen} />
       <Stack.Screen name='ChallengeParticipants' component={ChallengeParticipantsScreen} />
+      <Stack.Screen name='AdminStats' component={AdminStatsScreen} />
     </Stack.Navigator>
   );
 };

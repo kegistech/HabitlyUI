@@ -38,5 +38,9 @@ export const statsReportAPI = 'Stats/report';
 export const statsExportAPI = 'Stats/export';
 export const statsWeeklyReportSettingsAPI = 'Stats/weekly-report-settings';
 
+// Admin Stats (admin ids only, 403 otherwise) and the daily activity ping (any logged-in user)
+export const adminStatsOverviewAPI = 'admin/stats/overview';
+export const activityPingAPI = 'activity/ping';
+
 // Challenges (`api/challenges`, normal login; `today` is the user's local date, yyyy-MM-dd)
 export const challengesAPI = 'challenges';

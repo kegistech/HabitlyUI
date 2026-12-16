@@ -44,6 +44,7 @@ export type RootStackParamList = {
   ChallengeForm: { id?: number };
   ChallengeStats: { id: number; name: string };
   ChallengeParticipants: { id: number; name: string };
+  AdminStats: undefined;
 };
 
 export type NavigationProps<T extends keyof RootStackParamList> = {

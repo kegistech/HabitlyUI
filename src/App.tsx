@@ -22,6 +22,7 @@ import { notifyDeepLinkRouteChange, startDeepLinks } from './services/deepLinks'
 import { notifyReviewRouteChange, registerReviewDevMenu } from './services/review/reviewPrompt';
 import { startReviewMoments } from './services/review/reviewMoments';
 import WeeklyReportHost from './components/stats/WeeklyReportHost';
+import { useActivityPing } from './hooks/useActivityPing';
 import { openInitialNotificationLink } from './services/stats/weeklyReport';
 
 // Create Navigation Reference
@@ -33,6 +34,9 @@ const App = (): React.JSX.Element => {
   const routeNameRef = useRef<string | undefined>(undefined);
   // Only for the root background colour below (iOS status-bar strip)
   const [visibleRouteName, setVisibleRouteName] = useState<string | undefined>(undefined);
+
+  // Daily activity ping (once per local day, silent; see services/activity/activityPing.ts)
+  useActivityPing(navigationRef);
 
   /**
    * Helper to sync User ID & FCM Token across RevenueCat and Backend

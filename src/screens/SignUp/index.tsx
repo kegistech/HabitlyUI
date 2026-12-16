@@ -159,6 +159,7 @@ const { t } = useTranslation();
       password: password,
       countryId: selectedCountry.id,
       timeZoneId: timeZoneId,
+      platform: Platform.OS,
     };
 
     setIsLoading(true);
